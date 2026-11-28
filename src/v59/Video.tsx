@@ -678,7 +678,7 @@ const Panel: React.FC<{ a: number; children: React.ReactNode; top?: number; heig
   }}>{children}</div>
 );
 /** Emperor Wu's palace: 15 doors, the sheep cart picks one; bamboo + salt lure the sheep */
-const DOORS = Array.from({ length: 15 }, (_, i) => ({ x: 960 - 110 - (i % 5) * 185, y: 96 + Math.floor(i / 5) * 150 }));
+const DOORS = Array.from({ length: 15 }, (_, i) => ({ x: 960 - 110 - (i % 5) * 185, y: 128 + Math.floor(i / 5) * 140 }));
 const PICK1 = 8, PICK2 = 2;
 const PalacePanel: React.FC<{ t: number }> = ({ t }) => {
   const a = win(t, PANELS[0].a, PANELS[0].b, 0.3, 0.3);
