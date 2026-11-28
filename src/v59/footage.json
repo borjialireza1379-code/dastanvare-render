@@ -1,0 +1,134 @@
+{
+ "clips": {
+  "khosrow": {
+   "file": "v59/footage/khosrow.jpg",
+   "kind": "image",
+   "w": 499,
+   "h": 776,
+   "focus": [
+    0.489,
+    0.364
+   ],
+   "source": "commons",
+   "id": "File:A portrait of Khosrow Parviz, circle of Mihr Ali, Persia, Qajar, dated 1802-03.jpg",
+   "title": "A portrait of Khosrow Parviz, circle of Mihr Ali, Persia, Qajar, dated 1802-03",
+   "page": "https://commons.wikimedia.org/wiki/File:A_portrait_of_Khosrow_Parviz,_circle_of_Mihr_Ali,_Persia,_Qajar,_dated_1802-03.jpg",
+   "author": "Sotheby's",
+   "year": 1802,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "A portrait of Khosrow Parviz, circle of Mihr Ali, Persia, Qajar, dated 1802-03 · Sotheby's · Wikimedia Commons · Public domain",
+   "shot": "khosrow-ii-image"
+  },
+  "wu": {
+   "file": "v59/footage/wu.jpg",
+   "kind": "image",
+   "w": 939,
+   "h": 1234,
+   "focus": [
+    0.497,
+    0.484
+   ],
+   "source": "commons",
+   "id": "File:Jin Wu Di.jpg",
+   "title": "Jin Wu Di",
+   "page": "https://commons.wikimedia.org/wiki/File:Jin_Wu_Di.jpg",
+   "author": "Yan Li-pen",
+   "year": null,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Jin Wu Di · Yan Li-pen · Wikimedia Commons · Public domain",
+   "shot": "emperor-wu-of-jin-sima-yan-image"
+  },
+  "ibrahim": {
+   "file": "v59/footage/ibrahim.jpg",
+   "kind": "image",
+   "w": 1056,
+   "h": 1532,
+   "focus": [
+    0.5,
+    0.418
+   ],
+   "source": "commons",
+   "id": "File:Ibrahim I.jpg",
+   "title": "Ibrahim I",
+   "page": "https://commons.wikimedia.org/wiki/File:Ibrahim_I.jpg",
+   "author": "",
+   "year": null,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Ibrahim I · Wikimedia Commons · Public domain",
+   "shot": "sultan-ibrahim-ottoman-portrait-image"
+  },
+  "sobhuza": {
+   "file": "v59/footage/sobhuza.jpg",
+   "kind": "image",
+   "w": 530,
+   "h": 680,
+   "focus": [
+    0.497,
+    0.511
+   ],
+   "source": "commons",
+   "id": "File:King Sobhuza II, 1945.jpg",
+   "title": "King Sobhuza II, 1945",
+   "page": "https://commons.wikimedia.org/wiki/File:King_Sobhuza_II,_1945.jpg",
+   "author": "The National Archives UK - Flickr account",
+   "year": 1945,
+   "licence": {
+    "code": "ogl",
+    "name": "Open Government Licence",
+    "url": "http://NationalArchives.gov.uk/doc/open-government-licence/version/1/",
+    "verdict": "credit",
+    "attr": true,
+    "sa": false
+   },
+   "credit": "King Sobhuza II, 1945 · The National Archives UK - Flickr account · Wikimedia Commons · Open Government Licence",
+   "shot": "sobhuza-ii-image"
+  },
+  "ibnsaud": {
+   "file": "v59/footage/ibnsaud.jpg",
+   "kind": "image",
+   "w": 1411,
+   "h": 1802,
+   "focus": [
+    0.528,
+    0.389
+   ],
+   "source": "commons",
+   "id": "File:Ibn Saud.png",
+   "title": "Ibn Saud",
+   "page": "https://commons.wikimedia.org/wiki/File:Ibn_Saud.png",
+   "author": "Lcxzdf56 ( talk · contribs )",
+   "year": 1940,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Ibn Saud · Lcxzdf56 ( talk · contribs ) · Wikimedia Commons · Public domain",
+   "shot": "ibn-saud-abdulaziz-image"
+  }
+ }
+}
