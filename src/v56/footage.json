@@ -1,0 +1,134 @@
+{
+ "clips": {
+  "fath": {
+   "file": "v56/footage/fath.jpg",
+   "kind": "image",
+   "w": 870,
+   "h": 1924,
+   "focus": [
+    0.5,
+    0.458
+   ],
+   "source": "commons",
+   "id": "File:Mihr Ali 1813.jpg",
+   "title": "Mihr Ali 1813",
+   "page": "https://commons.wikimedia.org/wiki/File:Mihr_Ali_1813.jpg",
+   "author": "Mihr 'Ali",
+   "year": 1813,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Mihr Ali 1813 · Mihr 'Ali · Wikimedia Commons · Public domain",
+   "shot": "fath-ali-shah-qajar-portrait-image"
+  },
+  "genghis": {
+   "file": "v56/footage/genghis.jpg",
+   "kind": "image",
+   "w": 3180,
+   "h": 4040,
+   "focus": [
+    0.497,
+    0.497
+   ],
+   "source": "commons",
+   "id": "File:YuanEmperorAlbumGenghisPortrait.jpg",
+   "title": "YuanEmperorAlbumGenghisPortrait",
+   "page": "https://commons.wikimedia.org/wiki/File:YuanEmperorAlbumGenghisPortrait.jpg",
+   "author": "Unknown author Unknown author",
+   "year": null,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "YuanEmperorAlbumGenghisPortrait · Unknown author Unknown author · Wikimedia Commons · Public domain",
+   "shot": "genghis-khan-portrait-image"
+  },
+  "ismail": {
+   "file": "v56/footage/ismail.jpg",
+   "kind": "image",
+   "w": 1109,
+   "h": 1518,
+   "focus": [
+    0.5,
+    0.447
+   ],
+   "source": "commons",
+   "id": "File:Mulley Ismael, PA01728.jpg",
+   "title": "Mulley Ismael, PA01728",
+   "page": "https://commons.wikimedia.org/wiki/File:Mulley_Ismael,_PA01728.jpg",
+   "author": "Bouttats, Gaspar I (Dutch engraver, ca. 1640-1695/1696) (artist) (graphic artist)",
+   "year": null,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Mulley Ismael, PA01728 · Bouttats, Gaspar I (Dutch engraver, ca. 1640-1695/1696) (artist) (graphic artist) · Wikimedia Commons · Public domain",
+   "shot": "muley-ismael-engraving-image"
+  },
+  "augustus": {
+   "file": "v56/footage/augustus.jpg",
+   "kind": "image",
+   "w": 3318,
+   "h": 4000,
+   "focus": [
+    0.497,
+    0.421
+   ],
+   "source": "commons",
+   "id": "File:Unknown - Portrait of Augustus II the Strong (1670–1733) - MP 2966 MNW - National Museum in Warsaw.jpg",
+   "title": "Unknown - Portrait of Augustus II the Strong (1670–1733) - MP 2966 MNW - National Museum in Warsaw",
+   "page": "https://commons.wikimedia.org/wiki/File:Unknown_-_Portrait_of_Augustus_II_the_Strong_(1670%E2%80%931733)_-_MP_2966_MNW_-_National_Museum_in_Warsaw.jpg",
+   "author": "anonymous",
+   "year": 1715,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Unknown - Portrait of Augustus II the Strong (1670–1733) - MP 2966 MNW - National Museum in Warsaw · anonymous · Wikimedia Commons · Public domain",
+   "shot": "augustus-ii-the-strong-portrait-image"
+  },
+  "ramesses": {
+   "file": "v56/footage/ramesses.jpg",
+   "kind": "image",
+   "w": 2560,
+   "h": 2560,
+   "focus": [
+    0.5,
+    0.423
+   ],
+   "source": "commons",
+   "id": "File:Youthful Ramesses II statue 2024.jpg",
+   "title": "Youthful Ramesses II statue 2024",
+   "page": "https://commons.wikimedia.org/wiki/File:Youthful_Ramesses_II_statue_2024.jpg",
+   "author": "Merryjack/JC Merriman",
+   "year": 2024,
+   "licence": {
+    "code": "by",
+    "name": "CC BY 2.0",
+    "url": "https://creativecommons.org/licenses/by/2.0",
+    "verdict": "credit",
+    "attr": true,
+    "sa": false
+   },
+   "credit": "Youthful Ramesses II statue 2024 · Merryjack/JC Merriman · Wikimedia Commons · CC BY 2.0",
+   "shot": "ramesses-ii-portrait-image"
+  }
+ }
+}
