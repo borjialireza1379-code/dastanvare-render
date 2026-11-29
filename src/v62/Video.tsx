@@ -1330,6 +1330,8 @@ const RomePanel: React.FC<{ t: number }> = ({ t }) => {
             <text x={0} y={66} textAnchor="middle" fontFamily={FA_UI} fontWeight={900} fontSize={24} fill={GOLD}>هدف: برفی!</text>
           </g>
         )}
+        {/* the Roman citizen (drawn before the cup so the cup reaches his mouth in front of the face) */}
+        <Citizen t={t} gargle={gargle} white={white} yuck={yuck} teethC={teethC} />
         {/* the amphora pours into a cup */}
         {(() => {
           const tilt = -60 * pour * (1 - cupUp);
@@ -1341,7 +1343,7 @@ const RomePanel: React.FC<{ t: number }> = ({ t }) => {
               {yuck > 0.01 && <><Stink x={760} y={240} t={t} sc={1.1} a={yuck * (1 - cupUp)} />{swarm("ra", 760, 230, 3, 50, t, 6, 1.4, yuck * (1 - cupUp))}</>}
               {pour > 0.05 && cupUp < 0.9 && <path d={`M${700},${300} Q${672},${360} 668,${420}`} stroke={PEE} strokeWidth={10 * pour * (1 - cupUp)} strokeLinecap="round" fill="none" />}
               {pour > 0.05 && (
-                <g transform={`translate(${662 + (520 - 662) * cupUp} ${452 + (300 - 452) * cupUp}) rotate(${-40 * cupUp})`}>
+                <g transform={`translate(${662 + (462 - 662) * cupUp} ${452 + (362 - 452) * cupUp}) rotate(${-55 * cupUp})`}>
                   <path d="M-26,-30 L26,-30 L20,24 Q19,30 12,30 L-12,30 Q-19,30 -20,24 Z" fill="rgba(200,230,240,.25)" stroke="url(#v62g)" strokeWidth={3} />
                   <path d={`M-24,${-6 - 16 * pour} L24,${-6 - 16 * pour} L20,24 Q19,28 12,28 L-12,28 Q-19,28 -20,24 Z`} fill="url(#v62pee)" />
                   {yuck > 0.01 && <text x={0} y={-40} textAnchor="middle" fontFamily={FA_UI} fontWeight={900} fontSize={22} fill="#FFE79A" opacity={yuck}>کهنه</text>}
@@ -1350,7 +1352,12 @@ const RomePanel: React.FC<{ t: number }> = ({ t }) => {
             </g>
           );
         })()}
-        {/* the Roman citizen */}
+      </svg>
+      <HudChip x={24} y={20} k={sun}>هر روز صبح!</HudChip>
+    </Panel>
+  );
+};
+const Citizen: React.FC<{ t: number; gargle: number; white: number; yuck: number; teethC: string }> = ({ t, gargle, white, yuck, teethC }) => (
         <g transform={`translate(390 ${310 + 4 * Math.sin(t * 2)}) scale(1.18)`}>
           <path d="M-110,210 Q-100,90 0,80 Q100,90 110,210 Z" fill="#F5F0E6" stroke="#8a7a60" strokeWidth={2.5} />
           <path d="M-60,96 Q20,150 96,120" stroke="#B4503A" strokeWidth={14} fill="none" />
@@ -1370,13 +1377,9 @@ const RomePanel: React.FC<{ t: number }> = ({ t }) => {
           {[-28, -14, 0, 14].map((x, i) => <rect key={i} x={x} y={33} width={13} height={14} rx={3} fill={teethC} stroke="#8a7a50" strokeWidth={1} />)}
           {white > 0.3 && [[-50, 20, 14], [52, 30, 11], [0, 60, 9]].map(([x, y, r], i) => <Sparkle key={i} x={x} y={y} r={r * (0.6 + 0.4 * Math.sin(t * 8 + i))} a={white} />)}
           {/* gargle bubbles */}
-          {gargle > 0.01 && Array.from({ length: 9 }, (_, i) => { const u = (t * 1.8 + i / 9) % 1; return <circle key={i} cx={-30 + (i * 23) % 60 + 10 * Math.sin(t * 6 + i)} cy={40 - u * 120} r={4 + u * 8} fill="none" stroke="rgba(255,240,170,.95)" strokeWidth={2.5} opacity={(1 - u) * gargle} />; })}
+          {gargle > 0.01 && Array.from({ length: 12 }, (_, i) => { const u = (t * 1.8 + i / 12) % 1; return <circle key={i} cx={-34 + (i * 23) % 68 + 12 * Math.sin(t * 6 + i)} cy={44 - u * 130} r={5 + u * 10} fill="rgba(255,255,255,.55)" stroke="#5E7F96" strokeWidth={2.5} opacity={(1 - u) * gargle} />; })}
         </g>
-      </svg>
-      <HudChip x={24} y={20} k={sun}>هر روز صبح!</HudChip>
-    </Panel>
-  );
-};
+);
 
 /** the 18th-century wig: never washed, lard and flour, stink, night, mice and their babies */
 const WigPanel: React.FC<{ t: number }> = ({ t }) => {
