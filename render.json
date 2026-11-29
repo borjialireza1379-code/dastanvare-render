@@ -1,7 +1,7 @@
 {
- "comp": "V61-Silent",
+ "comp": "V61M-Silent",
  "audio": "public/v61/mix-norm.wav",
- "name": "v61-body",
- "at": "2026-11-29T14:44:06.825Z",
+ "name": "v61-map",
+ "at": "2026-11-29T14:51:35.027Z",
  "chunks": 8
 }

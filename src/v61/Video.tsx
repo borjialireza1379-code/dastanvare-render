@@ -10,12 +10,12 @@ import VO from "./vo.json";
 // switches the kidneys off, and three gravestones say how many times you'd be dead. Self-contained for the GitHub render.
 export const V61_FPS = 30;
 type Wt = { w: string; s: number; e: number };
-const LINES = VO.lines as { n: number; text: string; s: number; e: number; words: Wt[] }[];
-const TOTAL = VO.total + 0.4;
+export const LINES = VO.lines as { n: number; text: string; s: number; e: number; words: Wt[] }[];
+export const TOTAL = VO.total + 0.4;
 export const V61_FRAMES = Math.ceil(TOTAL * V61_FPS);
-const SW = 1080, SH = 1920;
+export const SW = 1080, SH = 1920;
 
-const FA_T = "Estedad", FA_UI = "Vazirmatn", TAG = "Chakra Petch";
+export const FA_T = "Estedad", FA_UI = "Vazirmatn", TAG = "Chakra Petch";
 if (typeof window !== "undefined") {
   const h = delayRender("v61 fonts");
   Promise.all(
@@ -31,27 +31,27 @@ if (typeof window !== "undefined") {
 }
 
 /* ---------- palette ---------- */
-const GOLD = "#F2B860", INK = "#FBEBCB", BRICK = "#D0643F", BG = "#0E0805";
-const goldText: React.CSSProperties = {
+export const GOLD = "#F2B860", INK = "#FBEBCB", BRICK = "#D0643F", BG = "#0E0805";
+export const goldText: React.CSSProperties = {
   background: "linear-gradient(180deg,#FFE2A6 0%,#F2B860 55%,#A8692A 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent",
   filter: "drop-shadow(0 4px 12px rgba(0,0,0,.6))",
 };
-const PILL: React.CSSProperties = { background: "linear-gradient(180deg,#FFE2A6 0%,#F2B860 60%,#C98A3F 100%)", color: "#1A0F06" };
-const BPILL: React.CSSProperties = { background: "linear-gradient(180deg,#F59A74 0%,#D0643F 60%,#9E4226 100%)", color: "#FFF4EA" };
+export const PILL: React.CSSProperties = { background: "linear-gradient(180deg,#FFE2A6 0%,#F2B860 60%,#C98A3F 100%)", color: "#1A0F06" };
+export const BPILL: React.CSSProperties = { background: "linear-gradient(180deg,#F59A74 0%,#D0643F 60%,#9E4226 100%)", color: "#FFF4EA" };
 
 /* ---------- time ---------- */
-const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const OUT = Easing.bezier(0.2, 0.8, 0.2, 1);
-const IO = Easing.bezier(0.65, 0, 0.35, 1);
-const WHIP = Easing.bezier(0.8, 0, 0.2, 1);
-const LIN = (x: number) => x;
-const BACK = Easing.out(Easing.back(1.8));
-const ramp = (t: number, a: number, b: number, e: (x: number) => number = OUT) => (b <= a ? (t >= a ? 1 : 0) : e(cl((t - a) / (b - a))));
-const win = (t: number, a: number, b: number, fi = 0.3, fo = 0.25) => Math.min(ramp(t, a, a + fi), 1 - ramp(t, b - fo, b, IO));
-const FA = (n: number | string) => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d]);
-const norm = (s: string) => s.replace(/[ً-ْـ«»!؟?،؛.,:…‌]/g, "");
-const S = (n: number) => LINES[n].s;
-const Wd = (n: number, w: string, nth = 0) => {
+export const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+export const OUT = Easing.bezier(0.2, 0.8, 0.2, 1);
+export const IO = Easing.bezier(0.65, 0, 0.35, 1);
+export const WHIP = Easing.bezier(0.8, 0, 0.2, 1);
+export const LIN = (x: number) => x;
+export const BACK = Easing.out(Easing.back(1.8));
+export const ramp = (t: number, a: number, b: number, e: (x: number) => number = OUT) => (b <= a ? (t >= a ? 1 : 0) : e(cl((t - a) / (b - a))));
+export const win = (t: number, a: number, b: number, fi = 0.3, fo = 0.25) => Math.min(ramp(t, a, a + fi), 1 - ramp(t, b - fo, b, IO));
+export const FA = (n: number | string) => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d]);
+export const norm = (s: string) => s.replace(/[ً-ْـ«»!؟?،؛.,:…‌]/g, "");
+export const S = (n: number) => LINES[n].s;
+export const Wd = (n: number, w: string, nth = 0) => {
   const q = norm(w);
   for (const exact of [true, false]) {
     let c = 0;
@@ -59,31 +59,31 @@ const Wd = (n: number, w: string, nth = 0) => {
   }
   throw new Error(`v61 Wd: "${w}" not in line ${n}`);
 };
-const wob = (t: number, seed: number) => 0.6 * Math.sin(t * 0.9 + seed) + 0.4 * Math.sin(t * 0.53 + seed * 2.1);
-const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-type Pt = { x: number; y: number };
+export const wob = (t: number, seed: number) => 0.6 * Math.sin(t * 0.9 + seed) + 0.4 * Math.sin(t * 0.53 + seed * 2.1);
+export const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+export type Pt = { x: number; y: number };
 
 /* ---------- word times ---------- */
-const T_COLD = Wd(0, "سرما"), T_RISK = Wd(0, "احتمال"), T_DOC0 = Wd(0, "دکتر"), T_10 = Wd(0, "۱۰");
-const T_MURDER = Wd(1, "قتل");
-const T_FASD = Wd(2, "فصد"), T_LEECH = Wd(2, "زالو");
-const T_HEAD = Wd(3, "سردرد"), T_BELLY = Wd(3, "اسهال"), T_LEG = Wd(3, "قطع"), T_DRAIN = Wd(3, "انقدر"), T_WHITE = Wd(3, "سفید");
-const T_GEORGE = Wd(4, "جورج");
-const T_THROAT = Wd(5, "گلودرد"), T_DOCS = Wd(5, "دکترا"), T_24 = Wd(5, "۲۴"), T_4L = Wd(5, "۴"), T_POOR = Wd(5, "بخت‌برگشته"), T_DIE1 = Wd(5, "سقط");
-const T_KILL = Wd(6, "کشتنش");
-const T_NOPAIN = Wd(7, "حسی"), T_NOSLEEP = Wd(7, "هوشی");
-const T_BUTCHER = Wd(8, "قصاب"), T_30 = Wd(8, "۳۰"), T_SAW = Wd(8, "اره");
-const T_LISTON = Wd(9, "رابرت");
-const T_RUSH = Wd(10, "عجله"), T_CLEAVER = Wd(10, "ساطور"), T_LEGCUT = Wd(10, "برید"), T_FINGERS = Wd(10, "انگشت‌های");
-const T_INFECT = Wd(12, "عفونت"), T_SPECT = Wd(12, "بیننده"), T_FEAR = Wd(12, "وحشت"), T_STROKE = Wd(12, "سکته");
-const T_ONE = Wd(13, "یک"), T_THREE = Wd(13, "۳"), T_GRAVE = Wd(13, "قبرستون");
-const T_SYPH = Wd(14, "سفلیس"), T_PILES = Wd(14, "بواسیر"), T_MERC = Wd(14, "جیوه");
-const T_TEETH = Wd(15, "دندونای"), T_KIDNEY = Wd(15, "کلیه‌ش");
-const T_PROUD = Wd(16, "افتخار"), T_LOOK = Wd(16, "ببین"), T_TOXIN = Wd(16, "سموم");
-const T_POISON = Wd(17, "مسموم"), T_DIE2 = Wd(17, "سقط");
-const T_LUCK = Wd(18, "شانس"), T_TIMES = Wd(18, "چند"), T_BURY = Wd(18, "زیر");
-const LAST = LINES.length - 1;
-const T_FOLLOW = Wd(LAST, "دنبال");
+export const T_COLD = Wd(0, "سرما"), T_RISK = Wd(0, "احتمال"), T_DOC0 = Wd(0, "دکتر"), T_10 = Wd(0, "۱۰");
+export const T_MURDER = Wd(1, "قتل");
+export const T_FASD = Wd(2, "فصد"), T_LEECH = Wd(2, "زالو");
+export const T_HEAD = Wd(3, "سردرد"), T_BELLY = Wd(3, "اسهال"), T_LEG = Wd(3, "قطع"), T_DRAIN = Wd(3, "انقدر"), T_WHITE = Wd(3, "سفید");
+export const T_GEORGE = Wd(4, "جورج");
+export const T_THROAT = Wd(5, "گلودرد"), T_DOCS = Wd(5, "دکترا"), T_24 = Wd(5, "۲۴"), T_4L = Wd(5, "۴"), T_POOR = Wd(5, "بخت‌برگشته"), T_DIE1 = Wd(5, "سقط");
+export const T_KILL = Wd(6, "کشتنش");
+export const T_NOPAIN = Wd(7, "حسی"), T_NOSLEEP = Wd(7, "هوشی");
+export const T_BUTCHER = Wd(8, "قصاب"), T_30 = Wd(8, "۳۰"), T_SAW = Wd(8, "اره");
+export const T_LISTON = Wd(9, "رابرت");
+export const T_RUSH = Wd(10, "عجله"), T_CLEAVER = Wd(10, "ساطور"), T_LEGCUT = Wd(10, "برید"), T_FINGERS = Wd(10, "انگشت‌های");
+export const T_INFECT = Wd(12, "عفونت"), T_SPECT = Wd(12, "بیننده"), T_FEAR = Wd(12, "وحشت"), T_STROKE = Wd(12, "سکته");
+export const T_ONE = Wd(13, "یک"), T_THREE = Wd(13, "۳"), T_GRAVE = Wd(13, "قبرستون");
+export const T_SYPH = Wd(14, "سفلیس"), T_PILES = Wd(14, "بواسیر"), T_MERC = Wd(14, "جیوه");
+export const T_TEETH = Wd(15, "دندونای"), T_KIDNEY = Wd(15, "کلیه‌ش");
+export const T_PROUD = Wd(16, "افتخار"), T_LOOK = Wd(16, "ببین"), T_TOXIN = Wd(16, "سموم");
+export const T_POISON = Wd(17, "مسموم"), T_DIE2 = Wd(17, "سقط");
+export const T_LUCK = Wd(18, "شانس"), T_TIMES = Wd(18, "چند"), T_BURY = Wd(18, "زیر");
+export const LAST = LINES.length - 1;
+export const T_FOLLOW = Wd(LAST, "دنبال");
 
 /* ---------- the patient (body chart space, 1200 × 2600) ---------- */
 const B = {
@@ -110,7 +110,7 @@ const TEETH = Array.from({ length: 6 }, (_, i) => ({ x: 576 + i * 9.6, fall: T_T
 const kidneyOff = (t: number) => ramp(t, T_KIDNEY - 0.05, T_KIDNEY + 0.4) * (1 - ramp(t, S(18) - 0.1, S(18) + 0.4));
 
 /* ---------- camera ---------- */
-type MCam = { x: number; y: number; s: number };
+export type MCam = { x: number; y: number; s: number };
 type Key = MCam & { t: number; e: (u: number) => number };
 const YS = 985;
 const K = (t: number, p: Pt, s: number, e: (u: number) => number = IO): Key => ({ t, x: p.x, y: p.y, s, e });
@@ -155,7 +155,7 @@ const KEYS: Key[] = (() => {
   add(w4, holdK(w4, TOTAL, 1.03));
   return k.sort((a, b) => a.t - b.t);
 })();
-const camAt = (t: number): MCam => {
+export const camAt = (t: number): MCam => {
   let i = 0;
   while (i < KEYS.length - 1 && KEYS[i + 1].t <= t) i++;
   const a = KEYS[i], b = KEYS[Math.min(i + 1, KEYS.length - 1)];
@@ -169,7 +169,7 @@ type RowD = { label: string; at: number; val: (t: number) => React.ReactNode };
 type CardD = { from: number; to: number; pill: string; name: string; fs: number; sub: string; img: string; pos: string; zoom?: number; nameAt: number; rows: RowD[] };
 const G: React.FC<{ children: React.ReactNode }> = ({ children }) => <span style={{ color: GOLD }}>{children}</span>;
 const R: React.FC<{ children: React.ReactNode }> = ({ children }) => <span style={{ color: "#FF9C78" }}>{children}</span>;
-const CARDS: CardD[] = [
+export const CARDS: CardD[] = [
   {
     from: S(2), to: S(4), pill: "درمان شماره‌ی ۱", name: "فصد و زالو", fs: 100, sub: "برای هر دردی!", img: "leech.jpg", pos: "45% 28%", zoom: 1.15, nameAt: S(2) + 0.15,
     rows: [
@@ -211,11 +211,11 @@ const CARDS: CardD[] = [
     ],
   },
 ];
-const PANELS = [
+export const PANELS = [
   { a: S(11) - 0.2, b: S(14) - 0.05 },
   { a: S(1) + 0.1, b: S(2) - 0.1 },
 ];
-const panelA = (t: number) => Math.max(...PANELS.map((p) => win(t, p.a, p.b, 0.3, 0.3)));
+export const panelA = (t: number) => Math.max(...PANELS.map((p) => win(t, p.a, p.b, 0.3, 0.3)));
 
 /* ---------- component ---------- */
 export const V61: React.FC<{ silent?: boolean; times?: number[] }> = ({ silent = false, times }) => {
@@ -388,7 +388,7 @@ const Face: React.FC<{ t: number }> = ({ t }) => {
     </g>
   );
 };
-const World: React.FC<{ cam: MCam; dr: Pt; blur: number; t: number }> = ({ cam, dr, blur, t }) => {
+export const World: React.FC<{ cam: MCam; dr: Pt; blur: number; t: number }> = ({ cam, dr, blur, t }) => {
   const lg = legGone(t);
   const fx = (lg * 260), fy = lg * 420, fr = lg * 50;
   const soil = ramp(t, T_BURY - 0.3, T_BURY + 0.8, IO);
@@ -445,7 +445,7 @@ const CutLine: React.FC<{ x1: number; x2: number; y: number; k: number; mirror?:
 };
 
 /* ---------- props drawn in screen space ---------- */
-const Props: React.FC<{ t: number; atB: (p: Pt) => Pt; cam: MCam }> = ({ t, atB, cam }) => {
+export const Props: React.FC<{ t: number; atB: (p: Pt) => Pt; cam: MCam; inWindow?: boolean }> = ({ t, atB, cam, inWindow }) => {
   const s = cam.s;
   const out: React.ReactNode[] = [];
   // cold: thermometer + snowflakes
@@ -489,7 +489,7 @@ const Props: React.FC<{ t: number; atB: (p: Pt) => Pt; cam: MCam }> = ({ t, atB,
   }
   // Washington's doctors with their lancets
   {
-    const a = win(t, T_DOCS - 0.2, T_4L + 0.4, 0.3, 0.35);
+    const a = inWindow ? 0 : win(t, T_DOCS - 0.2, T_4L + 0.4, 0.3, 0.35);
     if (a > 0.01) [0, 1, 2].forEach((i) => {
       const u = ramp(t, T_DOCS - 0.1 + i * 0.15, T_DOCS + 0.5 + i * 0.15, OUT);
       const x = (i === 1 ? 940 : 150 + i * 40) + (1 - u) * (i === 1 ? 500 : -500), y = i === 1 ? 1110 : 980 + i * 60;
@@ -566,7 +566,7 @@ const Props: React.FC<{ t: number; atB: (p: Pt) => Pt; cam: MCam }> = ({ t, atB,
   }
   // the three gravestones of «you»: bloodletting, surgery, mercury
   {
-    const a = win(t, T_TIMES - 0.3, S(LAST) + 0.2, 0.3, 0.3);
+    const a = inWindow ? 0 : win(t, T_TIMES - 0.3, S(LAST) + 0.2, 0.3, 0.3);
     if (a > 0.01) ["فصد", "جراحی", "جیوه"].forEach((n, i) => {
       const u = ramp(t, T_TIMES - 0.2 + i * 0.22, T_TIMES + 0.3 + i * 0.22, BACK);
       const x = 620 + i * 170, y = 1180;
@@ -582,7 +582,7 @@ const Props: React.FC<{ t: number; atB: (p: Pt) => Pt; cam: MCam }> = ({ t, atB,
 };
 
 /* ---------- symbols ---------- */
-const DEFS = (
+export const DEFS = (
   <defs>
     <linearGradient id="v61g" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stopColor="#FFE2A6" /><stop offset=".55" stopColor="#F2B860" /><stop offset="1" stopColor="#A8692A" />
@@ -635,13 +635,13 @@ const DEFS = (
 const LINE = { fill: "none", stroke: "url(#v61g)", strokeWidth: 4.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 
 /* ---------- overlays ---------- */
-type An = "u" | "d" | "l" | "r";
-const Leader: React.FC<{ p: Pt; an: An; k: number }> = ({ p, an, k }) => {
+export type An = "u" | "d" | "l" | "r";
+export const Leader: React.FC<{ p: Pt; an: An; k: number }> = ({ p, an, k }) => {
   const d = 24 * Math.min(1, k);
   const [dx, dy] = an === "u" ? [0, -d] : an === "d" ? [0, d] : an === "l" ? [-d, 0] : [d, 0];
   return <line x1={p.x + dx * 0.3} y1={p.y + dy * 0.3} x2={p.x + dx} y2={p.y + dy} stroke="rgba(255,226,160,.9)" strokeWidth={1.8} opacity={Math.min(1, k)} />;
 };
-const Chip: React.FC<{ x: number; y: number; text: string; an: An | "c"; k: number; big: number; t: number; tone?: "brick"; strike?: number }> = ({ x, y, text, an, k, big, t, tone, strike }) => {
+export const Chip: React.FC<{ x: number; y: number; text: string; an: An | "c"; k: number; big: number; t: number; tone?: "brick"; strike?: number }> = ({ x, y, text, an, k, big, t, tone, strike }) => {
   const fs = big ? 46 : 34;
   const off = an === "c" ? 0 : 24;
   const [tx, ty, ox, oy] = an === "u" ? ["-50%", "-100%", 0, -off] : an === "d" ? ["-50%", "0%", 0, off] : an === "l" ? ["-100%", "-50%", -off, 0] : an === "r" ? ["0%", "-50%", off, 0] : ["-50%", "-50%", 0, 0];
@@ -663,7 +663,7 @@ const Chip: React.FC<{ x: number; y: number; text: string; an: An | "c"; k: numb
     </div>
   );
 };
-const Stamp: React.FC<{ x: number; y: number; text: string; k: number; tone?: "brick" | "gold"; fs?: number; rot?: number }> = ({ x, y, text, k, tone = "brick", fs = 66, rot = -6 }) => {
+export const Stamp: React.FC<{ x: number; y: number; text: string; k: number; tone?: "brick" | "gold"; fs?: number; rot?: number }> = ({ x, y, text, k, tone = "brick", fs = 66, rot = -6 }) => {
   if (k <= 0.01) return null;
   const w = text.length * fs * 0.55 + fs * 0.9;
   return (
@@ -674,7 +674,7 @@ const Stamp: React.FC<{ x: number; y: number; text: string; k: number; tone?: "b
     }}>{text}</div>
   );
 };
-const Medal: React.FC<{ x: number; y: number; size: number; k: number; t: number; label?: string; warn?: boolean; children: React.ReactNode }> = ({ x, y, size, k, t, label, warn, children }) => (
+export const Medal: React.FC<{ x: number; y: number; size: number; k: number; t: number; label?: string; warn?: boolean; children: React.ReactNode }> = ({ x, y, size, k, t, label, warn, children }) => (
   <div style={{ position: "absolute", left: x - size / 2, top: y - size / 2, width: size, height: size, opacity: Math.min(1, k), transform: `scale(${0.6 + 0.4 * k})` }}>
     <svg viewBox="0 0 260 260" width={size} height={size} style={{ position: "absolute", inset: 0, transform: `rotate(${t * 9}deg)` }}>
       <circle cx={130} cy={130} r={126} fill="none" stroke="rgba(242,184,96,.5)" strokeWidth={1.5} strokeDasharray="3 9" />
@@ -711,11 +711,11 @@ const Clock: React.FC<{ t: number; at: number; dur: number; turns: number; watch
     </g>
   );
 };
-const Medals: React.FC<{ t: number }> = ({ t }) => {
+export const Medals: React.FC<{ t: number; pos?: Pt; size?: number }> = ({ t, pos = { x: 845, y: 820 }, size = 250 }) => {
   const els: React.ReactNode[] = [];
   {
     const a = win(t, T_24 - 0.25, T_4L + 0.1, 0.3, 0.3);
-    if (a > 0.01) els.push(<Medal key="24" x={835} y={820} size={250} k={ramp(t, T_24 - 0.25, T_24 + 0.15, BACK) * a} t={t} label={`کمتر از ${FA(24)} ساعت`}><Clock t={t} at={T_24} dur={1.1} turns={24} /></Medal>);
+    if (a > 0.01) els.push(<Medal key="24" x={pos.x - 10} y={pos.y} size={size} k={ramp(t, T_24 - 0.25, T_24 + 0.15, BACK) * a} t={t} label={`کمتر از ${FA(24)} ساعت`}><Clock t={t} at={T_24} dur={1.1} turns={24} /></Medal>);
   }
   {
     // «مثل قصاب» (a cleaver), then «تو ۳۰ ثانیه» (the stopwatch runs out)
@@ -723,7 +723,7 @@ const Medals: React.FC<{ t: number }> = ({ t }) => {
     if (a > 0.01) {
       const left = Math.max(0, 30 - Math.floor(30 * ramp(t, T_30, T_30 + 0.75, LIN)));
       const watch = t >= T_30 - 0.1;
-      els.push(<Medal key="30" x={845} y={820} size={250} k={ramp(t, T_BUTCHER - 0.25, T_BUTCHER + 0.15, BACK) * a} t={t} label={watch ? `${FA(left)} ثانیه!` : "مثل قصاب!"} warn={watch && left < 10}>
+      els.push(<Medal key="30" x={pos.x} y={pos.y} size={size} k={ramp(t, T_BUTCHER - 0.25, T_BUTCHER + 0.15, BACK) * a} t={t} label={watch ? `${FA(left)} ثانیه!` : "مثل قصاب!"} warn={watch && left < 10}>
         {watch ? <Clock t={t} at={T_30} dur={0.75} turns={1} watch /> : <g transform={`translate(100 100) rotate(${-30 + 20 * Math.sin(t * 12)}) translate(-50 -108) scale(0.9)`}><use href="#v61cleaver" x={0} y={0} width={110} height={240} /></g>}
       </Medal>);
     }
@@ -754,7 +754,7 @@ const RiskMeter: React.FC<{ t: number; a: number }> = ({ t, a }) => {
   );
 };
 /** the doctor's licence, then «قتل عمد» stamped across it */
-const LicensePanel: React.FC<{ t: number }> = ({ t }) => {
+export const LicensePanel: React.FC<{ t: number }> = ({ t }) => {
   const a = win(t, PANELS[1].a, PANELS[1].b, 0.3, 0.3);
   if (a <= 0.01) return null;
   const st = ramp(t, T_MURDER - 0.05, T_MURDER + 0.3, BACK);
@@ -772,7 +772,7 @@ const LicensePanel: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 /** Washington's death print («Death of Washington, Dec. 14, 1799») */
-const DeathPrint: React.FC<{ t: number }> = ({ t }) => {
+export const DeathPrint: React.FC<{ t: number }> = ({ t }) => {
   const a = win(t, T_POOR - 0.1, S(7) - 0.05, 0.35, 0.3);
   if (a <= 0.01) return null;
   const k = ramp(t, T_POOR - 0.1, T_POOR + 0.35, BACK);
@@ -788,7 +788,7 @@ const DeathPrint: React.FC<{ t: number }> = ({ t }) => {
 };
 
 /* ---------- hook ---------- */
-const HookTitle: React.FC<{ t: number }> = ({ t }) => {
+export const HookTitle: React.FC<{ t: number }> = ({ t }) => {
   const a = win(t, -0.3, S(2) - 0.15, 0.3, 0.3);
   if (a <= 0.01) return null;
   const k0 = ramp(t, -0.3, 0.1, BACK), k1 = ramp(t, -0.2, 0.2, BACK), k2 = ramp(t, -0.1, 0.3, BACK);
@@ -810,7 +810,7 @@ const Row: React.FC<{ t: number; at: number; label: string; children: React.Reac
     </div>
   );
 };
-const Card: React.FC<{ d: CardD; t: number }> = ({ d, t }) => {
+export const Card: React.FC<{ d: CardD; t: number }> = ({ d, t }) => {
   const a0 = d.from - 0.3, a1 = d.to - 0.3;
   const kin = ramp(t, a0, a0 + 0.45, BACK), kout = ramp(t, a1 - 0.25, a1, IO);
   const a = Math.min(1, kin) * (1 - kout);
@@ -888,7 +888,7 @@ const Person: React.FC<{ x: number; y: number; robe: string; dead: number; scare
     </g>
   </g>
 );
-const TheatrePanel: React.FC<{ t: number }> = ({ t }) => {
+export const TheatrePanel: React.FC<{ t: number }> = ({ t }) => {
   const a = win(t, PANELS[0].a, PANELS[0].b, 0.3, 0.3);
   if (a <= 0.01) return null;
   const graves = ramp(t, S(13) - 0.1, S(13) + 0.3);
@@ -942,7 +942,7 @@ const TheatrePanel: React.FC<{ t: number }> = ({ t }) => {
 };
 
 /* ---------- the end: follow ---------- */
-const EndFollow: React.FC<{ t: number }> = ({ t }) => {
+export const EndFollow: React.FC<{ t: number }> = ({ t }) => {
   const a0 = S(LAST) + 0.1;
   if (t < a0) return null;
   const k = ramp(t, a0, a0 + 0.4, BACK);
@@ -977,7 +977,7 @@ const EndFollow: React.FC<{ t: number }> = ({ t }) => {
 };
 
 /* ---------- logo + captions ---------- */
-const Logo: React.FC = () => (
+export const Logo: React.FC = () => (
   <div style={{ position: "absolute", left: 38, top: 96, width: 112, display: "flex", flexDirection: "column", alignItems: "center", opacity: 0.55 }}>
     <Img src={staticFile("v61/logo-mark.png")} style={{ width: 90, height: 75, filter: "drop-shadow(0 0 3px rgba(0,0,0,.6))" }} />
     <div style={{ fontFamily: TAG, fontWeight: 600, fontSize: 22, letterSpacing: 1.2, color: "#fff", marginTop: 2, textShadow: "0 2px 6px rgba(0,0,0,.7)" }}>Agarlogy</div>
@@ -1003,7 +1003,7 @@ const CHUNKS: Chunk[] = (() => {
   return out;
 })();
 const SHADOW = "0 3px 12px rgba(0,0,0,.85), 0 0 3px rgba(0,0,0,.9)";
-const Captions: React.FC<{ t: number }> = ({ t }) => {
+export const Captions: React.FC<{ t: number }> = ({ t }) => {
   const i = CHUNKS.findIndex((c, k) => t >= c.s - 0.08 && t < (CHUNKS[k + 1] ? Math.min(CHUNKS[k + 1].s - 0.08, c.e + 0.5) : c.e + 0.5));
   if (i < 0) return null;
   const c = CHUNKS[i];
