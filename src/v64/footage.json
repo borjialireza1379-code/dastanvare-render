@@ -1,0 +1,134 @@
+{
+ "clips": {
+  "lalehzar40s": {
+   "file": "v64/footage/lalehzar40s.jpg",
+   "kind": "image",
+   "w": 900,
+   "h": 568,
+   "focus": [
+    0.339,
+    0.431
+   ],
+   "source": "commons",
+   "id": "File:Lalehzar-late1940s.jpg",
+   "title": "Lalehzar-late1940s",
+   "page": "https://commons.wikimedia.org/wiki/File:Lalehzar-late1940s.jpg",
+   "author": "Unknown author Unknown author",
+   "year": 1940,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Lalehzar-late1940s · Unknown author Unknown author · Wikimedia Commons · Public domain",
+   "shot": "lalehzar-street-tehran-image"
+  },
+  "lalehzar61": {
+   "file": "v64/footage/lalehzar61.jpg",
+   "kind": "image",
+   "w": 639,
+   "h": 620,
+   "focus": [
+    0.5,
+    0.419
+   ],
+   "source": "commons",
+   "id": "File:Lalehzar Street-1961.jpg",
+   "title": "Lalehzar Street-1961",
+   "page": "https://commons.wikimedia.org/wiki/File:Lalehzar_Street-1961.jpg",
+   "author": "Tehran Cityhall-Pahlavi Dynasty",
+   "year": 1961,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Lalehzar Street-1961 · Tehran Cityhall-Pahlavi Dynasty · Wikimedia Commons · Public domain",
+   "shot": "lalehzar-street-tehran-image"
+  },
+  "lalehzar-cart": {
+   "file": "v64/footage/lalehzar-cart.jpg",
+   "kind": "image",
+   "w": 500,
+   "h": 304,
+   "focus": [
+    0.336,
+    0.443
+   ],
+   "source": "commons",
+   "id": "File:Lalehzar.jpg",
+   "title": "Lalehzar",
+   "page": "https://commons.wikimedia.org/wiki/File:Lalehzar.jpg",
+   "author": "The original uploader was ماني at Persian Wikipedia .",
+   "year": 2006,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Lalehzar · The original uploader was ماني at Persian Wikipedia . · Wikimedia Commons · Public domain",
+   "shot": "lalehzar-street-tehran-image"
+  },
+  "cafepars": {
+   "file": "v64/footage/cafepars.jpg",
+   "kind": "image",
+   "w": 800,
+   "h": 610,
+   "focus": [
+    0.456,
+    0.395
+   ],
+   "source": "commons",
+   "id": "File:Cafe Pars Laleh Zar Tehran 1936.jpg",
+   "title": "Cafe Pars Laleh Zar Tehran 1936",
+   "page": "https://commons.wikimedia.org/wiki/File:Cafe_Pars_Laleh_Zar_Tehran_1936.jpg",
+   "author": "Unknown author Unknown author",
+   "year": 2014,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Cafe Pars Laleh Zar Tehran 1936 · Unknown author Unknown author · Wikimedia Commons · Public domain",
+   "shot": "lalehzar-street-tehran-image"
+  },
+  "lalehzar73": {
+   "file": "v64/footage/lalehzar73.jpg",
+   "kind": "image",
+   "w": 900,
+   "h": 582,
+   "focus": [
+    0.549,
+    0.427
+   ],
+   "source": "commons",
+   "id": "File:Lalehzar street, Tehran - 1973.jpg",
+   "title": "Lalehzar street, Tehran - 1973",
+   "page": "https://commons.wikimedia.org/wiki/File:Lalehzar_street,_Tehran_-_1973.jpg",
+   "author": "This work is now in the public domain in Iran , because according to the Law for the Protection of Authors, Composers an",
+   "year": 1973,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Lalehzar street, Tehran - 1973 · This work is now in the public domain in Iran , because according to the Law for the Protection of Authors, Composers an · Wikimedia Commons · Public domain",
+   "shot": "lalehzar-street-tehran-image"
+  }
+ }
+}
