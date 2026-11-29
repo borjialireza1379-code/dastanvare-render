@@ -1,0 +1,212 @@
+{
+ "clips": {
+  "versailles": {
+   "file": "v62/footage/versailles.jpg",
+   "kind": "image",
+   "w": 2866,
+   "h": 2082,
+   "focus": [
+    0.502,
+    0.403
+   ],
+   "source": "commons",
+   "id": "File:Chateau de Versailles 1668 Pierre Patel.jpg",
+   "title": "Chateau de Versailles 1668 Pierre Patel",
+   "page": "https://commons.wikimedia.org/wiki/File:Chateau_de_Versailles_1668_Pierre_Patel.jpg",
+   "author": "Pierre Patel",
+   "year": 1668,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Chateau de Versailles 1668 Pierre Patel · Pierre Patel · Wikimedia Commons · Public domain",
+   "shot": "pierre-patel-versailles-1668-image"
+  },
+  "louis": {
+   "file": "v62/footage/louis.jpg",
+   "kind": "image",
+   "w": 2883,
+   "h": 4018,
+   "focus": [
+    0.497,
+    0.49
+   ],
+   "source": "commons",
+   "id": "File:Portrait of Louis XIV of France in Coronation Robes (by Hyacinthe Rigaud) - Louvre Museum.jpg",
+   "title": "Portrait of Louis XIV of France in Coronation Robes (by Hyacinthe Rigaud) - Louvre Museum",
+   "page": "https://commons.wikimedia.org/wiki/File:Portrait_of_Louis_XIV_of_France_in_Coronation_Robes_(by_Hyacinthe_Rigaud)_-_Louvre_Museum.jpg",
+   "author": "Hyacinthe Rigaud",
+   "year": 1701,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Portrait of Louis XIV of France in Coronation Robes (by Hyacinthe Rigaud) - Louvre Museum · Hyacinthe Rigaud · Wikimedia Commons · Public domain",
+   "shot": "louis-xiv-rigaud-1701-image"
+  },
+  "rome": {
+   "file": "v62/footage/rome.jpg",
+   "kind": "image",
+   "w": 385,
+   "h": 600,
+   "focus": [
+    0.5,
+    0.54
+   ],
+   "source": "commons",
+   "id": "File:Alma-Tadema, Lawrence - The Colosseum - 1896.png",
+   "title": "Alma-Tadema, Lawrence - The Colosseum - 1896",
+   "page": "https://commons.wikimedia.org/wiki/File:Alma-Tadema,_Lawrence_-_The_Colosseum_-_1896.png",
+   "author": "Lawrence Alma-Tadema",
+   "year": 1896,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Alma-Tadema, Lawrence - The Colosseum - 1896 · Lawrence Alma-Tadema · Wikimedia Commons · Public domain",
+   "shot": "alma-tadema-colosseum-1896-image"
+  },
+  "wigs": {
+   "file": "v62/footage/wigs.jpg",
+   "kind": "image",
+   "w": 2568,
+   "h": 3540,
+   "focus": [
+    0.5,
+    0.414
+   ],
+   "source": "commons",
+   "id": "File:The Five Orders of Periwigs MET DP808228.jpg",
+   "title": "The Five Orders of Periwigs MET DP808228",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Five_Orders_of_Periwigs_MET_DP808228.jpg",
+   "author": "William Hogarth",
+   "year": 1761,
+   "licence": {
+    "code": "cc0",
+    "name": "CC0",
+    "url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "The Five Orders of Periwigs MET DP808228 · William Hogarth · Wikimedia Commons · CC0",
+   "shot": "hogarth-five-orders-of-periwigs-image"
+  },
+  "romestreet": {
+   "file": "v62/footage/romestreet.jpg",
+   "kind": "image",
+   "w": 3601,
+   "h": 2124,
+   "focus": [
+    0.666,
+    0.447
+   ],
+   "source": "commons",
+   "id": "File:Lawrence Alma-Tadema 07.jpeg",
+   "title": "Lawrence Alma-Tadema 07",
+   "page": "https://commons.wikimedia.org/wiki/File:Lawrence_Alma-Tadema_07.jpeg",
+   "author": "Lawrence Alma-Tadema",
+   "year": 1902,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Lawrence Alma-Tadema 07 · Lawrence Alma-Tadema · Wikimedia Commons · Public domain",
+   "shot": "alma-tadema-roman-women-image"
+  },
+  "louis2": {
+   "file": "v62/footage/louis2.jpg",
+   "kind": "image",
+   "w": 1897,
+   "h": 3052,
+   "focus": [
+    0.497,
+    0.476
+   ],
+   "source": "commons",
+   "id": "File:Rigaud Hyacinthe - Louis XIV, roi de France.jpg",
+   "title": "Rigaud Hyacinthe - Louis XIV, roi de France",
+   "page": "https://commons.wikimedia.org/wiki/File:Rigaud_Hyacinthe_-_Louis_XIV,_roi_de_France.jpg",
+   "author": "Hyacinthe Rigaud",
+   "year": 1701,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Rigaud Hyacinthe - Louis XIV, roi de France · Hyacinthe Rigaud · Wikimedia Commons · Public domain",
+   "shot": "louis-xiv-rigaud-1701-image"
+  },
+  "pompeii": {
+   "file": "v62/footage/pompeii.jpg",
+   "kind": "image",
+   "w": 2952,
+   "h": 1028,
+   "focus": [
+    0.534,
+    0.5
+   ],
+   "source": "commons",
+   "id": "File:Escena pompeyana (Alma-Tadema).jpg",
+   "title": "Escena pompeyana (Alma-Tadema)",
+   "page": "https://commons.wikimedia.org/wiki/File:Escena_pompeyana_(Alma-Tadema).jpg",
+   "author": "Lawrence Alma-Tadema",
+   "year": 1868,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Escena pompeyana (Alma-Tadema) · Lawrence Alma-Tadema · Wikimedia Commons · Public domain",
+   "shot": "alma-tadema-roman-women-image"
+  },
+  "colosseum": {
+   "file": "v62/footage/colosseum.jpg",
+   "kind": "image",
+   "w": 3840,
+   "h": 2858,
+   "focus": [
+    0.411,
+    0.4
+   ],
+   "source": "commons",
+   "id": "File:Colosseum, attributed to Canaletto, 1742-1745, oil on canvas - Galleria Borghese - Rome, Italy - DSC04672.jpg",
+   "title": "Colosseum, attributed to Canaletto, 1742-1745, oil on canvas - Galleria Borghese - Rome, Italy - DSC04672",
+   "page": "https://commons.wikimedia.org/wiki/File:Colosseum,_attributed_to_Canaletto,_1742-1745,_oil_on_canvas_-_Galleria_Borghese_-_Rome,_Italy_-_DSC04672.jpg",
+   "author": "Daderot",
+   "year": 2019,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Colosseum, attributed to Canaletto, 1742-1745, oil on canvas - Galleria Borghese - Rome, Italy - DSC04672 · Daderot · Wikimedia Commons · Public domain",
+   "shot": "colosseum-painting-image"
+  }
+ }
+}
