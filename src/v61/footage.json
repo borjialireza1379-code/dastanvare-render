@@ -1,0 +1,186 @@
+{
+ "clips": {
+  "leech": {
+   "file": "v61/footage/leech.jpg",
+   "kind": "image",
+   "w": 2672,
+   "h": 4008,
+   "focus": [
+    0.497,
+    0.453
+   ],
+   "source": "commons",
+   "id": "File:A medical practitioner administers leeches Wellcome L0041637.jpg",
+   "title": "A medical practitioner administers leeches Wellcome L0041637",
+   "page": "https://commons.wikimedia.org/wiki/File:A_medical_practitioner_administers_leeches_Wellcome_L0041637.jpg",
+   "author": "",
+   "year": null,
+   "licence": {
+    "code": "by",
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0",
+    "verdict": "credit",
+    "attr": true,
+    "sa": false
+   },
+   "credit": "A medical practitioner administers leeches Wellcome L0041637 · Wikimedia Commons · CC BY 4.0",
+   "shot": "leeches-medical-image"
+  },
+  "leech90": {
+   "file": "v61/footage/leech90.jpg",
+   "kind": "image",
+   "w": 2877,
+   "h": 2724,
+   "focus": [
+    0.497,
+    0.463
+   ],
+   "source": "commons",
+   "id": "File:A doctor prescribes another ninety leeches for a sick, bedbound man Wellcome V0011773.jpg",
+   "title": "A doctor prescribes another ninety leeches for a sick, bedbound man Wellcome V0011773",
+   "page": "https://commons.wikimedia.org/wiki/File:A_doctor_prescribes_another_ninety_leeches_for_a_sick,_bedbound_man_Wellcome_V0011773.jpg",
+   "author": "",
+   "year": null,
+   "licence": {
+    "code": "by",
+    "name": "CC BY 2.0",
+    "url": "https://creativecommons.org/licenses/by/2.0",
+    "verdict": "credit",
+    "attr": true,
+    "sa": false
+   },
+   "credit": "A doctor prescribes another ninety leeches for a sick, bedbound man Wellcome V0011773 · Wikimedia Commons · CC BY 2.0",
+   "shot": "leeches-medical-image"
+  },
+  "liston": {
+   "file": "v61/footage/liston.jpg",
+   "kind": "image",
+   "w": 1200,
+   "h": 1550,
+   "focus": [
+    0.5,
+    0.371
+   ],
+   "source": "commons",
+   "id": "File:Robert Liston Stump.jpg",
+   "title": "Robert Liston Stump",
+   "page": "https://commons.wikimedia.org/wiki/File:Robert_Liston_Stump.jpg",
+   "author": "Samuel John Stump",
+   "year": 1847,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Robert Liston Stump · Samuel John Stump · Wikimedia Commons · Public domain",
+   "shot": "robert-liston-surgeon-image"
+  },
+  "mercury": {
+   "file": "v61/footage/mercury.jpg",
+   "kind": "image",
+   "w": 2040,
+   "h": 2608,
+   "focus": [
+    0.492,
+    0.483
+   ],
+   "source": "commons",
+   "id": "File:A patient suffering from the adverse effects of mercury treat Wellcome L0034508.jpg",
+   "title": "A patient suffering from the adverse effects of mercury treat Wellcome L0034508",
+   "page": "https://commons.wikimedia.org/wiki/File:A_patient_suffering_from_the_adverse_effects_of_mercury_treat_Wellcome_L0034508.jpg",
+   "author": "",
+   "year": null,
+   "licence": {
+    "code": "by",
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0",
+    "verdict": "credit",
+    "attr": true,
+    "sa": false
+   },
+   "credit": "A patient suffering from the adverse effects of mercury treat Wellcome L0034508 · Wikimedia Commons · CC BY 4.0",
+   "shot": "mercury-treatment-syphilis-image"
+  },
+  "washington": {
+   "file": "v61/footage/washington.jpg",
+   "kind": "image",
+   "w": 3840,
+   "h": 4990,
+   "focus": [
+    0.547,
+    0.394
+   ],
+   "source": "commons",
+   "id": "File:Gilbert Stuart - George Washington (The Athenaeum Portrait) - Google Art Project.jpg",
+   "title": "Gilbert Stuart - George Washington (The Athenaeum Portrait) - Google Art Project",
+   "page": "https://commons.wikimedia.org/wiki/File:Gilbert_Stuart_-_George_Washington_(The_Athenaeum_Portrait)_-_Google_Art_Project.jpg",
+   "author": "Gilbert Stuart",
+   "year": 1796,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Gilbert Stuart - George Washington (The Athenaeum Portrait) - Google Art Project · Gilbert Stuart · Wikimedia Commons · Public domain",
+   "shot": "george-washington-gilbert-stuart-portrait-image"
+  },
+  "deathbed": {
+   "file": "v61/footage/deathbed.jpg",
+   "kind": "image",
+   "w": 3840,
+   "h": 2888,
+   "focus": [
+    0.554,
+    0.418
+   ],
+   "source": "commons",
+   "id": "File:Death of Washington Dec. 14. AD. 1799 LCCN91794975.jpg",
+   "title": "Death of Washington Dec. 14. AD. 1799 LCCN91794975",
+   "page": "https://commons.wikimedia.org/wiki/File:Death_of_Washington_Dec._14._AD._1799_LCCN91794975.jpg",
+   "author": "N. Currier (Firm)",
+   "year": 1841,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Death of Washington Dec. 14. AD. 1799 LCCN91794975 · N. Currier (Firm) · Wikimedia Commons · Public domain",
+   "shot": "washington-deathbed-1799-image"
+  },
+  "amputation": {
+   "file": "v61/footage/amputation.jpg",
+   "kind": "image",
+   "w": 1014,
+   "h": 1794,
+   "focus": [
+    0.5,
+    0.34
+   ],
+   "source": "commons",
+   "id": "File:Amputation; 18th Century, Garengeot Wellcome L0001320.jpg",
+   "title": "Amputation; 18th Century, Garengeot Wellcome L0001320",
+   "page": "https://commons.wikimedia.org/wiki/File:Amputation;_18th_Century,_Garengeot_Wellcome_L0001320.jpg",
+   "author": "",
+   "year": null,
+   "licence": {
+    "code": "by",
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0",
+    "verdict": "credit",
+    "attr": true,
+    "sa": false
+   },
+   "credit": "Amputation; 18th Century, Garengeot Wellcome L0001320 · Wikimedia Commons · CC BY 4.0",
+   "shot": "amputation-18th-century-image"
+  }
+ }
+}
