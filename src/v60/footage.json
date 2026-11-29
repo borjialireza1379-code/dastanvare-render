@@ -1,0 +1,212 @@
+{
+ "clips": {
+  "lin": {
+   "file": "v60/footage/lin.jpg",
+   "kind": "image",
+   "w": 1212,
+   "h": 1616,
+   "focus": [
+    0.5,
+    0.425
+   ],
+   "source": "commons",
+   "id": "File:Portrait of Lin Zexu (cropped).jpeg",
+   "title": "Portrait of Lin Zexu (cropped)",
+   "page": "https://commons.wikimedia.org/wiki/File:Portrait_of_Lin_Zexu_(cropped).jpeg",
+   "author": "Lam Qua",
+   "year": 1850,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Portrait of Lin Zexu (cropped) · Lam Qua · Wikimedia Commons · Public domain",
+   "shot": "lin-zexu-portrait-image"
+  },
+  "daoguang": {
+   "file": "v60/footage/daoguang.jpg",
+   "kind": "image",
+   "w": 1507,
+   "h": 2280,
+   "focus": [
+    0.5,
+    0.338
+   ],
+   "source": "commons",
+   "id": "File:003-The Imperial Portrait of a Chinese Emperor called \"Daoguang\".JPG",
+   "title": "003-The Imperial Portrait of a Chinese Emperor called \"Daoguang\"",
+   "page": "https://commons.wikimedia.org/wiki/File:003-The_Imperial_Portrait_of_a_Chinese_Emperor_called_%22Daoguang%22.JPG",
+   "author": "Anonymous Unknown author",
+   "year": 1820,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "003-The Imperial Portrait of a Chinese Emperor called \"Daoguang\" · Anonymous Unknown author · Wikimedia Commons · Public domain",
+   "shot": "daoguang-emperor-portrait-image"
+  },
+  "patna": {
+   "file": "v60/footage/patna.jpg",
+   "kind": "image",
+   "w": 3840,
+   "h": 3108,
+   "focus": [
+    0.635,
+    0.537
+   ],
+   "source": "commons",
+   "id": "File:A busy stacking room in the opium factory at Patna, India. L Wellcome V0019154.jpg",
+   "title": "A busy stacking room in the opium factory at Patna, India. L Wellcome V0019154",
+   "page": "https://commons.wikimedia.org/wiki/File:A_busy_stacking_room_in_the_opium_factory_at_Patna,_India._L_Wellcome_V0019154.jpg",
+   "author": "",
+   "year": null,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "A busy stacking room in the opium factory at Patna, India. L Wellcome V0019154 · Wikimedia Commons · Public domain",
+   "shot": "patna-opium-factory-stacking-room-image"
+  },
+  "nemesis": {
+   "file": "v60/footage/nemesis.jpg",
+   "kind": "image",
+   "w": 1040,
+   "h": 682,
+   "focus": [
+    0.502,
+    0.495
+   ],
+   "source": "commons",
+   "id": "File:Destroying Chinese war junks, by E. Duncan (1843).jpg",
+   "title": "Destroying Chinese war junks, by E. Duncan (1843)",
+   "page": "https://commons.wikimedia.org/wiki/File:Destroying_Chinese_war_junks,_by_E._Duncan_(1843).jpg",
+   "author": "Edward Duncan",
+   "year": 1843,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Destroying Chinese war junks, by E. Duncan (1843) · Edward Duncan · Wikimedia Commons · Public domain",
+   "shot": "nemesis-destroying-chinese-war-junks-image"
+  },
+  "smokers": {
+   "file": "v60/footage/smokers.jpg",
+   "kind": "image",
+   "w": 1600,
+   "h": 1178,
+   "focus": [
+    0.51,
+    0.421
+   ],
+   "source": "commons",
+   "id": "File:China, Opium smokers by Lai Afong, c1880.JPG",
+   "title": "China, Opium smokers by Lai Afong, c1880",
+   "page": "https://commons.wikimedia.org/wiki/File:China,_Opium_smokers_by_Lai_Afong,_c1880.JPG",
+   "author": "Lai Afong",
+   "year": 1880,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "China, Opium smokers by Lai Afong, c1880 · Lai Afong · Wikimedia Commons · Public domain",
+   "shot": "opium-smokers-china-image"
+  },
+  "naser": {
+   "file": "v60/footage/naser.jpg",
+   "kind": "image",
+   "w": 2470,
+   "h": 3240,
+   "focus": [
+    0.497,
+    0.42
+   ],
+   "source": "commons",
+   "id": "File:Naser al-Din Shah Qajar, close up, with slight smile by Nadar.jpg",
+   "title": "Naser al-Din Shah Qajar, close up, with slight smile by Nadar",
+   "page": "https://commons.wikimedia.org/wiki/File:Naser_al-Din_Shah_Qajar,_close_up,_with_slight_smile_by_Nadar.jpg",
+   "author": "Nadar / Adam Cuerden",
+   "year": 1873,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Naser al-Din Shah Qajar, close up, with slight smile by Nadar · Nadar / Adam Cuerden · Wikimedia Commons · Public domain",
+   "shot": "naser-al-din-shah-photograph-image"
+  },
+  "canton": {
+   "file": "v60/footage/canton.jpg",
+   "kind": "image",
+   "w": 3840,
+   "h": 2576,
+   "focus": [
+    0.344,
+    0.499
+   ],
+   "source": "commons",
+   "id": "File:William Daniell - The European Factories, Canton - Google Art Project.jpg",
+   "title": "William Daniell - The European Factories, Canton - Google Art Project",
+   "page": "https://commons.wikimedia.org/wiki/File:William_Daniell_-_The_European_Factories,_Canton_-_Google_Art_Project.jpg",
+   "author": "William Daniell",
+   "year": 1806,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "William Daniell - The European Factories, Canton - Google Art Project · William Daniell · Wikimedia Commons · Public domain",
+   "shot": "thirteen-factories-canton-painting-image"
+  },
+  "pod": {
+   "file": "v60/footage/pod.jpg",
+   "kind": "image",
+   "w": 1536,
+   "h": 2048,
+   "focus": [
+    0.563,
+    0.354
+   ],
+   "source": "commons",
+   "id": "File:Opium pod cut to demonstrate fluid extraction1.jpg",
+   "title": "Opium pod cut to demonstrate fluid extraction1",
+   "page": "https://commons.wikimedia.org/wiki/File:Opium_pod_cut_to_demonstrate_fluid_extraction1.jpg",
+   "author": "KGM007",
+   "year": 2006,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Opium pod cut to demonstrate fluid extraction1 · KGM007 · Wikimedia Commons · Public domain",
+   "shot": "persian-opium-smoker-image"
+  }
+ }
+}
