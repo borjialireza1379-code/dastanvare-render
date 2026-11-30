@@ -211,7 +211,7 @@ const Icon: React.FC<{ k: string; t: number }> = ({ k, t }) => {
   return <g><ellipse cx={-12} cy={22} rx={16} ry={12} fill={C.me} transform="rotate(-20 -12 22)" /><path d="M2 20 L2 -34 Q18 -26 30 -38" {...s} strokeWidth={6} /></g>;
 };
 const D14Dopa: React.FC<{ t: number }> = ({ t }) => {
-  const kd = ramp(t, cue(19, "دوپامین") - 0.2, cue(19, "دوپامین") + 0.5, OUT);
+  const kd = ramp(t, D14_D + 0.05, cue(19, "دوپامین") + 0.4, OUT);
   const now = ramp(t, cue(19, "حالا") - 0.1, cue(19, "حالا") + 0.4);
   const items: [string, string][] = [["tea", "چای"], ["sun", "آفتاب"], ["walk", "قدم زدن"], ["note", "موسیقی"]];
   const g0 = cue(19, "ساده") - 0.3, g1 = cue(19, "لذت", 0, true) + 0.6;
