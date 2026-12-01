@@ -1,0 +1,316 @@
+{
+ "clips": {
+  "pemberton": {
+   "file": "v66/footage/pemberton.jpg",
+   "kind": "image",
+   "w": 485,
+   "h": 600,
+   "focus": [
+    0.502,
+    0.572
+   ],
+   "source": "commons",
+   "id": "File:John Pemberton.jpg",
+   "title": "John Pemberton",
+   "page": "https://commons.wikimedia.org/wiki/File:John_Pemberton.jpg",
+   "author": "Unknown author Unknown author",
+   "year": 1888,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "John Pemberton · Unknown author Unknown author · Wikimedia Commons · Public domain",
+   "shot": "john-pemberton-pharmacist-portrait-image"
+  },
+  "frenchwine": {
+   "file": "v66/footage/frenchwine.jpg",
+   "kind": "image",
+   "w": 1287,
+   "h": 1860,
+   "focus": [
+    0.489,
+    0.354
+   ],
+   "source": "commons",
+   "id": "File:Pemberton's French Wine Coca advertisement.jpg",
+   "title": "Pemberton's French Wine Coca advertisement",
+   "page": "https://commons.wikimedia.org/wiki/File:Pemberton%27s_French_Wine_Coca_advertisement.jpg",
+   "author": "[Slider, Thomas P.]",
+   "year": null,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Pemberton's French Wine Coca advertisement · [Slider, Thomas P.] · Wikimedia Commons · Public domain",
+   "shot": "john-pemberton-pharmacist-portrait-image"
+  },
+  "peachtree": {
+   "file": "v66/footage/peachtree.jpg",
+   "kind": "image",
+   "w": 800,
+   "h": 678,
+   "focus": [
+    0.489,
+    0.377
+   ],
+   "source": "commons",
+   "id": "File:Peachtree Street, 1882.JPG",
+   "title": "Peachtree Street, 1882",
+   "page": "https://commons.wikimedia.org/wiki/File:Peachtree_Street,_1882.JPG",
+   "author": "Unknown author Unknown author",
+   "year": 1882,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Peachtree Street, 1882 · Unknown author Unknown author · Wikimedia Commons · Public domain",
+   "shot": "atlanta-1880s-street-image"
+  },
+  "ad1900": {
+   "file": "v66/footage/ad1900.jpg",
+   "kind": "image",
+   "w": 2371,
+   "h": 3262,
+   "focus": [
+    0.5,
+    0.313
+   ],
+   "source": "commons",
+   "id": "File:Cocacola-5cents-1900.jpg",
+   "title": "Cocacola-5cents-1900",
+   "page": "https://commons.wikimedia.org/wiki/File:Cocacola-5cents-1900.jpg",
+   "author": "Unknown author Unknown author (illustrator)",
+   "year": 1890,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Cocacola-5cents-1900 · Unknown author Unknown author (illustrator) · Wikimedia Commons · Public domain",
+   "shot": "coca-cola-advertisement-1890s-image"
+  },
+  "toothache": {
+   "file": "v66/footage/toothache.jpg",
+   "kind": "image",
+   "w": 1024,
+   "h": 638,
+   "focus": [
+    0.339,
+    0.435
+   ],
+   "source": "commons",
+   "id": "File:Cocaine-toothache-drops-043ee6.jpg",
+   "title": "Cocaine-toothache-drops-043ee6",
+   "page": "https://commons.wikimedia.org/wiki/File:Cocaine-toothache-drops-043ee6.jpg",
+   "author": "Unknown author Unknown author",
+   "year": 1885,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Cocaine-toothache-drops-043ee6 · Unknown author Unknown author · Wikimedia Commons · Public domain",
+   "shot": "cocaine-toothache-drops-advertisement-image"
+  },
+  "coca-koehler": {
+   "file": "v66/footage/coca-koehler.jpg",
+   "kind": "image",
+   "w": 502,
+   "h": 592,
+   "focus": [
+    0.5,
+    0.422
+   ],
+   "source": "commons",
+   "id": "File:Erythroxylum coca - Köhler–s Medizinal-Pflanzen-204.jpg",
+   "title": "Erythroxylum coca - Köhler–s Medizinal-Pflanzen-204",
+   "page": "https://commons.wikimedia.org/wiki/File:Erythroxylum_coca_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-204.jpg",
+   "author": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
+   "year": 1897,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Erythroxylum coca - Köhler–s Medizinal-Pflanzen-204 · Franz Eugen Köhler, Köhler's Medizinal-Pflanzen · Wikimedia Commons · Public domain",
+   "shot": "erythroxylum-coca-koehler-botanical-image"
+  },
+  "cola-koehler": {
+   "file": "v66/footage/cola-koehler.jpg",
+   "kind": "image",
+   "w": 475,
+   "h": 594,
+   "focus": [
+    0.5,
+    0.418
+   ],
+   "source": "commons",
+   "id": "File:Cola acuminata - Köhler–s Medizinal-Pflanzen-190.jpg",
+   "title": "Cola acuminata - Köhler–s Medizinal-Pflanzen-190",
+   "page": "https://commons.wikimedia.org/wiki/File:Cola_acuminata_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-190.jpg",
+   "author": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
+   "year": 1897,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Cola acuminata - Köhler–s Medizinal-Pflanzen-190 · Franz Eugen Köhler, Köhler's Medizinal-Pflanzen · Wikimedia Commons · Public domain",
+   "shot": "cola-acuminata-koehler-botanical-image"
+  },
+  "kolanuts": {
+   "file": "v66/footage/kolanuts.jpg",
+   "kind": "image",
+   "w": 1661,
+   "h": 1370,
+   "focus": [
+    0.497,
+    0.419
+   ],
+   "source": "commons",
+   "id": "File:Kola-nuts, photo from The Encyclopedia of Food by Artemas Ward.jpg",
+   "title": "Kola-nuts, photo from The Encyclopedia of Food by Artemas Ward",
+   "page": "https://commons.wikimedia.org/wiki/File:Kola-nuts,_photo_from_The_Encyclopedia_of_Food_by_Artemas_Ward.jpg",
+   "author": "Artemas Ward",
+   "year": 1923,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Kola-nuts, photo from The Encyclopedia of Food by Artemas Ward · Artemas Ward · Wikimedia Commons · Public domain",
+   "shot": "kola-nuts-image"
+  },
+  "coca-leaves": {
+   "file": "v66/footage/coca-leaves.jpg",
+   "kind": "image",
+   "w": 2112,
+   "h": 2816,
+   "focus": [
+    0.5,
+    0.316
+   ],
+   "source": "commons",
+   "id": "File:Coca leaves.jpg",
+   "title": "Coca leaves",
+   "page": "https://commons.wikimedia.org/wiki/File:Coca_leaves.jpg",
+   "author": "00dann from Brooklyn, USA",
+   "year": 2007,
+   "licence": {
+    "code": "by",
+    "name": "CC BY 2.0",
+    "url": "https://creativecommons.org/licenses/by/2.0",
+    "verdict": "credit",
+    "attr": true,
+    "sa": false
+   },
+   "credit": "Coca leaves · 00dann from Brooklyn, USA · Wikimedia Commons · CC BY 2.0",
+   "shot": "coca-leaves-dried-image"
+  },
+  "syrup": {
+   "file": "v66/footage/syrup.jpg",
+   "kind": "image",
+   "w": 1068,
+   "h": 1336,
+   "focus": [
+    0.5,
+    0.418
+   ],
+   "source": "commons",
+   "id": "File:Coca-Cola syrup.jpg",
+   "title": "Coca-Cola syrup",
+   "page": "https://commons.wikimedia.org/wiki/File:Coca-Cola_syrup.jpg",
+   "author": "Zitiiam77",
+   "year": 2022,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Coca-Cola syrup · Zitiiam77 · Wikimedia Commons · Public domain",
+   "shot": "coca-cola-bottling-1900s-image"
+  },
+  "parlor": {
+   "file": "v66/footage/parlor.jpg",
+   "kind": "image",
+   "w": 2048,
+   "h": 1422,
+   "focus": [
+    0.497,
+    0.419
+   ],
+   "source": "commons",
+   "id": "File:\"Ice-Cream Parlors\" (FDA040) (7038957099).jpg",
+   "title": "\"Ice-Cream Parlors\" (FDA040) (7038957099)",
+   "page": "https://commons.wikimedia.org/wiki/File:%22Ice-Cream_Parlors%22_(FDA040)_(7038957099).jpg",
+   "author": "The U.S. Food and Drug Administration",
+   "year": 2011,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "\"Ice-Cream Parlors\" (FDA040) (7038957099) · The U.S. Food and Drug Administration · Wikimedia Commons · Public domain",
+   "shot": "soda-fountain-1900-drugstore-image"
+  },
+  "drugstore": {
+   "file": "v66/footage/drugstore.jpg",
+   "kind": "image",
+   "w": 1536,
+   "h": 748,
+   "focus": [
+    0.531,
+    0.5
+   ],
+   "source": "commons",
+   "id": "File:Drugstore and soda fountain LCCN2013646069.tif",
+   "title": "Drugstore and soda fountain LCCN2013646069",
+   "page": "https://commons.wikimedia.org/wiki/File:Drugstore_and_soda_fountain_LCCN2013646069.tif",
+   "author": "Miscellaneous Items in High Demand, PPOC, Library of Congress",
+   "year": 1900,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Drugstore and soda fountain LCCN2013646069 · Miscellaneous Items in High Demand, PPOC, Library of Congress · Wikimedia Commons · Public domain",
+   "shot": "soda-fountain-1900-drugstore-image"
+  }
+ }
+}
