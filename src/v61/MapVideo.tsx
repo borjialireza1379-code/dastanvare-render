@@ -1,11 +1,11 @@
 import React from "react";
-import { AbsoluteFill, Html5Audio, Img, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, Html5Audio, Img, staticFile, useCurrentFrame } from "remotion";
 import BD from "./borders.json";
 import MG from "./mapgeo.json";
 import {
   type An, BACK, CARDS, Captions, Card, Chip, DEFS, DeathPrint, EndFollow, HookTitle, IO, LAST, LIN, Leader, LicensePanel, Logo, type MCam, Medals, OUT, PANELS, Props,
-  type Pt, S, SH, SW, Stamp, T_DOCS, T_KILL, T_POISON, T_RUSH, T_DRAIN, T_GEORGE, T_HEAD, T_LEECH, T_LISTON, T_LOOK, T_MERC, T_PILES, T_POOR, T_SYPH, T_TIMES, T_WHITE, TOTAL, TheatrePanel,
-  V61_FPS, V61_FRAMES, WHIP, World, camAt, cl, ramp, win, wob,
+  type Pt, S, SH, SW, Stamp, T_COLD, T_DOC0, T_10, Wd, T_DOCS, T_KILL, T_POISON, T_RUSH, T_DRAIN, T_GEORGE, T_HEAD, T_LEECH, T_LISTON, T_LOOK, T_MERC, T_PILES, T_POOR, T_SYPH, T_TIMES, T_WHITE, TOTAL, TheatrePanel,
+  V61_FPS, V61_FRAMES, WHIP, World, camAt, cl, ramp, rnd, win, wob,
 } from "./Video";
 
 // v61 · map version (the user asked for it on the map, like the earlier videos): same narration, cards, panels and medals as the
@@ -47,8 +47,8 @@ const KEYS: Key[] = (() => {
   const k: Key[] = [];
   const add = (...ks: Key[]) => k.push(...ks);
   const wide = (t: number, e = IO) => frame(P("mv", "vienna", "edinburgh", "almaden"), t, e, 0.4, 40);
-  const w0 = wide(0, LIN);
-  add(w0, hold(w0, S(2) - 0.25, 1.05));
+  const w0: Key = { t: 0, x: pl([-6, 48.5]).x, y: pl([-6, 48.5]).y, s: 0.86, e: LIN }; // hook: Europe close enough that the map fills the frame behind the two figures
+  add(w0, hold(w0, S(2) - 0.25, 1.06));
   const eu = frame(P("london", "vienna", "almaden", "edinburgh"), S(2) + 0.45, WHIP, 0.75, 60);
   add(eu, hold(eu, S(4) - 0.3, 1.06));
   const mv = frame([pl([-80, 40.5]), pl([-74.5, 37])], S(4) + 0.5, WHIP, 1.7);
@@ -108,7 +108,7 @@ export const V61M: React.FC<{ silent?: boolean; times?: number[] }> = ({ silent 
 
   // hook: the 18th-century world
   dot("london", 0.1, S(2) - 0.1); dot("paris", 0.25, S(2) - 0.1); dot("mv", 0.4, S(2) - 0.1);
-  chip("h-ld", at("london"), "لندن", "u", 0.3, S(1) + 0.2, 0); chip("h-pr", at("paris"), "پاریس", "d", 0.45, S(1) + 0.2, 0); chip("h-mv", at("mv"), "آمریکا", "u", 0.6, S(1) + 0.2, 0);
+
   // bloodletting all over Europe
   chip("leech", at("europe"), "زالو، همه‌جا!", "c", T_LEECH, T_HEAD - 0.05, 1);
   chip("fr", at("paris"), "فرانسه: سالی ده‌ها میلیون زالو!", "u", T_HEAD, T_WHITE + 0.3, 1);
@@ -176,7 +176,7 @@ export const V61M: React.FC<{ silent?: boolean; times?: number[] }> = ({ silent 
       </svg>
       {shown.map(({ key, p, ...c }) => <Chip key={key} x={p.x} y={p.y} {...c} t={t} />)}
       <PatientWindow t={t} a={wa * dim} />
-      <Medals t={t} pos={{ x: 210, y: 1130 }} size={220} />
+      <Medals t={t} pos={{ x: 210, y: 1130 }} size={220} noRisk />
       <DeathPrint t={t} />
       <Stamp x={540} y={1180} text="رسماً کشتنش!" k={ramp(t, T_KILL - 0.1, T_KILL + 0.25, BACK) * win(t, T_KILL - 0.15, S(7) + 0.1, 0.1, 0.3)} />
       <Stamp x={540} y={1200} text="مسموم!" k={ramp(t, T_POISON - 0.05, T_POISON + 0.3, BACK) * win(t, T_POISON - 0.1, S(18) + 0.05, 0.1, 0.3)} />
@@ -184,6 +184,7 @@ export const V61M: React.FC<{ silent?: boolean; times?: number[] }> = ({ silent 
       <LicensePanel t={t} />
       <TheatrePanel t={t} />
       <Stamp x={540} y={1000} text="نتیجه چی شد؟" tone="gold" fs={70} rot={-4} k={ramp(t, S(11) - 0.1, S(11) + 0.2, BACK) * win(t, S(11) - 0.15, S(12) + 0.15, 0.1, 0.25)} />
+      <HookCast t={t} />
       <HookTitle t={t} />
       {CARDS.map((d) => <Card key={d.from} d={d} t={t} />)}
       <EndFollow t={t} />
@@ -309,5 +310,86 @@ const PatientWindow: React.FC<{ t: number; a: number }> = ({ t, a }) => {
   );
 };
 
+/* ---------- the hook: the patient sneezes, the doctor jumps in with his saw and leeches ---------- */
+const T_GAT = Wd(0, "گات");
+const HOOK_END = S(1) - 0.05;
+// one sneeze: lean back (wind-up), snap forward, settle
+const sneeze = (t: number, t0: number) => {
+  const wind = ramp(t, t0 - 0.22, t0, Easing.inOut(Easing.quad)), snap = ramp(t, t0, t0 + 0.09, Easing.out(Easing.quad)), back = ramp(t, t0 + 0.09, t0 + 0.6, Easing.out(Easing.back(2)));
+  const k = wind * (1 - snap) * 1 + snap * (1 - back) * -1.6;
+  return k; // +1 = leaning back, -1.6 = thrown forward
+};
+const Spray: React.FC<{ t: number; t0: number; x: number; y: number }> = ({ t, t0, x, y }) => {
+  const u0 = t - t0;
+  if (u0 < 0 || u0 > 0.9) return null;
+  return (
+    <>
+      {Array.from({ length: 30 }, (_, i) => {
+        const a = -0.55 + 0.9 * rnd(i * 3 + Math.round(t0 * 10)), v = 520 + 520 * rnd(i * 7 + 1), d = Math.max(0, u0 - 0.02 * rnd(i));
+        const px = x + Math.cos(a) * v * d, py = y + Math.sin(a) * v * d + 520 * d * d;
+        return <circle key={i} cx={px} cy={py} r={2.5 + 4 * rnd(i * 5)} fill="rgba(225,240,255,.9)" opacity={Math.max(0, 1 - u0 / 0.8)} />;
+      })}
+    </>
+  );
+};
+const Glint: React.FC<{ t: number; t0: number; x: number; y: number }> = ({ t, t0, x, y }) => {
+  const u = (t - t0) / 0.45;
+  if (u < 0 || u > 1) return null;
+  const k = Math.sin(Math.PI * u), r = 46 * k;
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${u * 90})`} opacity={k}>
+      <path d={`M0,${-r} L${r * 0.16},${-r * 0.16} L${r},0 L${r * 0.16},${r * 0.16} L0,${r} L${-r * 0.16},${r * 0.16} L${-r},0 L${-r * 0.16},${-r * 0.16} Z`} fill="#FFF8E6" style={{ filter: "drop-shadow(0 0 10px rgba(255,236,190,1))" }} />
+    </g>
+  );
+};
+const HookCast: React.FC<{ t: number }> = ({ t }) => {
+  if (t > HOOK_END + 0.5) return null;
+  const out = ramp(t, HOOK_END - 0.15, HOOK_END + 0.35, Easing.in(Easing.cubic));
+  const push = 1 + 0.05 * ramp(t, 0, HOOK_END, LIN);
+  // the patient (left): shivering, two sneezes, recoils when the doctor lands
+  const PH = 720, PW = (PH * 1024) / 1536, PX = 0, PY = 1318 - PH;
+  const sn = sneeze(t, 0.2) + sneeze(t, T_COLD + 0.15);
+  const pin = ramp(t, -0.35, 0.05, BACK);
+  const fear = ramp(t, T_DOC0 + 0.1, T_DOC0 + 0.4, Easing.out(Easing.back(2)));
+  const shiver = 1.6 * Math.sin(t * 46) + 1.0 * Math.sin(t * 31);
+  const pRot = 4 * sn - 5 * fear + 0.4 * Math.sin(t * 40);
+  const pX = PX + shiver - 14 * sn - 34 * fear - 700 * out;
+  const nose = { x: pX + PW * 0.69 - 30 * sn, y: PY + PH * 0.2 + 8 * sn };
+  // the doctor (right): jumps in on «دکتر», leans toward the viewer on «گات بده»
+  const DH = 900, DW = (DH * 1024) / 1536, DX = 1080 - DW + 20, DY = 1318 - DH;
+  const din = ramp(t, T_DOC0 - 0.15, T_DOC0 + 0.3, Easing.out(Easing.back(1.4)));
+  const lean = ramp(t, T_GAT - 0.05, T_GAT + 0.35, Easing.out(Easing.back(1.6)));
+  const dVel = Math.abs(ramp(t + 1 / 30, T_DOC0 - 0.15, T_DOC0 + 0.3, Easing.out(Easing.back(1.4))) - din) * 700 * 30;
+  const dX = DX + (1 - din) * 760 - 26 * lean + 760 * out, dRot = 12 * (1 - din) - 4 * lean + 0.8 * Math.sin(t * 2.4), dS = 1 + 0.08 * lean;
+  const sawTip = { x: dX + DW * 0.3 * dS, y: DY + DH * 0.025 };
+  const achoo = Math.max(win(t, 0.25, 1.0, 0.1, 0.25), win(t, T_COLD + 0.2, T_COLD + 0.95, 0.1, 0.25));
+  return (
+    <div style={{ position: "absolute", inset: 0, transformOrigin: "540px 1150px", transform: `scale(${push})`, opacity: 1 - 0.6 * out }}>
+      {/* a dark pool so the two figures sit on the map */}
+      <div style={{ position: "absolute", left: -100, right: -100, top: 780, height: 700, background: "radial-gradient(ellipse at 50% 70%, rgba(14,8,5,.75) 0%, rgba(14,8,5,.45) 45%, rgba(14,8,5,0) 72%)", opacity: 1 - out }} />
+      <svg width={SW} height={SH} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+        <ellipse cx={pX + PW * 0.52} cy={1314} rx={PW * 0.46} ry={22} fill="rgba(0,0,0,.55)" opacity={pin} />
+        <ellipse cx={dX + DW * 0.5} cy={1314} rx={DW * 0.34 * dS} ry={20} fill="rgba(0,0,0,.55)" opacity={din} />
+        {/* the stool under the patient */}
+        <g opacity={pin} transform={`translate(${pX} 0)`}>
+          <rect x={PW * 0.16} y={PY + PH * 0.6} width={PW * 0.7} height={22} rx={6} fill="#4A2E16" stroke="#1a0f06" strokeWidth={3} />
+          <path d={`M${PW * 0.22},${PY + PH * 0.62} L${PW * 0.18},1312 M${PW * 0.8},${PY + PH * 0.62} L${PW * 0.84},1312`} stroke="#4A2E16" strokeWidth={16} strokeLinecap="round" />
+        </g>
+      </svg>
+      <Img src={staticFile("v61/hook/patient.png")} style={{ position: "absolute", left: pX, top: PY, width: PW, height: PH, transformOrigin: "50% 92%", transform: `rotate(${pRot}deg) scale(${(0.7 + 0.3 * pin) * (1 + 0.025 * Math.max(0, -sn))}, ${(0.7 + 0.3 * pin) * (1 - 0.03 * Math.max(0, -sn))})`, opacity: Math.min(1, pin * 1.5), filter: "drop-shadow(0 14px 22px rgba(0,0,0,.6)) drop-shadow(0 0 2px rgba(255,226,160,.35))" }} />
+      {din > 0.001 && <Img src={staticFile("v61/hook/doctor.png")} style={{ position: "absolute", left: dX, top: DY, width: DW, height: DH, transformOrigin: "50% 98%", transform: `rotate(${dRot}deg) scale(${dS})`, filter: `drop-shadow(0 16px 24px rgba(0,0,0,.6)) drop-shadow(0 0 2px rgba(255,226,160,.35))${dVel > 4 ? ` blur(${Math.min(8, dVel * 0.25).toFixed(1)}px)` : ""}` }} />}
+      <svg width={SW} height={SH} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+        <Spray t={t} t0={0.2} x={nose.x} y={nose.y} />
+        <Spray t={t} t0={T_COLD + 0.15} x={nose.x} y={nose.y} />
+        <Glint t={t} t0={T_DOC0 + 0.35} x={sawTip.x} y={sawTip.y} />
+        <Glint t={t} t0={T_GAT + 0.2} x={sawTip.x - 8} y={sawTip.y + 6} />
+      </svg>
+      {achoo > 0.01 && (
+        <div dir="rtl" style={{ position: "absolute", left: nose.x + 40, top: nose.y - 150, transform: `rotate(-8deg) scale(${0.6 + 0.4 * Math.min(1, achoo * 1.4)})`, opacity: Math.min(1, achoo * 1.5), fontFamily: "Estedad", fontWeight: 900, fontSize: 72, color: "#FBEBCB", textShadow: "0 4px 14px rgba(0,0,0,.85), 0 0 3px #000", whiteSpace: "nowrap" }}>اَچه!</div>
+      )}
+      <Stamp x={540} y={1215} text="۱۰ برابر خطر مرگ!" fs={64} rot={-5} k={ramp(t, T_10 - 0.05, T_10 + 0.3, BACK) * win(t, T_10 - 0.1, HOOK_END + 0.2, 0.1, 0.3)} />
+    </div>
+  );
+};
 /* ---------- look frames ---------- */
-export const V61M_LOOK: number[] = [0.05, S(1) + 0.8, T_LEECH + 0.8, T_HEAD + 0.3, T_WHITE + 0.3, T_GEORGE + 0.6, T_DOCS + 0.9, S(5) + 4.6, T_POOR + 0.6, S(7) + 1.0, S(8) + 3.2, T_LISTON + 0.4, S(10) + 4.0, S(10) + 6.5, S(12) + 2.0, S(14) + 1.6, T_PILES + 0.4, S(15) + 2.2, T_LOOK + 0.5, S(17) + 1.2, T_TIMES + 0.8, S(LAST) + 1.5];
+export const V61M_LOOK: number[] = [0.05, 0.28, Wd(0, "سرما") + 0.3, Wd(0, "دکتر") + 0.05, Wd(0, "دکتر") + 0.5, Wd(0, "گات") + 0.4, Wd(0, "۱۰") + 0.4, S(1) + 0.2, S(1) + 0.8, T_LEECH + 0.8, T_HEAD + 0.3, T_WHITE + 0.3, T_GEORGE + 0.6, T_DOCS + 0.9, S(5) + 4.6, T_POOR + 0.6, S(7) + 1.0, S(8) + 3.2, T_LISTON + 0.4, S(10) + 4.0, S(10) + 6.5, S(12) + 2.0, S(14) + 1.6, T_PILES + 0.4, S(15) + 2.2, T_LOOK + 0.5, S(17) + 1.2, T_TIMES + 0.8, S(LAST) + 1.5];

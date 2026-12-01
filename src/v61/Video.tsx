@@ -34,7 +34,8 @@ if (typeof window !== "undefined") {
 export const GOLD = "#F2B860", INK = "#FBEBCB", BRICK = "#D0643F", BG = "#0E0805";
 export const goldText: React.CSSProperties = {
   background: "linear-gradient(180deg,#FFE2A6 0%,#F2B860 55%,#A8692A 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent",
-  filter: "drop-shadow(0 4px 12px rgba(0,0,0,.6))",
+  // padded so background-clip:text no longer cuts the dots of «ق» or the top of «گ» (v64 fix)
+  filter: "drop-shadow(0 4px 12px rgba(0,0,0,.6))", padding: "0.32em 0.14em", margin: "-0.32em -0.14em",
 };
 export const PILL: React.CSSProperties = { background: "linear-gradient(180deg,#FFE2A6 0%,#F2B860 60%,#C98A3F 100%)", color: "#1A0F06" };
 export const BPILL: React.CSSProperties = { background: "linear-gradient(180deg,#F59A74 0%,#D0643F 60%,#9E4226 100%)", color: "#FFF4EA" };
@@ -711,7 +712,7 @@ const Clock: React.FC<{ t: number; at: number; dur: number; turns: number; watch
     </g>
   );
 };
-export const Medals: React.FC<{ t: number; pos?: Pt; size?: number }> = ({ t, pos = { x: 845, y: 820 }, size = 250 }) => {
+export const Medals: React.FC<{ t: number; pos?: Pt; size?: number; noRisk?: boolean }> = ({ t, pos = { x: 845, y: 820 }, size = 250, noRisk }) => {
   const els: React.ReactNode[] = [];
   {
     const a = win(t, T_24 - 0.25, T_4L + 0.1, 0.3, 0.3);
@@ -730,7 +731,7 @@ export const Medals: React.FC<{ t: number; pos?: Pt; size?: number }> = ({ t, po
   }
   {
     const a = win(t, T_RISK - 0.2, S(1) - 0.05, 0.3, 0.3);
-    if (a > 0.01) els.push(<RiskMeter key="risk" t={t} a={a} />);
+    if (a > 0.01 && !noRisk) els.push(<RiskMeter key="risk" t={t} a={a} />);
   }
   return <>{els}</>;
 };
@@ -794,7 +795,9 @@ export const HookTitle: React.FC<{ t: number }> = ({ t }) => {
   const k0 = ramp(t, -0.3, 0.1, BACK), k1 = ramp(t, -0.2, 0.2, BACK), k2 = ramp(t, -0.1, 0.3, BACK);
   return (
     <div dir="rtl" style={{ position: "absolute", left: 0, right: 0, top: 224, textAlign: "center", opacity: a, transform: `translateY(${(1 - a) * -30}px)` }}>
-      <div style={{ fontFamily: FA_T, fontWeight: 900, fontSize: 140, lineHeight: 1.12, marginTop: 30, transform: `scale(${(0.8 + 0.2 * k1) * (0.9 + 0.1 * Math.min(1.1, k0))})`, ...goldText }}>پزشکی قرن ۱۸</div>
+      <div style={{ marginTop: 30, transform: `scale(${(0.8 + 0.2 * k1) * (0.9 + 0.1 * Math.min(1.1, k0))})` }}>
+        <div style={{ display: "inline-block", fontFamily: FA_T, fontWeight: 900, fontSize: 140, lineHeight: 1.12, ...goldText }}>پزشکی قرن ۱۸</div>
+      </div>
       <div style={{ fontFamily: FA_UI, fontWeight: 900, fontSize: 52, color: "#fff", opacity: Math.min(1, k2), textShadow: "0 3px 12px rgba(0,0,0,.8)" }}>دکتر یا جلاد؟</div>
     </div>
   );
@@ -829,7 +832,7 @@ export const Card: React.FC<{ d: CardD; t: number }> = ({ d, t }) => {
       <div style={{ position: "absolute", left: 18, right: 18, top: 16, bottom: 16, borderRadius: 22, border: "1px solid rgba(242,184,96,.16)", pointerEvents: "none" }} />
       <div style={{ flex: 1, minWidth: 0, position: "relative" }}>
         <div style={{ display: "inline-block", ...PILL, fontFamily: FA_UI, fontWeight: 900, fontSize: 30, padding: "2px 22px 6px", borderRadius: 999 }}>{d.pill}</div>
-        <div style={{ height: d.fs * 1.14, position: "relative", marginTop: 2 }}>
+        <div style={{ height: d.fs * 1.3, position: "relative", marginTop: 2 }}>
           {nk > 0 ? (
             <div style={{ clipPath: `inset(-20% -2% -20% ${(1 - nk) * 100}%)`, fontFamily: FA_T, fontWeight: 900, fontSize: d.fs, lineHeight: 1.14, whiteSpace: "nowrap", ...goldText }}>{d.name}</div>
           ) : (
