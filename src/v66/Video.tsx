@@ -646,7 +646,35 @@ const ColaGlass: React.FC<{ t: number; id: string; level?: number; leaf?: number
     </g>
   );
 };
-const Sparkle: React.FC<{ x: number; y: number; r: number; a: number }> = ({ x, y, r, a }) =>
+/** the user's bottle (public/v66/bottle.png, 430×1524, transparent): centre x, bottom y, height h; a coca leaf can float in
+ *  the lower body (below the label), small bubbles rise inside, a warm glow behind */
+const BOT_AR = 430 / 1524;
+const BottleImg: React.FC<{ x: number; y: number; h: number; t: number; rot?: number; leaf?: number; fizz?: number; glow?: number }> = ({ x, y, h, t, rot = 0, leaf = 0, fizz = 0, glow = 0 }) => {
+  const w = h * BOT_AR;
+  return (
+    <div style={{ position: "absolute", left: x - w / 2, top: y - h, width: w, height: h, transform: `rotate(${rot}deg)`, transformOrigin: "50% 100%" }}>
+      {glow > 0.01 && <div style={{ position: "absolute", left: -w * 1.3, right: -w * 1.3, top: -h * 0.12, bottom: -h * 0.04, background: "radial-gradient(ellipse at 50% 55%, rgba(255,196,120,.38) 0%, rgba(255,150,80,.13) 38%, rgba(0,0,0,0) 68%)", opacity: glow }} />}
+      <Img src={staticFile("v66/bottle.png")} style={{ position: "absolute", left: 0, top: 0, width: w, height: h, filter: "drop-shadow(0 10px 18px rgba(0,0,0,.55))" }} />
+      {(leaf > 0.01 || fizz > 0.01) && (
+        <svg width={w} height={h} viewBox="0 0 430 1524" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+          {leaf > 0.01 && (
+            <g opacity={leaf} transform={`translate(${215 + 18 * Math.sin(t * 1.2)} ${1170 + 30 * Math.sin(t * 0.8)}) rotate(${-16 + 20 * Math.sin(t * 0.9)}) scale(7)`}>
+              <path d={LEAF_D} fill="#5FA444" stroke="#1E3A14" strokeWidth={1.2} opacity={0.92} />
+              <path d="M0,-26 L0,26" stroke="#CFF0A8" strokeWidth={1.2} opacity={0.9} />
+              <path d={LEAF_D} fill="rgba(60,20,6,.28)" />
+            </g>
+          )}
+          {fizz > 0.01 && Array.from({ length: 16 }, (_, i) => {
+            const u = (t * (0.35 + 0.3 * fizz) + i * 0.113) % 1;
+            const yy = 1460 - u * 1120, xx = 215 + (rnd(i + 3) - 0.5) * (yy < 600 ? 150 : 300);
+            return <circle key={i} cx={xx} cy={yy} r={5 + 7 * rnd(i + 7)} fill="rgba(255,228,190,.7)" opacity={Math.min(1, fizz) * (u < 0.92 ? 0.85 : 0)} />;
+          })}
+        </svg>
+      )}
+    </div>
+  );
+};
+const Sparkle: React.FC<{ x: number; y: number; r: number; a: number }> =({ x, y, r, a }) =>
   a <= 0.01 ? null : <path d={`M${x},${y - r} Q${x + r * 0.18},${y - r * 0.18} ${x + r},${y} Q${x + r * 0.18},${y + r * 0.18} ${x},${y + r} Q${x - r * 0.18},${y + r * 0.18} ${x - r},${y} Q${x - r * 0.18},${y - r * 0.18} ${x},${y - r} Z`} fill="#FFF3C8" opacity={a} />;
 
 type Eyes = "dot" | "shock" | "dizzy" | "happy" | "squint" | "tired" | "wide";
@@ -877,8 +905,9 @@ const HookGlass: React.FC<{ t: number }> = ({ t }) => {
   const kIn = ramp(t, -0.4, 0.2, BACK);
   const high = ramp(t, T_HIGH - 0.1, T_HIGH + 0.25, BACK);
   const x = 560, y = 985 + 6 * Math.sin(t * 1.4);
-  const sc = 1.3 * (0.8 + 0.2 * kIn);
+  const bh = 600 * (0.8 + 0.2 * kIn), capY = 1152 - bh; // the bottle stands on the counter (top at y 1152)
   const shake = high * 5 * Math.sin(t * 38);
+  const spray = win(t, T_HIGH - 0.02, T_ROOM + 0.3, 0.1, 0.3);
   // the coin falls on «می‌خریدی», bounces, spins flat
   const fall = ramp(t, T_BUY - 0.3, T_BUY + 0.05, Easing.in(Easing.quad));
   const bounce = Math.abs(Math.sin(ramp(t, T_BUY + 0.05, T_BUY + 0.5, LIN) * Math.PI)) * 40 * (1 - ramp(t, T_BUY + 0.05, T_BUY + 0.5));
@@ -900,10 +929,7 @@ const HookGlass: React.FC<{ t: number }> = ({ t }) => {
         <path d="M80,1196 L1040,1196 L1040,1236 L80,1236 Z" fill="#6A4A30" />
         <path d="M200,1160 Q340,1172 420,1162 M600,1170 Q760,1160 900,1176" stroke="rgba(120,110,100,.35)" strokeWidth={2} fill="none" />
         <ellipse cx={x} cy={1150} rx={92} ry={12} fill="rgba(0,0,0,.35)" />
-        <g transform={`translate(${x + shake} ${y}) scale(${sc}) rotate(${(1 + 3 * high) * Math.sin(t * 2.1)})`}>
-          <ColaGlass t={t} id="hook" level={0.85} fizz={1 + 2 * high} />
-        </g>
-        {high > 0.01 && [[-150, -120], [150, -60], [-120, 80], [140, 120]].map(([dx, dy], i) => <Sparkle key={i} x={x + dx} y={y + dy} r={16 * (0.6 + 0.4 * Math.sin(t * 9 + i))} a={high} />)}
+        {high > 0.01 && [[-170, -120], [170, -60], [-150, 80], [160, 120]].map(([dx, dy], i) => <Sparkle key={i} x={x + dx} y={y + dy} r={16 * (0.6 + 0.4 * Math.sin(t * 9 + i))} a={high} />)}
         {coinA > 0.01 && (
           <g transform={`translate(830 ${cy})`} opacity={coinA}>
             <g transform={`scale(${Math.max(0.12, Math.abs(Math.cos(spin)))} 1)`}>
@@ -931,8 +957,24 @@ const HookGlass: React.FC<{ t: number }> = ({ t }) => {
             fill="none" stroke="#FF8A6A" strokeWidth={4} strokeLinejoin="round" style={{ filter: "drop-shadow(0 0 8px rgba(255,120,90,.9))" }} opacity={hr} />
         )}
       </svg>
+      {/* the bottle: shakes harder on «سرخوش», foam sprays from the cap */}
+      <div style={{ position: "absolute", inset: 0, opacity: a }}>
+        <BottleImg x={x + shake} y={1152} h={bh} t={t} rot={(0.8 + 3 * high) * Math.sin(t * 2.1) + high * 2.5 * Math.sin(t * 31)} fizz={0.4 + 1.6 * high} glow={0.75 + 0.25 * high} />
+        {spray > 0.01 && (
+          <svg width={SW} height={SH} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+            {/* a short fountain around the cap (the title pill sits above y ~470 and would hide a tall one) */}
+            {Array.from({ length: 30 }, (_, i) => {
+              const u = ((t - T_HIGH) * 1.8 + i / 30) % 1;
+              if (t < T_HIGH + (i / 30) * 0.35) return null;
+              const ang = -Math.PI / 2 + (rnd(i) - 0.5) * 2.0;
+              const d = 20 + 150 * u;
+              return <circle key={i} cx={x + shake + Math.cos(ang) * d} cy={capY + 6 + Math.sin(ang) * d + 190 * u * u} r={(5 + 9 * rnd(i + 5)) * (1 - 0.4 * u)} fill={i % 4 ? "rgba(255,240,215,.95)" : "rgba(200,130,80,.9)"} opacity={spray * (1 - u * u)} />;
+            })}
+          </svg>
+        )}
+      </div>
       {coinA > 0.01 && <HudTag x={830} y={1062} k={pop(t, T_BUY + 0.15, 0.3) * a} text={`${FA(5)} سنت`} />}
-      <HudTag x={560} y={700} k={pop(t, T_130 - 0.05, 0.35) * a} text={`${FA(130)} سال پیش`} big />
+      <HudTag x={250} y={700} k={pop(t, T_130 - 0.05, 0.35) * a} text={`${FA(130)} سال پیش`} big />
     </>
   );
 };
@@ -1033,13 +1075,10 @@ const RoomPanel: React.FC<{ t: number }> = ({ t }) => {
         </g>
         {/* freeze: dim the room, keep the glass bright, then push into it */}
         {frz > 0.01 && <rect width={PW} height={PH} fill={`rgba(10,6,4,${0.55 * frz})`} />}
-        <g transform={zt}>
-          <g transform={`translate(${gx} ${gy}) scale(${0.36})`}>
-            <ColaGlass t={t} id="room" level={0.55} leaf={ramp(t, T_COOL, T_FRESH + 0.2)} glow={0.4 + 0.6 * frz} fizz={1} />
-          </g>
-        </g>
         {(() => { const q = pop(t, T_FRESH - 0.05, 0.35); return q > 0.01 && <text x={480 + 150} y={170} textAnchor="middle" fontFamily={FA_T} fontWeight={900} fontSize={170 * Math.min(1.1, q)} fill={GOLD} opacity={Math.min(1, q)} style={{ filter: "drop-shadow(0 6px 14px rgba(0,0,0,.7))" }}>؟</text>; })()}
       </svg>
+      {/* the bottle on the table (bottom at (815, 398)), carried by the same push as the room; stays bright in the freeze */}
+      <BottleImg x={gx + (480 - gx) * zu} y={gy + (300 - gy) * zu + z * (398 - gy)} h={150 * z} t={t} leaf={ramp(t, T_COOL, T_FRESH + 0.2)} fizz={0.6} glow={0.35 + 0.65 * frz} />
       {/* heart rate + pause */}
       <div style={{ position: "absolute", right: 22, top: 18, padding: "2px 16px 6px", borderRadius: 14, background: "rgba(40,12,6,.9)", border: "1.5px solid rgba(255,150,110,.85)", fontFamily: FA_UI, fontWeight: 900, fontSize: 30, color: "#FFB79A", opacity: 1 - frz * 0.6, transform: `scale(${frz > 0.5 ? 1 : pulse})`, transformOrigin: "100% 0%" }}>ضربان: {FA(Math.round(150 + 40 * Math.abs(Math.sin(tt * 3))))}</div>
       {frz > 0.01 && <div style={{ position: "absolute", left: 26, top: 18, fontFamily: TAG, fontWeight: 600, fontSize: 46, color: "#fff", opacity: frz * (0.7 + 0.3 * Math.sin(t * 6)), textShadow: "0 0 10px rgba(255,255,255,.6)" }}>❚❚</div>}
@@ -1156,11 +1195,9 @@ const PollPanel: React.FC<{ t: number }> = ({ t }) => {
     <Panel a={a}>
       <svg width={PW} height={PH} style={{ position: "absolute", inset: 0 }}>
         {DEFS}
-        <g transform={`translate(480 ${250 + 6 * Math.sin(t * 1.6)}) scale(0.95)`}>
-          <ColaGlass t={t} id="poll" level={0.84} leaf={1} glow={1} />
-        </g>
-        <text x={480} y={64} textAnchor="middle" direction="rtl" fontFamily={FA_UI} fontWeight={900} fontSize={30} fill="rgba(251,235,203,.85)">{`کوکاکولای ${FA(1886)}، با برگِ کوکا`}</text>
+        <text x={480} y={56} textAnchor="middle" direction="rtl" fontFamily={FA_UI} fontWeight={900} fontSize={30} fill="rgba(251,235,203,.85)">کوکاکولای اولیه، با برگِ کوکا</text>
       </svg>
+      <BottleImg x={480} y={535 + 5 * Math.sin(t * 1.6)} h={445} t={t} rot={1.5 * Math.sin(t * 1.3)} leaf={1} fizz={0.7} glow={1} />
       {btn(yes, 735, "آره، می‌خورم!", "gold", yes > 0.5 && no > 0.5 ? 1 - cur : 0)}
       {btn(no, 225, "نه، مرسی!", "brick", yes > 0.5 && no > 0.5 ? cur : 0)}
       {no > 0.5 && <div dir="rtl" style={{ position: "absolute", left: 0, right: 0, top: 500, textAlign: "center", fontFamily: FA_UI, fontWeight: 900, fontSize: 32, color: GOLD, opacity: Math.min(1, no) }}>جوابتو کامنت کن</div>}
