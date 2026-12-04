@@ -1,0 +1,505 @@
+"""Qajar-court characters on the RamonTale ball-jointed puppet rig (v68, Naser al-Din Shah).
+
+Same geometry as characters.draw_adult_character (shield head at y=-238, V-chest -145..15, ball-joint
+shoulders, chunky box hands) but with Qajar costume: long frock coat (sardari) with pleated skirt,
+black astrakhan hat (kolah) with jeweled aigrette (jeqqe), long moustaches, legs and boots.
+Minor characters share the rig and differ only by colours / hat / beard (cheap to make).
+"""
+import math
+import cairo
+from palette_and_utils import (
+    INK, WHITE, GOLD, GOLD_LIGHT, GOLD_DARK, CRIMSON, CRIMSON_DARK,
+    SKIN_HERO, SKIN_HERO_SHADE, SKIN_LIGHT, SKIN_LIGHT_SHADE, SKIN_TAN, SKIN_TAN_SHADE,
+    rounded_rect, fill_stroke,
+)
+from characters import _draw_box_hand
+
+BLACK_COAT = (0.16, 0.15, 0.19)
+BLACK_COAT_DARK = (0.10, 0.09, 0.12)
+HAIR_BLACK = (0.13, 0.11, 0.11)
+GEM_RED = (0.86, 0.16, 0.22)
+GEM_GREEN = (0.16, 0.66, 0.42)
+GEM_BLUE = (0.25, 0.55, 0.90)
+
+CHARS = {
+    # the shah, middle-aged: black coat, jeweled chest, famous long moustache, kolah + jeqqe
+    "naser": dict(skin=SKIN_LIGHT, shade=SKIN_LIGHT_SHADE, coat=BLACK_COAT, coat_dark=BLACK_COAT_DARK,
+                  trim=GOLD, sash=None, jewels=True, epaulette=True, hair=HAIR_BLACK,
+                  hat="kolah_jeqqe", moustache="naser", beard=None, shoulder_w=80, waist_w=58),
+    # the shah at 17: thin moustache, same hat
+    "naser_young": dict(skin=SKIN_LIGHT, shade=SKIN_LIGHT_SHADE, coat=(0.18, 0.22, 0.38),
+                        coat_dark=(0.12, 0.15, 0.27), trim=GOLD, sash=None, jewels=True, epaulette=True,
+                        hair=HAIR_BLACK, hat="kolah_jeqqe", moustache="thin", beard=None,
+                        shoulder_w=70, waist_w=52),
+    # Mohammad Shah, the father: full black beard, dark green coat, red sash
+    "mohammad_shah": dict(skin=SKIN_TAN, shade=SKIN_TAN_SHADE, coat=(0.18, 0.30, 0.24),
+                          coat_dark=(0.11, 0.20, 0.16), trim=GOLD, sash=CRIMSON, jewels=False,
+                          epaulette=True, hair=HAIR_BLACK, hat="kolah", moustache="full",
+                          beard="full", shoulder_w=84, waist_w=64),
+    # Amir Kabir: plain dark coat, short beard, thick brows
+    "amir": dict(skin=SKIN_TAN, shade=SKIN_TAN_SHADE, coat=(0.30, 0.22, 0.17), coat_dark=(0.20, 0.14, 0.10),
+                 trim=(0.62, 0.50, 0.32), sash=None, jewels=False, epaulette=False, hair=HAIR_BLACK,
+                 hat="kolah", moustache="full", beard="short", shoulder_w=82, waist_w=62, brows="thick"),
+    # shared rig for the many minor courtiers (Amin al-Soltan, Aqasi ...): colour/hat swaps
+    "courtier": dict(skin=SKIN_HERO, shade=SKIN_HERO_SHADE, coat=(0.42, 0.18, 0.16), coat_dark=(0.30, 0.12, 0.10),
+                     trim=GOLD_DARK, sash=None, jewels=False, epaulette=False, hair=HAIR_BLACK,
+                     hat="kolah", moustache="full", beard="short", shoulder_w=86, waist_w=70),
+}
+
+POSES = {  # upper/fore angles for left & right arm (0 = straight down)
+    "idle": (0.18, -0.25, -0.18, 0.25),
+    "point": (0.15, -0.15, -1.45, -0.10),
+    "crossed": (-0.62, -1.30, 0.62, 1.30),
+    "behind": (0.35, 0.55, -0.35, -0.55),       # hands clasped behind the back (dignified)
+    "hold_paper": (0.18, -0.25, -0.55, -1.20),
+    "twirl": (0.18, -0.25, -0.75, -2.05),        # right hand up at the moustache
+    "wave_off": (0.18, -0.25, -1.20, -0.60),
+    "nervous": (0.35, -1.65, -0.35, 1.65),
+}
+
+
+def _arm(ctx, sx, sy, ua, fa, sleeve, skin, cuff, hand_mode="fist", arm_len=74, silhouette=False):
+    ctx.save()
+    ctx.translate(sx, sy)
+    ctx.save()
+    ctx.rotate(ua)
+    rounded_rect(ctx, -19, 0, 38, arm_len, 14)
+    fill_stroke(ctx, sleeve, INK, 4.0)
+    ctx.translate(0, arm_len - 6)
+    ctx.rotate(fa)
+    rounded_rect(ctx, -17, 0, 34, arm_len * 0.92, 12)
+    fill_stroke(ctx, sleeve, INK, 4.0)
+    if cuff is not None and not silhouette:
+        rounded_rect(ctx, -19, arm_len * 0.66, 38, arm_len * 0.22, 5)
+        fill_stroke(ctx, cuff, INK, 3.0)
+    _draw_box_hand(ctx, 0, arm_len * 0.92, rot=0.0, skin=skin, mode=hand_mode)
+    ctx.restore()
+    # ball-joint shoulder
+    ctx.arc(0, 0, 32, 0, math.pi * 2)
+    fill_stroke(ctx, sleeve, INK, 4.2)
+    if not silhouette:
+        ctx.save()
+        ctx.arc(0, 0, 29, 0, math.pi * 2)
+        ctx.clip()
+        ctx.arc(10, 8, 28, 0, math.pi * 2)
+        ctx.set_source_rgba(0.0, 0.0, 0.0, 0.20)
+        ctx.fill()
+        ctx.restore()
+    ctx.restore()
+
+
+def hand_pos(ua, fa, sx, sy, arm_len=74):
+    """Where the hand of an arm ends (character space) — for props held in the hand."""
+    ex = sx - math.sin(ua) * (arm_len - 6)
+    ey = sy + math.cos(ua) * (arm_len - 6)
+    a2 = ua + fa
+    return ex - math.sin(a2) * arm_len * 0.92, ey + math.cos(a2) * arm_len * 0.92
+
+
+def _moustache(ctx, style, col, t_sec):
+    if style is None:
+        return
+    if style == "naser":
+        # the famous long horizontal moustache, ends curling up a little
+        lift = math.sin(t_sec * 2.0) * 1.5
+        for side in (-1, 1):
+            ctx.move_to(side * 4, 22)
+            ctx.curve_to(side * 30, 14, side * 62, 18, side * 92, 4 + lift)
+            ctx.curve_to(side * 98, 0 + lift, side * 100, 10 + lift, side * 94, 16 + lift)
+            ctx.curve_to(side * 66, 36, side * 30, 38, side * 4, 34)
+            ctx.close_path()
+            fill_stroke(ctx, col, INK, 3.6)
+    elif style == "thin":
+        for side in (-1, 1):
+            ctx.move_to(side * 4, 24)
+            ctx.curve_to(side * 22, 20, side * 38, 24, side * 46, 30)
+            ctx.curve_to(side * 34, 32, side * 18, 32, side * 4, 31)
+            ctx.close_path()
+            fill_stroke(ctx, col, INK, 2.8)
+    else:  # full
+        for side in (-1, 1):
+            ctx.move_to(side * 3, 22)
+            ctx.curve_to(side * 26, 16, side * 44, 24, side * 48, 40)
+            ctx.curve_to(side * 34, 38, side * 18, 36, side * 3, 36)
+            ctx.close_path()
+            fill_stroke(ctx, col, INK, 3.2)
+
+
+def _beard(ctx, style, col):
+    if style == "full":
+        ctx.move_to(-50, 14)
+        ctx.curve_to(-52, 70, -30, 112, 0, 118)
+        ctx.curve_to(30, 112, 52, 70, 50, 14)
+        ctx.line_to(40, 30)
+        ctx.curve_to(26, 62, -26, 62, -40, 30)
+        ctx.close_path()
+        fill_stroke(ctx, col, INK, 3.8)
+    elif style == "short":
+        ctx.move_to(-48, 20)
+        ctx.curve_to(-46, 62, -24, 88, 0, 92)
+        ctx.curve_to(24, 88, 46, 62, 48, 20)
+        ctx.line_to(36, 34)
+        ctx.curve_to(22, 60, -22, 60, -36, 34)
+        ctx.close_path()
+        fill_stroke(ctx, col, INK, 3.6)
+
+
+def _kolah(ctx, jeqqe, col, silhouette, t_sec):
+    # tall black astrakhan cylinder, slightly tapered, with curl texture
+    ctx.move_to(-56, -40)
+    ctx.line_to(-50, -150)
+    ctx.curve_to(-30, -160, 30, -160, 50, -150)
+    ctx.line_to(56, -40)
+    ctx.curve_to(30, -50, -30, -50, -56, -40)
+    ctx.close_path()
+    fill_stroke(ctx, col, INK, 4.2)
+    if not silhouette:
+        ctx.set_source_rgba(1, 1, 1, 0.10)
+        for i in range(26):
+            px = -44 + (i * 37) % 88
+            py = -58 - (i * 23) % 88
+            ctx.arc(px, py, 5, 0, math.pi * 2)
+            ctx.fill()
+    if jeqqe and not silhouette:
+        # jeweled aigrette on the front + a little plume
+        sway = math.sin(t_sec * 2.6) * 3
+        ctx.move_to(0, -112)
+        ctx.curve_to(-14 + sway, -170, 18 + sway, -196, 10 + sway, -214)
+        ctx.curve_to(26 + sway, -190, 16, -150, 6, -112)
+        ctx.close_path()
+        fill_stroke(ctx, (0.95, 0.93, 0.88), INK, 3.0)
+        ctx.arc(0, -98, 19, 0, math.pi * 2)
+        fill_stroke(ctx, GOLD, INK, 3.4)
+        ctx.arc(0, -98, 10, 0, math.pi * 2)
+        fill_stroke(ctx, GEM_GREEN, INK, 2.6)
+        for k in range(6):
+            a = k * math.pi / 3
+            ctx.arc(math.cos(a) * 15, -98 + math.sin(a) * 15, 3.2, 0, math.pi * 2)
+            fill_stroke(ctx, WHITE, None, 0)
+
+
+def draw_qajar(ctx, cid, cx, cy, scale=1.0, facing=1, expr="stoic", t_sec=0.0, pose="idle",
+               silhouette=False, look=0.0, glow_aura=0.0, legs=True, cfg_over=None):
+    """look: -1..1 shifts the pupils (e.g. to look away from something)."""
+    cfg = dict(CHARS[cid])
+    if cfg_over:
+        cfg.update(cfg_over)
+    breath = 1.0 + 0.012 * math.sin(t_sec * 3.1)
+    blink_cycle = (t_sec + (sum(map(ord, cid)) % 7) * 0.4) % 3.4
+    is_blink = 3.25 < blink_cycle < 3.38 and expr not in ("shocked",)
+    if silhouette:
+        sil = (0.06, 0.05, 0.05)
+        for k in ("skin", "shade", "coat", "coat_dark", "trim", "hair"):
+            cfg[k] = sil
+        cfg["sash"] = None
+        cfg["jewels"] = False
+        cfg["epaulette"] = False
+
+    ul, fl, ur, fr = POSES.get(pose, POSES["idle"])
+    ul += math.sin(t_sec * 2.3) * 0.03
+    ur -= math.sin(t_sec * 2.3) * 0.03
+    sw, ww = cfg["shoulder_w"], cfg["waist_w"]
+
+    ctx.save()
+    ctx.translate(cx, cy)
+    ctx.scale(scale * facing, scale * breath)
+
+    if glow_aura > 0.01 and not silhouette:
+        pat = cairo.RadialGradient(0, -100, 30, 0, -100, 280)
+        pat.add_color_stop_rgba(0, 1.0, 0.88, 0.35, 0.45 * glow_aura)
+        pat.add_color_stop_rgba(1, 1.0, 0.72, 0.12, 0.0)
+        ctx.set_source(pat)
+        ctx.arc(0, -100, 280, 0, math.pi * 2)
+        ctx.fill()
+
+    # legs + boots under the long coat
+    if legs:
+        for side in (-1, 1):
+            rounded_rect(ctx, side * 30 - 17, 120, 34, 92, 8)
+            fill_stroke(ctx, (0.12, 0.11, 0.13) if not silhouette else cfg["coat"], INK, 4.0)
+            rounded_rect(ctx, side * 30 - 22 + side * 6, 196, 48, 26, 10)
+            fill_stroke(ctx, (0.08, 0.07, 0.08) if not silhouette else cfg["coat"], INK, 4.0)
+
+    # long pleated skirt of the frock coat (sardari)
+    ctx.move_to(-ww, 8)
+    ctx.line_to(ww, 8)
+    ctx.line_to(ww * 1.55, 168)
+    ctx.line_to(-ww * 1.55, 168)
+    ctx.close_path()
+    fill_stroke(ctx, cfg["coat_dark"], INK, 4.2)
+    if not silhouette:
+        ctx.set_source_rgb(*INK)
+        ctx.set_line_width(2.4)
+        for k in (-2, -1, 1, 2):
+            ctx.move_to(k * ww * 0.36, 30)
+            ctx.line_to(k * ww * 0.62, 162)
+        ctx.stroke()
+        ctx.rectangle(-ww * 1.55, 156, ww * 3.1, 12)
+        fill_stroke(ctx, cfg["trim"], INK, 2.6)
+
+    # V-chest
+    ctx.move_to(-sw, -145)
+    ctx.line_to(sw, -145)
+    ctx.line_to(ww, 15)
+    ctx.line_to(-ww, 15)
+    ctx.close_path()
+    fill_stroke(ctx, cfg["coat"], INK, 4.4)
+    if not silhouette:
+        ctx.save()
+        ctx.move_to(0, -143)
+        ctx.line_to(sw - 2, -143)
+        ctx.line_to(ww - 2, 13)
+        ctx.line_to(0, 13)
+        ctx.close_path()
+        ctx.set_source_rgba(0.0, 0.0, 0.0, 0.18)
+        ctx.fill()
+        ctx.restore()
+        # front placket with buttons
+        ctx.move_to(0, -140)
+        ctx.line_to(0, 10)
+        ctx.set_source_rgb(*INK)
+        ctx.set_line_width(2.6)
+        ctx.stroke()
+        for k in range(5):
+            ctx.arc(-10, -120 + k * 28, 5.5, 0, math.pi * 2)
+            fill_stroke(ctx, cfg["trim"], INK, 2.0)
+        if cfg["jewels"]:
+            # jeweled chest plate (the royal portraits' diamonds)
+            ctx.move_to(-sw * 0.62, -138)
+            ctx.line_to(sw * 0.62, -138)
+            ctx.line_to(sw * 0.36, -62)
+            ctx.line_to(-sw * 0.36, -62)
+            ctx.close_path()
+            fill_stroke(ctx, GOLD, INK, 3.2)
+            gems = [GEM_RED, GEM_GREEN, WHITE, GEM_BLUE]
+            for r in range(3):
+                n = 5 - r
+                for k in range(n):
+                    gx = (k - (n - 1) / 2) * 17
+                    gy = -122 + r * 22
+                    ctx.arc(gx, gy, 6.2, 0, math.pi * 2)
+                    fill_stroke(ctx, gems[(r + k) % 4], INK, 1.8)
+        if cfg["sash"] is not None:
+            ctx.move_to(-sw * 0.92, -140)
+            ctx.line_to(-sw * 0.62, -146)
+            ctx.line_to(ww * 0.95, 6)
+            ctx.line_to(ww * 0.62, 14)
+            ctx.close_path()
+            fill_stroke(ctx, cfg["sash"], INK, 3.0)
+
+    # belt + buckle
+    rounded_rect(ctx, -ww - 4, 0, (ww + 4) * 2, 24, 6)
+    fill_stroke(ctx, cfg["trim"], INK, 3.6)
+    ctx.arc(0, 12, 15, 0, math.pi * 2)
+    fill_stroke(ctx, GEM_GREEN if cfg["jewels"] else cfg["trim"], INK, 3.0)
+
+    # arms
+    cuff = cfg["trim"] if not silhouette else None
+    _arm(ctx, -sw - 8, -122, ul, fl, cfg["coat"], cfg["skin"], cuff, silhouette=silhouette)
+    _arm(ctx, sw + 8, -122, ur, fr, cfg["coat"], cfg["skin"], cuff, silhouette=silhouette)
+    if cfg["epaulette"]:
+        for side in (-1, 1):
+            ctx.save()
+            ctx.translate(side * (sw + 6), -138)
+            rounded_rect(ctx, -34, -16, 68, 26, 10)
+            fill_stroke(ctx, GOLD, INK, 3.2)
+            ctx.set_source_rgb(*GOLD_DARK)
+            ctx.set_line_width(3.0)
+            for k in range(7):
+                ctx.move_to(-27 + k * 9, 10)
+                ctx.line_to(-27 + k * 9, 24)
+            ctx.stroke()
+            ctx.restore()
+
+    # neck + stand-up collar
+    rounded_rect(ctx, -22, -172, 44, 38, 10)
+    fill_stroke(ctx, cfg["shade"], INK, 4.0)
+    rounded_rect(ctx, -30, -156, 60, 20, 6)
+    fill_stroke(ctx, cfg["coat"], INK, 3.4)
+
+    # head
+    ctx.save()
+    ctx.translate(0, -238)
+    for ex in (-56, 56):
+        ctx.arc(ex, 6, 14, 0, math.pi * 2)
+        fill_stroke(ctx, cfg["skin"], INK, 3.8)
+    ctx.move_to(-54, -56)
+    ctx.curve_to(-54, -84, 54, -84, 54, -56)
+    ctx.line_to(52, 24)
+    ctx.curve_to(48, 60, 18, 76, 0, 78)
+    ctx.curve_to(-18, 76, -48, 60, -52, 24)
+    ctx.close_path()
+    fill_stroke(ctx, cfg["skin"], INK, 4.4)
+    if not silhouette:
+        ctx.save()
+        ctx.move_to(2, -74)
+        ctx.line_to(54, -56)
+        ctx.line_to(52, 24)
+        ctx.curve_to(48, 60, 18, 76, 0, 78)
+        ctx.close_path()
+        ctx.set_source_rgba(0.22, 0.11, 0.05, 0.16)
+        ctx.fill()
+        ctx.restore()
+        # side hair under the hat
+        for side in (-1, 1):
+            ctx.move_to(side * 54, -44)
+            ctx.line_to(side * 58, 4)
+            ctx.line_to(side * 46, -6)
+            ctx.line_to(side * 44, -40)
+            ctx.close_path()
+            fill_stroke(ctx, cfg["hair"], INK, 3.0)
+        # eyes
+        for side in (-1, 1):
+            ex, ey = side * 22, -6
+            if is_blink:
+                ctx.move_to(ex - 12, ey)
+                ctx.line_to(ex + 12, ey)
+                ctx.set_source_rgb(*INK)
+                ctx.set_line_width(4.0)
+                ctx.stroke()
+            else:
+                ctx.arc(ex, ey, 11 if expr != "shocked" else 14, 0, math.pi * 2)
+                fill_stroke(ctx, WHITE, INK, 3.0)
+                px = ex + 2 + look * 5
+                ctx.arc(px, ey, 5.5, 0, math.pi * 2)
+                fill_stroke(ctx, INK, None, 0)
+                ctx.arc(px + 2, ey - 3, 2.2, 0, math.pi * 2)
+                fill_stroke(ctx, WHITE, None, 0)
+        brow_angles = {
+            "stoic": (0.14, -0.14, -24), "angry": (0.36, -0.36, -21), "smug": (0.18, -0.28, -26),
+            "nervous": (-0.28, 0.28, -28), "shocked": (-0.22, 0.22, -32), "sad": (-0.30, 0.30, -26),
+            "bored": (0.05, -0.05, -20),
+        }
+        bl, br, by = brow_angles.get(expr, brow_angles["stoic"])
+        bh = 15 if cfg.get("brows") == "thick" else 11
+        for side, ang in ((-1, bl), (1, br)):
+            ctx.save()
+            ctx.translate(side * 22, by)
+            ctx.rotate(ang)
+            rounded_rect(ctx, -17, -bh / 2, 34, bh, 4)
+            fill_stroke(ctx, cfg["hair"], INK, 2.8)
+            ctx.restore()
+        if expr == "bored":  # heavy lids
+            for side in (-1, 1):
+                ctx.save()
+                ctx.arc(side * 22, -6, 11, math.pi, 2 * math.pi)
+                ctx.close_path()
+                fill_stroke(ctx, cfg["shade"], INK, 2.4)
+                ctx.restore()
+        ctx.move_to(0, -10)
+        ctx.line_to(9, 18)
+        ctx.line_to(-7, 18)
+        ctx.close_path()
+        fill_stroke(ctx, cfg["shade"], INK, 2.5)
+        if cfg["beard"]:
+            _beard(ctx, cfg["beard"], cfg["hair"])
+        # mouth (under the moustache)
+        ctx.set_source_rgb(*INK)
+        ctx.set_line_width(4.0)
+        if expr == "shocked":
+            ctx.arc(0, 50, 11, 0, math.pi * 2)
+            fill_stroke(ctx, (0.35, 0.12, 0.12), INK, 3.0)
+        elif expr == "smug":
+            ctx.move_to(-14, 48)
+            ctx.curve_to(-2, 52, 10, 48, 18, 40)
+            ctx.stroke()
+        elif expr in ("sad", "nervous"):
+            ctx.move_to(-14, 52)
+            ctx.curve_to(-5, 44, 5, 44, 14, 52)
+            ctx.stroke()
+        else:
+            ctx.move_to(-14, 48)
+            ctx.line_to(14, 48)
+            ctx.stroke()
+        _moustache(ctx, cfg["moustache"], cfg["hair"], t_sec)
+
+    # hat
+    if cfg["hat"] in ("kolah", "kolah_jeqqe"):
+        _kolah(ctx, cfg["hat"] == "kolah_jeqqe", (0.09, 0.08, 0.09) if not silhouette else cfg["hair"],
+               silhouette, t_sec)
+    ctx.restore()  # head
+    ctx.restore()  # character
+
+
+def draw_baby(ctx, cx, cy, scale=1.0, expr="grumpy", hair=HAIR_BLACK, look=0.0):
+    """Chibi baby (RamonTale rig) with dark Persian curl and a gold-trimmed swaddle."""
+    ctx.save()
+    ctx.translate(cx, cy)
+    ctx.scale(scale, scale)
+    ctx.move_to(-66, 12)
+    ctx.curve_to(-82, 84, -42, 128, 0, 134)
+    ctx.curve_to(42, 128, 82, 84, 66, 12)
+    ctx.curve_to(40, -10, -40, -10, -66, 12)
+    ctx.close_path()
+    fill_stroke(ctx, WHITE, INK, 4.5)
+    ctx.move_to(-56, 26)
+    ctx.line_to(14, 78)
+    ctx.move_to(56, 26)
+    ctx.line_to(-18, 92)
+    ctx.set_source_rgb(*INK)
+    ctx.set_line_width(3.2)
+    ctx.stroke()
+    ctx.move_to(14, 78)
+    ctx.line_to(-18, 92)
+    ctx.set_source_rgb(*GOLD)
+    ctx.set_line_width(5)
+    ctx.stroke()
+    for ex in (-56, 56):
+        ctx.arc(ex, -22, 13, 0, math.pi * 2)
+        fill_stroke(ctx, SKIN_LIGHT, INK, 3.8)
+    ctx.arc(0, -26, 56, 0, math.pi * 2)
+    fill_stroke(ctx, SKIN_LIGHT, INK, 4.5)
+    ctx.move_to(0, -82)
+    ctx.curve_to(-18, -104, 22, -112, 14, -92)
+    ctx.curve_to(10, -84, -2, -88, 2, -96)
+    ctx.set_source_rgb(*hair)
+    ctx.set_line_width(7.5)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.stroke_preserve()
+    ctx.set_source_rgb(*INK)
+    ctx.set_line_width(2.5)
+    ctx.stroke()
+    for bx in (-34, 34):
+        ctx.save()
+        ctx.translate(bx, -10)
+        ctx.scale(1.0, 0.65)
+        ctx.arc(0, 0, 11, 0, math.pi * 2)
+        ctx.set_source_rgba(0.92, 0.45, 0.45, 0.45)
+        ctx.fill()
+        ctx.restore()
+    for side in (-1, 1):
+        ex, ey = side * 20, -26
+        if expr == "shocked":
+            ctx.arc(ex, ey, 13, 0, math.pi * 2)
+            fill_stroke(ctx, WHITE, INK, 3.2)
+            ctx.arc(ex + look * 4, ey, 4.5, 0, math.pi * 2)
+            fill_stroke(ctx, INK, None, 0)
+        else:
+            ctx.arc(ex + look * 3, ey, 7.5, 0, math.pi * 2)
+            fill_stroke(ctx, INK, None, 0)
+            ctx.arc(ex + look * 3 + 2.5, ey - 2.5, 2.5, 0, math.pi * 2)
+            fill_stroke(ctx, WHITE, None, 0)
+    ctx.set_source_rgb(*INK)
+    ctx.set_line_width(4.5)
+    if expr == "grumpy":
+        ctx.move_to(-32, -42)
+        ctx.line_to(-10, -34)
+        ctx.move_to(32, -42)
+        ctx.line_to(10, -34)
+        ctx.stroke()
+        ctx.move_to(-10, -6)
+        ctx.curve_to(-3, -12, 3, -12, 10, -6)
+        ctx.stroke()
+    elif expr == "sad":
+        ctx.move_to(-32, -36)
+        ctx.line_to(-10, -44)
+        ctx.move_to(32, -36)
+        ctx.line_to(10, -44)
+        ctx.stroke()
+        ctx.move_to(-10, -4)
+        ctx.curve_to(-4, -12, 4, -12, 10, -4)
+        ctx.stroke()
+    elif expr == "shocked":
+        ctx.arc(0, -6, 10, 0, math.pi * 2)
+        fill_stroke(ctx, (0.35, 0.12, 0.12), INK, 3.2)
+    ctx.restore()
