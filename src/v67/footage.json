@@ -1,0 +1,316 @@
+{
+ "clips": {
+  "shahabbas": {
+   "file": "v67/footage/shahabbas.jpg",
+   "kind": "image",
+   "w": 830,
+   "h": 1024,
+   "focus": [
+    0.576,
+    0.422
+   ],
+   "source": "commons",
+   "id": "File:Portrait of Shah ‘Abbas I. Attributed to Bishandas, circa 1617.jpg",
+   "title": "Portrait of Shah ‘Abbas I. Attributed to Bishandas, circa 1617",
+   "page": "https://commons.wikimedia.org/wiki/File:Portrait_of_Shah_%E2%80%98Abbas_I._Attributed_to_Bishandas,_circa_1617.jpg",
+   "author": "c. 1617, attributed to Bishandas",
+   "year": 1617,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Portrait of Shah ‘Abbas I. Attributed to Bishandas, circa 1617 · c. 1617, attributed to Bishandas · Wikimedia Commons · Public domain",
+   "shot": "s01"
+  },
+  "abbas-court": {
+   "file": "v67/footage/abbas-court.jpg",
+   "kind": "image",
+   "w": 2256,
+   "h": 3308,
+   "focus": [
+    0.497,
+    0.607
+   ],
+   "source": "commons",
+   "id": "File:Shah Abbas the Great receiving the Mughal ambassador Khan’Alam in 1618.jpg",
+   "title": "Shah Abbas the Great receiving the Mughal ambassador Khan’Alam in 1618",
+   "page": "https://commons.wikimedia.org/wiki/File:Shah_Abbas_the_Great_receiving_the_Mughal_ambassador_Khan%E2%80%99Alam_in_1618.jpg",
+   "author": "Unknown artist Unknown artist",
+   "year": 1650,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Shah Abbas the Great receiving the Mughal ambassador Khan’Alam in 1618 · Unknown artist Unknown artist · Wikimedia Commons · Public domain",
+   "shot": "s02"
+  },
+  "horseman-battle": {
+   "file": "v67/footage/horseman-battle.jpg",
+   "kind": "image",
+   "w": 1506,
+   "h": 1330,
+   "focus": [
+    0.401,
+    0.369
+   ],
+   "source": "commons",
+   "id": "File:Aq Qoyunlu horseman in A battle between the army of Shah Ismail and the Aq Qoyunlu, Safavid Qazvin or Isfahan, cica 1590-1600.jpg",
+   "title": "Aq Qoyunlu horseman in A battle between the army of Shah Ismail and the Aq Qoyunlu, Safavid Qazvin or Isfahan, cica 1590-1600",
+   "page": "https://commons.wikimedia.org/wiki/File:Aq_Qoyunlu_horseman_in_A_battle_between_the_army_of_Shah_Ismail_and_the_Aq_Qoyunlu,_Safavid_Qazvin_or_Isfahan,_cica_1590-1600.jpg",
+   "author": "1590-1600 artist",
+   "year": 2024,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Aq Qoyunlu horseman in A battle between the army of Shah Ismail and the Aq Qoyunlu, Safavid Qazvin or Isfahan, cica 1590-1600 · 1590-1600 artist · Wikimedia Commons · Public domain",
+   "shot": "s03"
+  },
+  "horseman-tiger": {
+   "file": "v67/footage/horseman-tiger.jpg",
+   "kind": "image",
+   "w": 2683,
+   "h": 4924,
+   "focus": [
+    0.5,
+    0.286
+   ],
+   "source": "commons",
+   "id": "File:Horseman Lassoing a Tiger, unknown artist, Iran, Shiraz, 1575-1550 AD, gold and opaque watercolor on paper - Cincinnati Art Museum - DSC04214.JPG",
+   "title": "Horseman Lassoing a Tiger, unknown artist, Iran, Shiraz, 1575-1550 AD, gold and opaque watercolor on paper - Cincinnati Art Museum - DSC04214",
+   "page": "https://commons.wikimedia.org/wiki/File:Horseman_Lassoing_a_Tiger,_unknown_artist,_Iran,_Shiraz,_1575-1550_AD,_gold_and_opaque_watercolor_on_paper_-_Cincinnati_Art_Museum_-_DSC04214.JPG",
+   "author": "Daderot",
+   "year": 2013,
+   "licence": {
+    "code": "cc0",
+    "name": "CC0",
+    "url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Horseman Lassoing a Tiger, unknown artist, Iran, Shiraz, 1575-1550 AD, gold and opaque watercolor on paper - Cincinnati Art Museum - DSC04214 · Daderot · Wikimedia Commons · CC0",
+   "shot": "s04"
+  },
+  "two-persians": {
+   "file": "v67/footage/two-persians.jpg",
+   "kind": "image",
+   "w": 3428,
+   "h": 2900,
+   "focus": [
+    0.5,
+    0.439
+   ],
+   "source": "commons",
+   "id": "File:Twee Perzen, een veldslag in de achtergrond Persiani (titel op object) Klederdrachten van verschillende volkeren (serietitel), RP-P-1904-3630.jpg",
+   "title": "Twee Perzen, een veldslag in de achtergrond Persiani (titel op object) Klederdrachten van verschillende volkeren (serietitel), RP-P-1904-3630",
+   "page": "https://commons.wikimedia.org/wiki/File:Twee_Perzen,_een_veldslag_in_de_achtergrond_Persiani_(titel_op_object)_Klederdrachten_van_verschillende_volkeren_(serietitel),_RP-P-1904-3630.jpg",
+   "author": "Rijksmuseum",
+   "year": 1636,
+   "licence": {
+    "code": "cc0",
+    "name": "CC0",
+    "url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Twee Perzen, een veldslag in de achtergrond Persiani (titel op object) Klederdrachten van verschillende volkeren (serietitel), RP-P-1904-3630 · Rijksmuseum · Wikimedia Commons · CC0",
+   "shot": "s05"
+  },
+  "shirley": {
+   "file": "v67/footage/shirley.jpg",
+   "kind": "image",
+   "w": 525,
+   "h": 800,
+   "focus": [
+    0.5,
+    0.419
+   ],
+   "source": "commons",
+   "id": "File:Van Dyck - Sir Robert Shirley, 1622.jpg",
+   "title": "Van Dyck - Sir Robert Shirley, 1622",
+   "page": "https://commons.wikimedia.org/wiki/File:Van_Dyck_-_Sir_Robert_Shirley,_1622.jpg",
+   "author": "Anthony van Dyck",
+   "year": 1622,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Van Dyck - Sir Robert Shirley, 1622 · Anthony van Dyck · Wikimedia Commons · Public domain",
+   "shot": "s06"
+  },
+  "envoy": {
+   "file": "v67/footage/envoy.jpg",
+   "kind": "image",
+   "w": 1621,
+   "h": 2002,
+   "focus": [
+    0.497,
+    0.386
+   ],
+   "source": "commons",
+   "id": "File:A Persian gentleman, perhaps an ambassador to a European nation, dressed in a late Safavid turban Continental School, perhaps Germany or Austria, late 18th Century.jpg",
+   "title": "A Persian gentleman, perhaps an ambassador to a European nation, dressed in a late Safavid turban Continental School, perhaps Germany or Austria, late 18th Century",
+   "page": "https://commons.wikimedia.org/wiki/File:A_Persian_gentleman,_perhaps_an_ambassador_to_a_European_nation,_dressed_in_a_late_Safavid_turban_Continental_School,_perhaps_Germany_or_Austria,_late_18th_Century.jpg",
+   "author": "Bonhams",
+   "year": null,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "A Persian gentleman, perhaps an ambassador to a European nation, dressed in a late Safavid turban Continental School, perhaps Germany or Austria, late 18th Century · Bonhams · Wikimedia Commons · Public domain",
+   "shot": "s07"
+  },
+  "louis14": {
+   "file": "v67/footage/louis14.jpg",
+   "kind": "image",
+   "w": 2883,
+   "h": 4018,
+   "focus": [
+    0.497,
+    0.49
+   ],
+   "source": "commons",
+   "id": "File:Portrait of Louis XIV of France in Coronation Robes (by Hyacinthe Rigaud) - Louvre Museum.jpg",
+   "title": "Portrait of Louis XIV of France in Coronation Robes (by Hyacinthe Rigaud) - Louvre Museum",
+   "page": "https://commons.wikimedia.org/wiki/File:Portrait_of_Louis_XIV_of_France_in_Coronation_Robes_(by_Hyacinthe_Rigaud)_-_Louvre_Museum.jpg",
+   "author": "Hyacinthe Rigaud",
+   "year": 1701,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Portrait of Louis XIV of France in Coronation Robes (by Hyacinthe Rigaud) - Louvre Museum · Hyacinthe Rigaud · Wikimedia Commons · Public domain",
+   "shot": "s08"
+  },
+  "louis13": {
+   "file": "v67/footage/louis13.jpg",
+   "kind": "image",
+   "w": 843,
+   "h": 1400,
+   "focus": [
+    0.5,
+    0.456
+   ],
+   "source": "commons",
+   "id": "File:Portrait, Louis XIII King of France, Champaigne.jpg",
+   "title": "Portrait, Louis XIII King of France, Champaigne",
+   "page": "https://commons.wikimedia.org/wiki/File:Portrait,_Louis_XIII_King_of_France,_Champaigne.jpg",
+   "author": "Philippe de Champaigne",
+   "year": 1650,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Portrait, Louis XIII King of France, Champaigne · Philippe de Champaigne · Wikimedia Commons · Public domain",
+   "shot": "s09"
+  },
+  "shoes17": {
+   "file": "v67/footage/shoes17.jpg",
+   "kind": "image",
+   "w": 900,
+   "h": 644,
+   "focus": [
+    0.502,
+    0.464
+   ],
+   "source": "commons",
+   "id": "File:Shoes MET 1973.114.3ab 205491.jpeg",
+   "title": "Shoes MET 1973.114.3ab 205491",
+   "page": "https://commons.wikimedia.org/wiki/File:Shoes_MET_1973.114.3ab_205491.jpeg",
+   "author": "",
+   "year": 1660,
+   "licence": {
+    "code": "cc0",
+    "name": "CC0",
+    "url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Shoes MET 1973.114.3ab 205491 · Wikimedia Commons · CC0",
+   "shot": "s10"
+  },
+  "yellowshoe": {
+   "file": "v67/footage/yellowshoe.jpg",
+   "kind": "image",
+   "w": 3048,
+   "h": 2048,
+   "focus": [
+    0.5,
+    0.425
+   ],
+   "source": "commons",
+   "id": "File:Woman's yellow silk shoes 1760s.jpg",
+   "title": "Woman's yellow silk shoes 1760s",
+   "page": "https://commons.wikimedia.org/wiki/File:Woman%27s_yellow_silk_shoes_1760s.jpg",
+   "author": "Unknown author Unknown author",
+   "year": 1760,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Woman's yellow silk shoes 1760s · Unknown author Unknown author · Wikimedia Commons · Public domain",
+   "shot": "s11"
+  },
+  "lacmashoe": {
+   "file": "v67/footage/lacmashoe.jpg",
+   "kind": "image",
+   "w": 1080,
+   "h": 720,
+   "focus": [
+    0.552,
+    0.421
+   ],
+   "source": "commons",
+   "id": "File:Pair of Woman's Shoes LACMA M.67.8.133a-b.jpg",
+   "title": "Pair of Woman's Shoes LACMA M.67.8.133a-b",
+   "page": "https://commons.wikimedia.org/wiki/File:Pair_of_Woman%27s_Shoes_LACMA_M.67.8.133a-b.jpg",
+   "author": "",
+   "year": 1720,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Pair of Woman's Shoes LACMA M.67.8.133a-b · Wikimedia Commons · Public domain",
+   "shot": "s12"
+  }
+ }
+}
