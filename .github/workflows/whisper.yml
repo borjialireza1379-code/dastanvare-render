@@ -1,0 +1,52 @@
+# Word timestamps for a voice-over (Persian), e.g. v68 main take. Starts when py/whisper/*.ogg changes.
+# Commits py/whisper/<name>.words.json back to the repo (so a plain `git pull` gets it, no artifact download).
+name: whisper
+on:
+  push:
+    paths: ['py/whisper/*.ogg']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: whisper
+  cancel-in-progress: true
+
+jobs:
+  words:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q faster-whisper==1.0.3
+      - name: Transcribe with word times
+        run: |
+          cat > /tmp/w.py <<'EOF'
+          import glob, json, os, sys
+          from faster_whisper import WhisperModel
+          m = WhisperModel("medium", device="cpu", compute_type="int8", cpu_threads=os.cpu_count())
+          for f in sorted(glob.glob("py/whisper/*.ogg")):
+              out = f[:-4] + ".words.json"
+              if os.path.exists(out) and os.path.getmtime(out) > os.path.getmtime(f):
+                  continue
+              segs, info = m.transcribe(f, language="fa", word_timestamps=True, vad_filter=False, beam_size=5)
+              words = []
+              for s in segs:
+                  for w in s.words:
+                      words.append({"w": w.word.strip(), "s": round(w.start, 3), "e": round(w.end, 3)})
+                  print(f"{s.start:7.2f} {s.text}", flush=True)
+              json.dump({"file": os.path.basename(f), "words": words}, open(out, "w", encoding="utf-8"),
+                        ensure_ascii=False, indent=0)
+          EOF
+          python /tmp/w.py
+      - name: Commit words
+        run: |
+          git config user.name "render-bot"
+          git config user.email "render-bot@users.noreply.github.com"
+          git add py/whisper/*.words.json
+          git commit -m "whisper words" || exit 0
+          git pull --rebase -q && git push -q
