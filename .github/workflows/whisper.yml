@@ -3,7 +3,7 @@
 name: whisper
 on:
   push:
-    paths: ['py/whisper/*.ogg']
+    paths: ['py/whisper/*.ogg', '.github/workflows/whisper.yml']
   workflow_dispatch:
 
 permissions:
