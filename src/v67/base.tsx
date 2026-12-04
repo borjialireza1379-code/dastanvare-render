@@ -209,8 +209,11 @@ export const Medal: React.FC<{ x: number; y: number; size: number; k: number; t:
   </div>
 );
 export type RowD = { label: string; at: number; val: () => React.ReactNode };
-export type Slide = { img: string; pos: string; zoom?: number; at: number };
-export type CardD = { from: number; to: number; pill: string; name: string; fs: number; sub: string; img: string; pos: string; zoom?: number; nameAt: number; rows: RowD[]; more?: Slide[] };
+// fit "contain" = the whole picture inside the arch (landscape objects like a shoe photo); default "cover".
+// Sharpness rule: the source pixels on screen must be >= the screen pixels (cover scale × zoom ≤ 1); for a detail,
+// cut a dedicated crop from the ORIGINAL file instead of zooming into a downscaled copy.
+export type Slide = { img: string; pos: string; zoom?: number; at: number; fit?: "contain" };
+export type CardD = { from: number; to: number; pill: string; name: string; fs: number; sub: string; img: string; pos: string; zoom?: number; fit?: "contain"; nameAt: number; rows: RowD[]; more?: Slide[] };
 export const G: React.FC<{ children: React.ReactNode }> = ({ children }) => <span style={{ color: GOLD }}>{children}</span>;
 export const R: React.FC<{ children: React.ReactNode }> = ({ children }) => <span style={{ color: BRICK }}>{children}</span>;
 const Row: React.FC<{ t: number; at: number; label: string; children: React.ReactNode }> = ({ t, at, label, children }) => {
@@ -251,7 +254,7 @@ export const Card: React.FC<{ d: CardD; t: number }> = ({ d, t }) => {
         <div style={{ fontFamily: FA_UI, fontWeight: 700, fontSize: 30, lineHeight: 1.3, color: "rgba(251,235,203,.85)", opacity: nk, whiteSpace: "nowrap" }}>{d.sub}</div>
         <div style={{ marginTop: 6 }}>{d.rows.map((r) => <Row key={r.label} t={t} at={r.at} label={r.label}>{r.val()}</Row>)}</div>
       </div>
-      <Portrait slides={[{ img: d.img, pos: d.pos, zoom: d.zoom, at: d.nameAt }, ...(d.more ?? [])]} t={t} />
+      <Portrait slides={[{ img: d.img, pos: d.pos, zoom: d.zoom, at: d.nameAt, fit: d.fit }, ...(d.more ?? [])]} t={t} />
     </div>
   );
 };
@@ -261,7 +264,7 @@ const Portrait: React.FC<{ slides: Slide[]; t: number }> = ({ slides, t }) => {
   const sx = Math.max(0.02, Math.min(...slides.map((s) => Math.abs(Math.cos(ramp(t, s.at - 0.2, s.at + 0.2, IO) * Math.PI)))));
   const fl = cur >= 0 ? 1 : ramp(t, slides[0].at - 0.2, slides[0].at + 0.2, IO);
   const sl = slides[Math.max(0, cur)];
-  const src = sl.img, pos = sl.pos, zoom = sl.zoom ?? 1, at = sl.at;
+  const src = sl.img, pos = sl.pos, zoom = sl.zoom ?? 1, at = sl.at, contain = sl.fit === "contain";
   return (
     <div style={{ width: 238, height: 322, position: "relative", flex: "none", transform: `scaleX(${sx}) rotate(${0.8 * Math.sin(t * 1.3)}deg)` }}>
       <div style={{
@@ -269,7 +272,7 @@ const Portrait: React.FC<{ slides: Slide[]; t: number }> = ({ slides, t }) => {
         boxShadow: "0 0 0 3px rgba(242,184,96,.95), 0 0 0 9px rgba(20,12,6,.9), 0 0 0 10.5px rgba(242,184,96,.5), 0 18px 34px rgba(0,0,0,.6)",
       }}>
         {fl >= 0.5 ? (
-          <Img src={staticFile(`v67/footage/${src}`)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: pos, transform: `scale(${zoom * (1 + 0.04 * ramp(t, at, at + 4, LIN))})`, transformOrigin: pos, filter: "sepia(.18) contrast(1.06) saturate(.95)" }} />
+          <Img src={staticFile(`v67/footage/${src}`)} style={{ width: "100%", height: "100%", objectFit: contain ? "contain" : "cover", objectPosition: pos, ...(contain ? { padding: "0 8px", boxSizing: "border-box" } : {}), transform: `scale(${zoom * (1 + 0.04 * ramp(t, at, at + 4, LIN))})`, transformOrigin: pos, filter: "sepia(.18) contrast(1.06) saturate(.95)" }} />
         ) : (
           <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FA_T, fontWeight: 900, fontSize: 190, color: "rgba(242,184,96,.55)", paddingBottom: 30 }}>؟</div>
         )}

@@ -74,7 +74,7 @@ const CARDS: CardD[] = [
     ],
   },
   {
-    from: S(3), to: S(5), pill: "دلیلِ پاشنه", name: "قفل تو رکاب", fs: 92, sub: "ابزارِ جنگ، نه مُد", img: "horseman-tiger.jpg", pos: "48% 52%", zoom: 2.2, nameAt: T_LOCK,
+    from: S(3), to: S(5), pill: "دلیلِ پاشنه", name: "قفل تو رکاب", fs: 92, sub: "ابزارِ جنگ، نه مُد", img: "tiger-rider.jpg", pos: "50% 45%", zoom: 1.0, nameAt: T_LOCK,
     more: [{ img: "two-persians.jpg", pos: "30% 45%", zoom: 1.4, at: T_TAMAM }],
     rows: [
       { label: "برای قشنگی؟", at: T_NABOOD, val: () => <R>اصلاً!</R> },
@@ -93,7 +93,7 @@ const CARDS: CardD[] = [
   },
   {
     from: S(6), to: S(7), pill: "مُدِ اروپا", name: "لویی چهاردهم", fs: 88, sub: "پادشاهِ فرانسه", img: "louis14.jpg", pos: "50% 18%", zoom: 1.6, nameAt: T_LOUIS,
-    more: [{ img: "louis13.jpg", pos: "50% 30%", zoom: 1.2, at: T_AYAN6 }, { img: "louis14.jpg", pos: "46% 95%", zoom: 3.4, at: T_HEELPOOSH }],
+    more: [{ img: "louis13.jpg", pos: "50% 30%", zoom: 1.2, at: T_AYAN6 }, { img: "louis14-heels.jpg", pos: "50% 50%", zoom: 1, at: T_HEELPOOSH }],
     rows: [
       { label: "همه‌ی اعیان:", at: T_TAMAM6, val: () => <G>پاشنه‌بلندپوش</G> },
       { label: "کفشِ لویی:", at: T_HEELPOOSH, val: () => <R>پاشنه‌ی قرمز</R> },
@@ -101,8 +101,8 @@ const CARDS: CardD[] = [
     ],
   },
   {
-    from: S(8), to: S(9), pill: "چند سال بعد", name: "زن‌های اروپایی", fs: 86, sub: "پاشنه‌بلند برای برابری", img: "yellowshoe.jpg", pos: "45% 55%", zoom: 1.7, nameAt: T_ZANHA8,
-    more: [{ img: "lacmashoe.jpg", pos: "60% 55%", zoom: 1.6, at: T_HEEL8 }],
+    from: S(8), to: S(9), pill: "چند سال بعد", name: "زن‌های اروپایی", fs: 86, sub: "پاشنه‌بلند برای برابری", img: "yellowshoe.jpg", pos: "50% 50%", fit: "contain", nameAt: T_ZANHA8,
+    more: [{ img: "lacmashoe.jpg", pos: "50% 50%", fit: "contain", at: T_HEEL8 }],
     rows: [
       { label: "هدف:", at: T_GHODRAT8, val: () => <G>نشونِ قدرت</G> },
       { label: "پیام:", at: T_BARABAR, val: () => <G>با مردا برابریم!</G> },
@@ -110,7 +110,7 @@ const CARDS: CardD[] = [
     ],
   },
   {
-    from: S(9), to: S(11), pill: "واکنشِ مردا", name: "غرورِ لاتی", fs: 96, sub: "«ای بابا، زنونه شد!»", img: "louis13.jpg", pos: "54% 92%", zoom: 2.4, nameAt: T_GHOROOR,
+    from: S(9), to: S(11), pill: "واکنشِ مردا", name: "غرورِ لاتی", fs: 96, sub: "«ای بابا، زنونه شد!»", img: "louis13.jpg", pos: "50% 30%", zoom: 1.05, nameAt: T_GHOROOR,
     rows: [
       { label: "دیدن:", at: T_ZANHA9, val: () => <G>زن‌ها با پاشنه‌بلند</G> },
       { label: "غرور:", at: T_BARKHORD, val: () => <R>بهش برخورد!</R> },
@@ -119,7 +119,7 @@ const CARDS: CardD[] = [
   },
   {
     from: S(11), to: S(12), pill: "سرانجام", name: "از رکاب تا مجلس", fs: 86, sub: "سوارکارِ ایرانی ← کفشِ زنونه", img: "horseman-battle.jpg", pos: "45% 35%", zoom: 1.2, nameAt: S(11) + 0.3,
-    more: [{ img: "yellowshoe.jpg", pos: "45% 55%", zoom: 1.7, at: T_TABDIL }],
+    more: [{ img: "yellowshoe.jpg", pos: "50% 50%", fit: "contain", at: T_TABDIL }],
     rows: [
       { label: "اول:", at: T_ABZAR11, val: () => <R>ابزارِ نبرد</R> },
       { label: "آخر:", at: T_KAFSH11, val: () => <G>کفشِ مجلسی</G> },
@@ -350,7 +350,7 @@ export const V67: React.FC<{ silent?: boolean; times?: number[] }> = ({ silent =
       <Stamp x={800} y={800} text="سوسول‌بازی؟" tone="gold" fs={58} rot={-5} k={pop(t, T_SOSOL - 0.05, 0.3) * win(t, T_SOSOL - 0.1, S(4) - 0.05, 0.1, 0.25)} />
 
       {/* L6: Louis XIV's red heels (detail of Rigaud's 1701 portrait), the posing noble, the stamp */}
-      <Print src="louis14.jpg" pos="46% 95%" zoom={2.6} x={285} y={1020} w={330} h={260} rot={-4} k={pop(t, T_HEELPOOSH, 0.4) * win(t, T_HEELPOOSH - 0.1, S(7) - 0.1, 0.1, 0.3) * dim} caption={`پاشنه‌ی قرمزِ لویی، ${FA(1701)}`} t={t} />
+      <Print src="louis14-heels-wide.jpg" pos="50% 40%" zoom={1} x={285} y={1020} w={330} h={260} rot={-4} k={pop(t, T_HEELPOOSH, 0.4) * win(t, T_HEELPOOSH - 0.1, S(7) - 0.1, 0.1, 0.3) * dim} caption={`پاشنه‌ی قرمزِ لویی، ${FA(1701)}`} t={t} />
       {(() => {
         const a = win(t, T_POZ6 - 0.3, S(7) - 0.05, 0.3, 0.3) * dim;
         if (a <= 0.01) return null;
