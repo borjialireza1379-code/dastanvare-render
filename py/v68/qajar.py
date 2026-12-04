@@ -50,7 +50,9 @@ POSES = {  # upper/fore angles for left & right arm (0 = straight down)
     "idle": (0.18, -0.25, -0.18, 0.25),
     "point": (0.15, -0.15, -1.45, -0.10),
     "crossed": (-0.62, -1.30, 0.62, 1.30),
-    "behind": (0.35, 0.55, -0.35, -0.55),       # hands clasped behind the back (dignified)
+    # hands clasped behind the back: arms angle inward and are drawn BEHIND the torso (pilot fix:
+    # the old outward angles left the arms sticking out sideways)
+    "behind": (-0.12, -1.0, 0.12, 1.0),
     "hold_paper": (0.18, -0.25, -0.55, -1.20),
     "twirl": (0.18, -0.25, -0.75, -2.05),        # right hand up at the moustache
     "wave_off": (0.18, -0.25, -1.20, -0.60),
@@ -220,6 +222,12 @@ def draw_qajar(ctx, cid, cx, cy, scale=1.0, facing=1, expr="stoic", t_sec=0.0, p
             rounded_rect(ctx, side * 30 - 22 + side * 6, 196, 48, 26, 10)
             fill_stroke(ctx, (0.08, 0.07, 0.08) if not silhouette else cfg["coat"], INK, 4.0)
 
+    cuff = cfg["trim"] if not silhouette else None
+    arms_behind = pose == "behind"
+    if arms_behind:  # hands meet behind the waist, hidden by the coat; only the shoulder balls show
+        _arm(ctx, -sw - 8, -122, ul, fl, cfg["coat"], cfg["skin"], cuff, silhouette=silhouette)
+        _arm(ctx, sw + 8, -122, ur, fr, cfg["coat"], cfg["skin"], cuff, silhouette=silhouette)
+
     # long pleated skirt of the frock coat (sardari)
     ctx.move_to(-ww, 8)
     ctx.line_to(ww, 8)
@@ -294,9 +302,9 @@ def draw_qajar(ctx, cid, cx, cy, scale=1.0, facing=1, expr="stoic", t_sec=0.0, p
     fill_stroke(ctx, GEM_GREEN if cfg["jewels"] else cfg["trim"], INK, 3.0)
 
     # arms
-    cuff = cfg["trim"] if not silhouette else None
-    _arm(ctx, -sw - 8, -122, ul, fl, cfg["coat"], cfg["skin"], cuff, silhouette=silhouette)
-    _arm(ctx, sw + 8, -122, ur, fr, cfg["coat"], cfg["skin"], cuff, silhouette=silhouette)
+    if not arms_behind:
+        _arm(ctx, -sw - 8, -122, ul, fl, cfg["coat"], cfg["skin"], cuff, silhouette=silhouette)
+        _arm(ctx, sw + 8, -122, ur, fr, cfg["coat"], cfg["skin"], cuff, silhouette=silhouette)
     if cfg["epaulette"]:
         for side in (-1, 1):
             ctx.save()

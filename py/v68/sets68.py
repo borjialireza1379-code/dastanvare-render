@@ -215,9 +215,26 @@ def draw_slide(ctx, x, y, s=1.0):
     ctx.save()
     ctx.translate(x, y)
     ctx.scale(s, s)
-    # platform + steps on the left
+    # platform on the left: white marble tower with turquoise tile bands, a pointed niche and veins
+    # (pilot fix: it was a plain grey block)
     ctx.rectangle(-640, -520, 200, 520)
-    fill_stroke(ctx, MARBLE_SHADE, INK, 4.5)
+    fill_stroke(ctx, MARBLE, INK, 4.5)
+    ctx.rectangle(-640, -520, 60, 520)                       # one-sided cel shadow
+    ctx.set_source_rgba(0.0, 0.0, 0.0, 0.10)
+    ctx.fill()
+    for ty in (-520, -300, -60):
+        _tile_band(ctx, -640, ty, 200, 34, TURQ)
+    _arch(ctx, -595, -110, 110, 160)                          # niche
+    fill_stroke(ctx, (0.30, 0.52, 0.62), INK, 3)
+    ctx.set_source_rgba(0.55, 0.55, 0.60, 0.7)
+    ctx.set_line_width(2)
+    for k in range(4):
+        vx = -620 + k * 48
+        ctx.move_to(vx, -470 + k * 30)
+        ctx.curve_to(vx + 30, -430 + k * 30, vx + 8, -390 + k * 30, vx + 36, -340 + k * 30)
+    ctx.stroke()
+    ctx.rectangle(-650, -540, 220, 24)                        # gold-trimmed top slab
+    fill_stroke(ctx, GOLD, INK, 3.5)
     for k in range(7):
         ctx.rectangle(-440, -70 - k * 64, 70 - k * 8, 64)
         fill_stroke(ctx, MARBLE, INK, 3)
