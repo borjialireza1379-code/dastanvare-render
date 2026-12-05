@@ -90,6 +90,8 @@ jobs:
             -c:v libx264 -preset slow -crf 27 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k -shortest final.mp4
           D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 final.mp4)
           ffmpeg -v error -y -i final.mp4 -vf "fps=24/$D,scale=480:-1,tile=4x6" -frames:v 1 contact.png
+          HALF=$(node -p "($D/48).toFixed(3)")
+          ffmpeg -v error -y -ss $HALF -i final.mp4 -vf "fps=24/$D,scale=480:-1,tile=4x6" -frames:v 1 contact2.png
           cat timing-*.txt > timing.txt
           echo "### ${{ needs.plan.outputs.name }} ($D s)" >> "$GITHUB_STEP_SUMMARY"
           cat timing.txt >> "$GITHUB_STEP_SUMMARY"
@@ -101,6 +103,10 @@ jobs:
           cp out/contact.png "$D/${{ needs.plan.outputs.name }}-contact.png"
           cp out/sheet.png "$D/${{ needs.plan.outputs.name }}-sheet.png" || true
           cp out/thumb.png "$D/${{ needs.plan.outputs.name }}-thumb.png" || true
+          cp out/contact2.png "$D/${{ needs.plan.outputs.name }}-contact2.png" || true
+          if [ "$(node -p "require('./py/job.json').commit_video || 0")" = "true" ]; then
+            cp out/final.mp4 "$D/${{ needs.plan.outputs.name }}.mp4"
+          fi
           git config user.name "render-bot"
           git config user.email "render-bot@users.noreply.github.com"
           git add -f "$D"

@@ -591,6 +591,11 @@ def build_set(name):
 
 
 def blit(ctx, surf, zoom=1.0, pan_x=0.0, pan_y=0.0):
+    zoom = max(1.0, zoom)
+    lim = (W * zoom - W) / 2.0                   # never pan past the set's edge (black strip)
+    pan_x = max(-lim, min(lim, pan_x))
+    limy = (H * zoom - H) / 2.0
+    pan_y = max(-limy, min(limy, pan_y))
     ctx.save()
     ctx.translate(W / 2 + pan_x, H / 2 + pan_y)
     ctx.scale(zoom, zoom)

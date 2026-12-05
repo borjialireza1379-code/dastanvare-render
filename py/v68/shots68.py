@@ -474,7 +474,19 @@ def p_vignette_red(ctx, x, y, s, t, u, P):
     ctx.fill()
 
 
+def p_flash(ctx, x, y, s, t, u, P):
+    """Camera flash: white frame that fades out in 0.3 s after P['at']."""
+    a = P.get("at")
+    if a is None or t < a:
+        return
+    al = max(0.0, 1.0 - (t - a) / 0.3) * 0.85
+    if al > 0:
+        ctx.set_source_rgba(1, 1, 1, al)
+        ctx.paint()
+
+
 PROPS = {
+    "flash": p_flash,
     "cradle": lambda c, x, y, s, t, u, P: S.draw_cradle(c, x, y, s),
     "slide": lambda c, x, y, s, t, u, P: S.draw_slide(c, x, y, s),
     "pistol": lambda c, x, y, s, t, u, P: S.draw_pistol(c, x, y, s, P.get("rot", 0)),
