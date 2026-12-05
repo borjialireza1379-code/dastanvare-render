@@ -243,11 +243,11 @@ def draw_lion_sun(ctx, x, y, s=1.0, col=GOLD, sun_face=True):
     ctx.set_source_rgb(*col)
     ctx.set_line_width(4.6)
     ctx.stroke()
-    ctx.move_to(-24, -28)                       # curved blade sweeping back over the head
-    ctx.curve_to(-22, -40, -12, -46, 0, -46)
-    ctx.curve_to(-10, -42, -18, -36, -20, -27)
+    ctx.move_to(-26, -28)                       # curved blade sweeping back over the head
+    ctx.curve_to(-24, -42, -12, -50, 4, -48)
+    ctx.curve_to(-8, -42, -15, -36, -18, -27)
     ctx.close_path()
-    fill_stroke(ctx, (0.93, 0.93, 0.95), INK, lw)
+    fill_stroke(ctx, (0.95, 0.95, 0.97), INK, lw * 1.2)
     rounded_rect(ctx, -29, -30, 10, 4, 1.5)   # hilt guard
     fill_stroke(ctx, col, INK, lw * 0.8)
     # mane + head (facing left)
@@ -299,11 +299,11 @@ def _head_path(ctx, fw=1.0, fl=1.0):
 
 
 def _nose(ctx, style, shade):
-    if style == "hook":          # Naser's big hooked nose
-        ctx.move_to(-3, -16)
-        ctx.curve_to(10, -6, 20, 12, 14, 22)
-        ctx.curve_to(8, 28, -4, 26, -9, 19)
-        ctx.curve_to(-4, 14, -2, 0, -3, -16)
+    if style == "hook":          # Naser's big hooked nose (kept clear of the eyes)
+        ctx.move_to(-3, -8)
+        ctx.curve_to(6, 0, 14, 14, 10, 23)
+        ctx.curve_to(6, 28, -4, 27, -9, 20)
+        ctx.curve_to(-4, 14, -2, 2, -3, -8)
     elif style == "hook_small":
         ctx.move_to(-2, -14)
         ctx.curve_to(8, -4, 15, 12, 10, 19)
@@ -334,7 +334,7 @@ def _kolah(ctx, jeqqe, col, silhouette, t_sec):
             ctx.arc(px, py, 5, 0, math.pi * 2)
             ctx.fill()
     if jeqqe == "lion" and not silhouette:
-        draw_lion_sun(ctx, 0, -96, s=1.05)
+        draw_lion_sun(ctx, 2, -86, s=1.32)
     elif jeqqe and not silhouette:
         # jeweled aigrette on the front + a little plume
         sway = math.sin(t_sec * 2.6) * 3

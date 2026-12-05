@@ -295,6 +295,9 @@ def render_thumb(path):
     ctx.clip()
     ctx.save()
     ctx.translate(1440 - W / 2, 60)
+    ctx.set_source_rgb(0.58, 0.10, 0.10)              # the rays' base colour also above the shifted centre
+    ctx.rectangle(-W, -200, 3 * W, 300)
+    ctx.fill()
     draw_sunburst_bg(ctx, 0.35, palette="crimson")
     ctx.restore()
     pat = cairo.RadialGradient(1440, 600, 250, 1440, 600, 950)
