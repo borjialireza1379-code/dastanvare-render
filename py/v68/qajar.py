@@ -180,8 +180,130 @@ def _beard(ctx, style, col):
         fill_stroke(ctx, col, INK, 3.6)
 
 
-def draw_lion_sun(ctx, x, y, s=1.0, col=GOLD, sun_face=True):
-    """The Qajar lion-and-sun emblem (badge on the shah's kolah, as in his photos): a lion walking to the
+def _thick(ctx, w_in, col, w_out=None):
+    """Stroke the current path as a gold line with an ink edge."""
+    ctx.set_source_rgb(*INK)
+    ctx.set_line_width(w_out or w_in + 2.6)
+    ctx.stroke_preserve()
+    ctx.set_source_rgb(*col)
+    ctx.set_line_width(w_in)
+    ctx.stroke()
+
+
+def draw_lion_sun(ctx, x, y, s=1.0, col=GOLD):
+    """The lion-and-sun emblem after the user's reference (single gold colour): lion walking to the left with
+    its head turned to the viewer and a big mane, right forepaw raised holding a curved shamshir upright beside
+    the head, a half-sun with straight rays rising behind its back, S-shaped tail with tuft, long base bar.
+    Bounds about x -43..52, y -52..27."""
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.scale(s, s)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+    lw = 1.6
+    # half-sun with straight rays behind the back
+    sx, sy, sr = 16, -6, 14
+    for k in range(11):
+        a = math.pi + (k + 0.5) * math.pi / 11
+        ca, sa = math.cos(a), math.sin(a)
+        px, py = -sa * 1.8, ca * 1.8
+        ctx.move_to(sx + ca * (sr + 3) + px, sy + sa * (sr + 3) + py)
+        ctx.line_to(sx + ca * (sr + 17) + px, sy + sa * (sr + 17) + py)
+        ctx.line_to(sx + ca * (sr + 17) - px, sy + sa * (sr + 17) - py)
+        ctx.line_to(sx + ca * (sr + 3) - px, sy + sa * (sr + 3) - py)
+        ctx.close_path()
+    fill_stroke(ctx, col, INK, lw * 0.8)
+    ctx.arc(sx, sy, sr, math.pi, 2 * math.pi)
+    ctx.close_path()
+    fill_stroke(ctx, col, INK, lw)
+    # base bar
+    rounded_rect(ctx, -40, 22, 88, 5, 1.5)
+    fill_stroke(ctx, col, INK, lw)
+    # S-shaped tail with a tuft
+    ctx.move_to(33, 2)
+    ctx.curve_to(46, 0, 38, -16, 46, -22)
+    ctx.curve_to(50, -25, 52, -30, 49, -34)
+    _thick(ctx, 2.8, col)
+    ctx.move_to(49, -34)
+    ctx.curve_to(44, -40, 52, -44, 54, -38)
+    ctx.curve_to(55, -35, 52, -33, 49, -34)
+    fill_stroke(ctx, col, INK, lw)
+    # legs: far pair a touch darker, near pair gold; paws on the bar
+    for lx, c in ((27, GOLD_DARK), (-3, GOLD_DARK), (21, col), (-12, col)):
+        rounded_rect(ctx, lx, 2, 7.5, 20, 3)
+        fill_stroke(ctx, c, INK, lw)
+        rounded_rect(ctx, lx - 1.5, 18.5, 10.5, 4, 2)
+        fill_stroke(ctx, c, INK, lw * 0.8)
+    # body
+    ctx.move_to(-20, -6)
+    ctx.curve_to(-4, -10, 22, -10, 34, -4)
+    ctx.curve_to(38, 2, 36, 10, 30, 11)
+    ctx.curve_to(12, 13, -10, 13, -18, 10)
+    ctx.curve_to(-24, 6, -24, -2, -20, -6)
+    ctx.close_path()
+    fill_stroke(ctx, col, INK, lw)
+    ctx.move_to(4, 9)                          # belly line
+    ctx.curve_to(12, 11, 20, 11, 27, 8)
+    ctx.set_source_rgb(*GOLD_DARK)
+    ctx.set_line_width(1.2)
+    ctx.stroke()
+    # big mane (head turned to the viewer)
+    hx, hy = -16, -14
+    ctx.move_to(hx + 17, hy)
+    for k in range(1, 25):
+        a = k * math.pi / 12
+        r = 17.5 if k % 2 == 0 else 13.0
+        ctx.line_to(hx + math.cos(a) * r, hy + math.sin(a) * r * 1.05)
+    ctx.close_path()
+    fill_stroke(ctx, col, INK, lw)
+    ctx.set_source_rgb(*GOLD_DARK)
+    ctx.set_line_width(1.1)
+    for k in range(12):
+        a = k * math.pi / 6 + 0.26
+        ctx.move_to(hx + math.cos(a) * 10.5, hy + math.sin(a) * 10.5)
+        ctx.line_to(hx + math.cos(a) * 15.0, hy + math.sin(a) * 15.0)
+    ctx.stroke()
+    for ex in (-7.5, 7.5):                     # ears
+        ctx.arc(hx + ex, hy - 9, 3, 0, math.pi * 2)
+        fill_stroke(ctx, col, INK, lw * 0.8)
+    ctx.arc(hx, hy + 1, 9, 0, math.pi * 2)      # face
+    fill_stroke(ctx, col, INK, lw)
+    ctx.set_source_rgb(*INK)
+    for ex in (-3.6, 3.6):
+        ctx.arc(hx + ex, hy - 1.5, 1.3, 0, math.pi * 2)
+        ctx.fill()
+    ctx.move_to(hx - 2.4, hy + 2.5)            # nose
+    ctx.line_to(hx + 2.4, hy + 2.5)
+    ctx.line_to(hx, hy + 5)
+    ctx.close_path()
+    ctx.fill()
+    ctx.set_line_width(1.2)
+    ctx.move_to(hx - 4, hy + 7)
+    ctx.curve_to(hx - 1.5, hy + 8.5, hx + 1.5, hy + 8.5, hx + 4, hy + 7)
+    ctx.stroke()
+    # shamshir held upright beside the head, blade curving to the right at the top
+    ctx.move_to(-40, -13)
+    ctx.curve_to(-44, -30, -40, -45, -27, -53)
+    ctx.curve_to(-34, -44, -37, -30, -35, -13)
+    ctx.close_path()
+    fill_stroke(ctx, GOLD_LIGHT, INK, lw * 1.1)
+    rounded_rect(ctx, -44, -15, 13, 3.5, 1.2)   # crossguard
+    fill_stroke(ctx, col, INK, lw * 0.9)
+    rounded_rect(ctx, -39.5, -11, 4, 11, 1.5)  # grip
+    fill_stroke(ctx, col, INK, lw * 0.9)
+    ctx.arc(-37.5, 2, 2.6, 0, math.pi * 2)      # pommel
+    fill_stroke(ctx, col, INK, lw * 0.9)
+    # the raised foreleg reaching the grip
+    ctx.move_to(-20, -1)
+    ctx.curve_to(-27, -2, -32, -4, -36, -6)
+    _thick(ctx, 5.0, col)
+    ctx.arc(-37, -6, 4.2, 0, math.pi * 2)
+    fill_stroke(ctx, col, INK, lw)
+    ctx.restore()
+
+
+def _lion_sun_v1(ctx, x, y, s=1.0, col=GOLD, sun_face=True):
+    """(first try, replaced) The Qajar lion-and-sun emblem: a lion walking to the
     left on a ground bar, right forepaw raised holding a curved shamshir over its head, tail curled up,
     and the rising sun (rays + face) behind its back."""
     ctx.save()
@@ -334,7 +456,7 @@ def _kolah(ctx, jeqqe, col, silhouette, t_sec):
             ctx.arc(px, py, 5, 0, math.pi * 2)
             ctx.fill()
     if jeqqe == "lion" and not silhouette:
-        draw_lion_sun(ctx, 2, -86, s=1.32)
+        draw_lion_sun(ctx, -5, -88, s=1.05)
     elif jeqqe and not silhouette:
         # jeweled aigrette on the front + a little plume
         sway = math.sin(t_sec * 2.6) * 3
