@@ -100,6 +100,7 @@ jobs:
           mkdir -p "$D"
           cp out/contact.png "$D/${{ needs.plan.outputs.name }}-contact.png"
           cp out/sheet.png "$D/${{ needs.plan.outputs.name }}-sheet.png" || true
+          cp out/thumb.png "$D/${{ needs.plan.outputs.name }}-thumb.png" || true
           git config user.name "render-bot"
           git config user.email "render-bot@users.noreply.github.com"
           git add -f "$D"

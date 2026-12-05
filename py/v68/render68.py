@@ -244,6 +244,79 @@ def render_sheet(path):
     surf.write_to_png(path)
 
 
+def _anger_mark(ctx, x, y, s=1.0):
+    """The red cross-vein «grr» mark next to an angry head."""
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.scale(s, s)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    for q in range(4):
+        ctx.save()
+        ctx.rotate(q * math.pi / 2)
+        ctx.move_to(7, -24)
+        ctx.curve_to(7, -9, 9, -7, 24, -7)
+        ctx.restore()
+    ctx.set_source_rgb(*INK)
+    ctx.set_line_width(13)
+    ctx.stroke_preserve()
+    ctx.set_source_rgb(0.90, 0.12, 0.14)
+    ctx.set_line_width(7)
+    ctx.stroke()
+    ctx.restore()
+
+
+def render_thumb(path):
+    """YouTube thumbnail in the «Born in Lore» split style: AGE 0 baby | the grown-up on rays + title."""
+    from environments import draw_sunburst_bg
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    ctx = cairo.Context(surf)
+    top, bot = 1000, 900                      # slanted split
+    # ---- left: the baby, cold Tabriz room
+    ctx.save()
+    ctx.move_to(0, 0)
+    ctx.line_to(top, 0)
+    ctx.line_to(bot, H)
+    ctx.line_to(0, H)
+    ctx.close_path()
+    ctx.clip()
+    S.blit(ctx, S.build_tabriz_room(), zoom=1.25, pan_x=-650)
+    draw_baby(ctx, 470, 640, scale=2.5, expr="grumpy")
+    S.draw_cradle(ctx, 470, 935, scale=2.0)
+    _anger_mark(ctx, 700, 420, s=2.1)
+    draw_text_fa(ctx, "سن ۰", 300, 200, size=160, color=WHITE, outline=INK, outline_w=18, weight="black")
+    ctx.restore()
+    # ---- right: the shah after the colour photo, crimson rays
+    ctx.save()
+    ctx.move_to(top, 0)
+    ctx.line_to(W, 0)
+    ctx.line_to(W, H)
+    ctx.line_to(bot, H)
+    ctx.close_path()
+    ctx.clip()
+    ctx.save()
+    ctx.translate(1440 - W / 2, 60)
+    draw_sunburst_bg(ctx, 0.35, palette="crimson")
+    ctx.restore()
+    pat = cairo.RadialGradient(1440, 600, 250, 1440, 600, 950)
+    pat.add_color_stop_rgba(0, 0, 0, 0, 0.0)
+    pat.add_color_stop_rgba(1, 0.05, 0.0, 0.0, 0.55)
+    ctx.set_source(pat)
+    ctx.rectangle(0, 0, W, H)
+    ctx.fill()
+    draw_qajar(ctx, "naser_photo", 1440, 1075, scale=1.95, t_sec=0.6, pose="idle", expr="stoic")
+    draw_text_fa(ctx, "قبله‌ی عالم", 1450, 118, size=72, color=WHITE, outline=INK, outline_w=14, weight="black")
+    draw_text_fa(ctx, "ناصرالدین شاه", 1450, 252, size=138, color=(1.0, 0.60, 0.10), outline=INK,
+                 outline_w=20, weight="black")
+    ctx.restore()
+    ctx.move_to(top, 0)
+    ctx.line_to(bot, H)
+    ctx.set_source_rgb(*INK)
+    ctx.set_line_width(14)
+    ctx.stroke()
+    draw_vignette(ctx, strength=0.16)
+    surf.write_to_png(path)
+
+
 def render_part(part, parts, out_mp4):
     a = part * TOTAL_FRAMES // parts
     b = (part + 1) * TOTAL_FRAMES // parts
@@ -264,6 +337,9 @@ if __name__ == "__main__":
     mode = sys.argv[1]
     if mode == "sheet":
         render_sheet(sys.argv[2])
+        render_thumb(os.path.join(os.path.dirname(sys.argv[2]), "thumb.png"))
+    elif mode == "thumb":
+        render_thumb(sys.argv[2])
     elif mode == "frames":
         render_part(int(sys.argv[2]), int(sys.argv[3]), sys.argv[4])
     elif mode == "info":

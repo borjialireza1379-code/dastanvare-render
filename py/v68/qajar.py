@@ -35,6 +35,13 @@ CHARS = {
                         coat_dark=(0.12, 0.15, 0.27), trim=GOLD, sash=None, jewels=True, epaulette=True,
                         hair=HAIR_BLACK, hat="kolah_jeqqe", moustache="thin", beard=None,
                         shoulder_w=70, waist_w=52, fw=0.92, fl=1.06, nose="hook_small", eyes_big=True),
+    # thumbnail portrait after the user's colour photo: lion-and-sun badge on a plain kolah (no plume),
+    # thick moustache curling up at the ends, heavy brows, tired lids, gold aiguillettes, gold collar
+    "naser_photo": dict(skin=SKIN_TAN, shade=SKIN_TAN_SHADE, coat=BLACK_COAT, coat_dark=BLACK_COAT_DARK,
+                        trim=GOLD, sash=None, jewels=False, epaulette=True, hair=HAIR_BLACK,
+                        hat="kolah_lion", moustache="naser_curl", beard=None, shoulder_w=84, waist_w=62,
+                        fw=1.10, fl=1.04, nose="hook", brows="thick", eye_bags=True, aiguillette=True,
+                        collar_gold=True),
     # the shah at 64 (1896 photos): grey moustache and brows, round spectacles, fuller face, sash
     "naser_old": dict(skin=SKIN_LIGHT, shade=SKIN_LIGHT_SHADE, coat=BLACK_COAT, coat_dark=BLACK_COAT_DARK,
                       trim=GOLD, sash=(0.20, 0.42, 0.70), jewels=True, epaulette=True, hair=(0.78, 0.77, 0.75),
@@ -122,6 +129,22 @@ def _moustache(ctx, style, col, t_sec):
             ctx.curve_to(side * 66, 36, side * 30, 38, side * 4, 34)
             ctx.close_path()
             fill_stroke(ctx, col, INK, 3.6)
+    elif style == "naser_curl":
+        # as in the colour photo: very thick, droops past the mouth corners, then the ends curl UP
+        lift = math.sin(t_sec * 2.0) * 1.0
+        for side in (-1, 1):
+            ctx.move_to(side * 3, 18)
+            ctx.curve_to(side * 30, 10, side * 58, 22, side * 74, 34)
+            ctx.curve_to(side * 86, 40, side * 98, 30, side * 100, 14 + lift)
+            ctx.curve_to(side * 108, 22 + lift, side * 104, 46, side * 84, 52)
+            ctx.curve_to(side * 64, 56, side * 40, 46, side * 3, 40)
+            ctx.close_path()
+            fill_stroke(ctx, col, INK, 3.8)
+            ctx.set_source_rgba(1, 1, 1, 0.12)          # a little sheen on the hair
+            ctx.move_to(side * 20, 24)
+            ctx.curve_to(side * 44, 22, side * 62, 30, side * 74, 40)
+            ctx.set_line_width(3)
+            ctx.stroke()
     elif style == "thin":
         for side in (-1, 1):
             ctx.move_to(side * 4, 24)
@@ -155,6 +178,114 @@ def _beard(ctx, style, col):
         ctx.curve_to(22, 60, -22, 60, -36, 34)
         ctx.close_path()
         fill_stroke(ctx, col, INK, 3.6)
+
+
+def draw_lion_sun(ctx, x, y, s=1.0, col=GOLD, sun_face=True):
+    """The Qajar lion-and-sun emblem (badge on the shah's kolah, as in his photos): a lion walking to the
+    left on a ground bar, right forepaw raised holding a curved shamshir over its head, tail curled up,
+    and the rising sun (rays + face) behind its back."""
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.scale(s, s)
+    lw = 1.7
+    # sun behind the back
+    sx, sy, sr = 6, -16, 14
+    for k in range(16):
+        a = k * math.pi / 8
+        ctx.move_to(sx + math.cos(a - 0.12) * sr, sy + math.sin(a - 0.12) * sr)
+        ctx.line_to(sx + math.cos(a) * (sr + 9), sy + math.sin(a) * (sr + 9))
+        ctx.line_to(sx + math.cos(a + 0.12) * sr, sy + math.sin(a + 0.12) * sr)
+        ctx.close_path()
+    fill_stroke(ctx, GOLD_LIGHT, INK, lw * 0.8)
+    ctx.arc(sx, sy, sr, 0, math.pi * 2)
+    fill_stroke(ctx, GOLD_LIGHT, INK, lw)
+    if sun_face:
+        ctx.set_source_rgb(*INK)
+        for ex in (-4.5, 4.5):
+            ctx.arc(sx + ex, sy - 3, 1.5, 0, math.pi * 2)
+            ctx.fill()
+        ctx.set_line_width(1.3)
+        ctx.move_to(sx - 4, sy + 5)
+        ctx.curve_to(sx - 1, sy + 7, sx + 1, sy + 7, sx + 4, sy + 5)
+        ctx.stroke()
+    # ground bar
+    rounded_rect(ctx, -34, 22, 70, 5, 2)
+    fill_stroke(ctx, col, INK, lw)
+    # tail: from the rump up into a curl with a tuft
+    ctx.move_to(24, 2)
+    ctx.curve_to(36, -2, 38, -16, 32, -24)
+    ctx.set_source_rgb(*INK)
+    ctx.set_line_width(5.2)
+    ctx.stroke_preserve()
+    ctx.set_source_rgb(*col)
+    ctx.set_line_width(2.6)
+    ctx.stroke()
+    ctx.arc(31, -26, 4, 0, math.pi * 2)
+    fill_stroke(ctx, col, INK, lw)
+    # legs (far pair darker, near pair gold)
+    for lx, dark in ((-14, True), (16, True), (-20, False), (10, False)):
+        rounded_rect(ctx, lx, 4, 7, 19, 2.5)
+        fill_stroke(ctx, GOLD_DARK if dark else col, INK, lw)
+    # body
+    ctx.move_to(-24, -6)
+    ctx.curve_to(-10, -11, 14, -10, 26, -4)
+    ctx.curve_to(30, 2, 28, 10, 22, 11)
+    ctx.curve_to(6, 13, -12, 13, -22, 10)
+    ctx.curve_to(-28, 6, -28, -2, -24, -6)
+    ctx.close_path()
+    fill_stroke(ctx, col, INK, lw)
+    # raised right forepaw holding the shamshir over the head
+    ctx.move_to(-18, -2)
+    ctx.curve_to(-24, -10, -26, -18, -24, -26)
+    ctx.set_source_rgb(*INK)
+    ctx.set_line_width(7.4)
+    ctx.stroke_preserve()
+    ctx.set_source_rgb(*col)
+    ctx.set_line_width(4.6)
+    ctx.stroke()
+    ctx.move_to(-24, -28)                       # curved blade sweeping back over the head
+    ctx.curve_to(-22, -40, -12, -46, 0, -46)
+    ctx.curve_to(-10, -42, -18, -36, -20, -27)
+    ctx.close_path()
+    fill_stroke(ctx, (0.93, 0.93, 0.95), INK, lw)
+    rounded_rect(ctx, -29, -30, 10, 4, 1.5)   # hilt guard
+    fill_stroke(ctx, col, INK, lw * 0.8)
+    # mane + head (facing left)
+    hx, hy = -27, -11
+    ctx.move_to(hx + 12, hy)
+    for k in range(1, 17):
+        a = k * math.pi / 8
+        r = 12.5 if k % 2 == 0 else 9.0
+        ctx.line_to(hx + math.cos(a) * r, hy + math.sin(a) * r)
+    ctx.close_path()
+    fill_stroke(ctx, GOLD_DARK, INK, lw)
+    ctx.arc(hx - 1, hy + 1, 7, 0, math.pi * 2)
+    fill_stroke(ctx, col, INK, lw)
+    ctx.move_to(hx - 8, hy + 2)                 # muzzle
+    ctx.line_to(hx - 12, hy + 4)
+    ctx.line_to(hx - 7, hy + 6)
+    ctx.set_source_rgb(*INK)
+    ctx.set_line_width(1.3)
+    ctx.stroke()
+    ctx.arc(hx - 4, hy - 1, 1.3, 0, math.pi * 2)
+    ctx.fill()
+    ctx.restore()
+
+
+def _aiguillette(ctx, sw, ww):
+    """Gold braided cords looping from the right shoulder across the chest (the shah's photos)."""
+    for k in range(4):
+        ctx.move_to(sw * 0.86, -136 + k * 4)
+        ctx.curve_to(sw * 0.4, -110 + k * 16, -sw * 0.10, -86 + k * 18, -sw * 0.34, -112 + k * 9)
+        ctx.set_source_rgb(*INK)
+        ctx.set_line_width(7.5)
+        ctx.stroke_preserve()
+        ctx.set_source_rgb(*GOLD)
+        ctx.set_line_width(4.2)
+        ctx.stroke()
+    for k in range(2):  # gold tips
+        rounded_rect(ctx, -sw * 0.42 + k * 12, -112 + k * 12, 9, 20, 3)
+        fill_stroke(ctx, GOLD_LIGHT, INK, 2.0)
 
 
 def _head_path(ctx, fw=1.0, fl=1.0):
@@ -202,7 +333,9 @@ def _kolah(ctx, jeqqe, col, silhouette, t_sec):
             py = -58 - (i * 23) % 88
             ctx.arc(px, py, 5, 0, math.pi * 2)
             ctx.fill()
-    if jeqqe and not silhouette:
+    if jeqqe == "lion" and not silhouette:
+        draw_lion_sun(ctx, 0, -96, s=1.05)
+    elif jeqqe and not silhouette:
         # jeweled aigrette on the front + a little plume
         sway = math.sin(t_sec * 2.6) * 3
         ctx.move_to(0, -112)
@@ -335,6 +468,8 @@ def draw_qajar(ctx, cid, cx, cy, scale=1.0, facing=1, expr="stoic", t_sec=0.0, p
             ctx.close_path()
             fill_stroke(ctx, cfg["sash"], INK, 3.0)
 
+    if cfg.get("aiguillette") and not silhouette:
+        _aiguillette(ctx, sw, ww)
     if cfg.get("waist_sash") and not silhouette:
         # Kashmir termeh shawl wound round the waist (Amir Kabir's portrait), ends hanging on one side
         rounded_rect(ctx, -ww - 8, -10, (ww + 8) * 2, 40, 12)
@@ -377,6 +512,12 @@ def draw_qajar(ctx, cid, cx, cy, scale=1.0, facing=1, expr="stoic", t_sec=0.0, p
     fill_stroke(ctx, cfg["shade"], INK, 4.0)
     rounded_rect(ctx, -30, -156, 60, 20, 6)
     fill_stroke(ctx, cfg["coat"], INK, 3.4)
+    if cfg.get("collar_gold") and not silhouette:   # gold-embroidered stand-up collar
+        ctx.set_source_rgb(*GOLD)
+        ctx.set_line_width(3)
+        for k in range(5):
+            ctx.arc(-22 + k * 11, -146, 3.4, 0, math.pi * 2)
+            ctx.fill()
 
     # head
     ctx.save()
@@ -442,6 +583,18 @@ def draw_qajar(ctx, cid, cx, cy, scale=1.0, facing=1, expr="stoic", t_sec=0.0, p
                 ctx.close_path()
                 fill_stroke(ctx, cfg["shade"], INK, 2.4)
                 ctx.restore()
+        if cfg.get("eye_bags") and not is_blink:     # heavy-lidded, tired eyes of the later photos
+            ctx.set_source_rgba(0.35, 0.18, 0.10, 0.55)
+            ctx.set_line_width(2.6)
+            for side in (-1, 1):
+                ctx.arc(side * 22, -4, 15, math.pi * 0.2, math.pi * 0.8)
+                ctx.stroke()
+            for side in (-1, 1):                     # upper lid half closed
+                ctx.save()
+                ctx.arc(side * 22, -6, 11.5, math.pi * 1.05, math.pi * 1.95)
+                ctx.close_path()
+                fill_stroke(ctx, cfg["shade"], INK, 2.4)
+                ctx.restore()
         _nose(ctx, cfg.get("nose"), cfg["shade"])
         if cfg.get("glasses"):  # round wire spectacles (late photos)
             for side in (-1, 1):
@@ -481,9 +634,9 @@ def draw_qajar(ctx, cid, cx, cy, scale=1.0, facing=1, expr="stoic", t_sec=0.0, p
         _moustache(ctx, cfg["moustache"], cfg["hair"], t_sec)
 
     # hat
-    if cfg["hat"] in ("kolah", "kolah_jeqqe"):
-        _kolah(ctx, cfg["hat"] == "kolah_jeqqe", (0.09, 0.08, 0.09) if not silhouette else cfg["hair"],
-               silhouette, t_sec)
+    if cfg["hat"] in ("kolah", "kolah_jeqqe", "kolah_lion"):
+        jq = {"kolah": False, "kolah_jeqqe": True, "kolah_lion": "lion"}[cfg["hat"]]
+        _kolah(ctx, jq, (0.09, 0.08, 0.09) if not silhouette else cfg["hair"], silhouette, t_sec)
     ctx.restore()  # head
     ctx.restore()  # character
 
