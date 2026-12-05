@@ -22,24 +22,35 @@ GEM_GREEN = (0.16, 0.66, 0.42)
 GEM_BLUE = (0.25, 0.55, 0.90)
 
 CHARS = {
-    # the shah, middle-aged: black coat, jeweled chest, famous long moustache, kolah + jeqqe
+    # likeness keys (from the portraits/photos): fw/fl = face width/length, nose "hook", glasses, brows "thick",
+    # waist_sash = Kashmir termeh shawl round the waist instead of the belt
+    # the shah, middle-aged: black coat, jeweled chest, famous very wide moustache, big hooked nose,
+    # heavy black brows, broad face, kolah + jeqqe
     "naser": dict(skin=SKIN_LIGHT, shade=SKIN_LIGHT_SHADE, coat=BLACK_COAT, coat_dark=BLACK_COAT_DARK,
                   trim=GOLD, sash=None, jewels=True, epaulette=True, hair=HAIR_BLACK,
-                  hat="kolah_jeqqe", moustache="naser", beard=None, shoulder_w=80, waist_w=58),
-    # the shah at 17: thin moustache, same hat
+                  hat="kolah_jeqqe", moustache="naser", beard=None, shoulder_w=80, waist_w=58,
+                  fw=1.08, fl=1.0, nose="hook", brows="thick"),
+    # the shah at 17 (coronation portrait 1848): slim long face, big eyes, thin moustache, same hat
     "naser_young": dict(skin=SKIN_LIGHT, shade=SKIN_LIGHT_SHADE, coat=(0.18, 0.22, 0.38),
                         coat_dark=(0.12, 0.15, 0.27), trim=GOLD, sash=None, jewels=True, epaulette=True,
                         hair=HAIR_BLACK, hat="kolah_jeqqe", moustache="thin", beard=None,
-                        shoulder_w=70, waist_w=52),
+                        shoulder_w=70, waist_w=52, fw=0.92, fl=1.06, nose="hook_small", eyes_big=True),
+    # the shah at 64 (1896 photos): grey moustache and brows, round spectacles, fuller face, sash
+    "naser_old": dict(skin=SKIN_LIGHT, shade=SKIN_LIGHT_SHADE, coat=BLACK_COAT, coat_dark=BLACK_COAT_DARK,
+                      trim=GOLD, sash=(0.20, 0.42, 0.70), jewels=True, epaulette=True, hair=(0.78, 0.77, 0.75),
+                      hat="kolah_jeqqe", moustache="naser", beard=None, shoulder_w=84, waist_w=66,
+                      fw=1.12, fl=1.0, nose="hook", brows="thick", glasses=True),
     # Mohammad Shah, the father: full black beard, dark green coat, red sash
     "mohammad_shah": dict(skin=SKIN_TAN, shade=SKIN_TAN_SHADE, coat=(0.18, 0.30, 0.24),
                           coat_dark=(0.11, 0.20, 0.16), trim=GOLD, sash=CRIMSON, jewels=False,
                           epaulette=True, hair=HAIR_BLACK, hat="kolah", moustache="full",
                           beard="full", shoulder_w=84, waist_w=64),
-    # Amir Kabir: plain dark coat, short beard, thick brows
+    # Amir Kabir (his portrait): long oval face, full rounded black beard, thick brows, straight nose,
+    # plain dark qaba with a termeh shawl round the waist, no jewels
     "amir": dict(skin=SKIN_TAN, shade=SKIN_TAN_SHADE, coat=(0.30, 0.22, 0.17), coat_dark=(0.20, 0.14, 0.10),
                  trim=(0.62, 0.50, 0.32), sash=None, jewels=False, epaulette=False, hair=HAIR_BLACK,
-                 hat="kolah", moustache="full", beard="short", shoulder_w=82, waist_w=62, brows="thick"),
+                 hat="kolah", moustache="full", beard="full", shoulder_w=82, waist_w=62, brows="thick",
+                 fw=0.94, fl=1.10, waist_sash=(0.82, 0.66, 0.36)),
     # shared rig for the many minor courtiers (Amin al-Soltan, Aqasi ...): colour/hat swaps
     "courtier": dict(skin=SKIN_HERO, shade=SKIN_HERO_SHADE, coat=(0.42, 0.18, 0.16), coat_dark=(0.30, 0.12, 0.10),
                      trim=GOLD_DARK, sash=None, jewels=False, epaulette=False, hair=HAIR_BLACK,
@@ -144,6 +155,35 @@ def _beard(ctx, style, col):
         ctx.curve_to(22, 60, -22, 60, -36, 34)
         ctx.close_path()
         fill_stroke(ctx, col, INK, 3.6)
+
+
+def _head_path(ctx, fw=1.0, fl=1.0):
+    """Shield head; fw widens (broad face), fl lengthens the jaw (long face)."""
+    ctx.move_to(-54 * fw, -56)
+    ctx.curve_to(-54 * fw, -84, 54 * fw, -84, 54 * fw, -56)
+    ctx.line_to(52 * fw, 24 * fl)
+    ctx.curve_to(48 * fw, 60 * fl, 18 * fw, 76 * fl, 0, 78 * fl)
+    ctx.curve_to(-18 * fw, 76 * fl, -48 * fw, 60 * fl, -52 * fw, 24 * fl)
+    ctx.close_path()
+
+
+def _nose(ctx, style, shade):
+    if style == "hook":          # Naser's big hooked nose
+        ctx.move_to(-3, -16)
+        ctx.curve_to(10, -6, 20, 12, 14, 22)
+        ctx.curve_to(8, 28, -4, 26, -9, 19)
+        ctx.curve_to(-4, 14, -2, 0, -3, -16)
+    elif style == "hook_small":
+        ctx.move_to(-2, -14)
+        ctx.curve_to(8, -4, 15, 12, 10, 19)
+        ctx.curve_to(5, 23, -3, 22, -7, 18)
+        ctx.curve_to(-3, 12, -1, 0, -2, -14)
+    else:                        # engine wedge
+        ctx.move_to(0, -10)
+        ctx.line_to(9, 18)
+        ctx.line_to(-7, 18)
+    ctx.close_path()
+    fill_stroke(ctx, shade, INK, 2.5)
 
 
 def _kolah(ctx, jeqqe, col, silhouette, t_sec):
@@ -295,11 +335,24 @@ def draw_qajar(ctx, cid, cx, cy, scale=1.0, facing=1, expr="stoic", t_sec=0.0, p
             ctx.close_path()
             fill_stroke(ctx, cfg["sash"], INK, 3.0)
 
-    # belt + buckle
-    rounded_rect(ctx, -ww - 4, 0, (ww + 4) * 2, 24, 6)
-    fill_stroke(ctx, cfg["trim"], INK, 3.6)
-    ctx.arc(0, 12, 15, 0, math.pi * 2)
-    fill_stroke(ctx, GEM_GREEN if cfg["jewels"] else cfg["trim"], INK, 3.0)
+    if cfg.get("waist_sash") and not silhouette:
+        # Kashmir termeh shawl wound round the waist (Amir Kabir's portrait), ends hanging on one side
+        rounded_rect(ctx, -ww - 8, -10, (ww + 8) * 2, 40, 12)
+        fill_stroke(ctx, cfg["waist_sash"], INK, 3.6)
+        ctx.set_source_rgba(0.55, 0.20, 0.14, 0.8)
+        ctx.set_line_width(3)
+        for k in range(-3, 4):
+            ctx.move_to(k * ww * 0.3 - 8, -4)
+            ctx.line_to(k * ww * 0.3 + 8, 24)
+        ctx.stroke()
+        rounded_rect(ctx, ww * 0.35, 20, 30, 70, 8)
+        fill_stroke(ctx, cfg["waist_sash"], INK, 3.0)
+    else:
+        # belt + buckle
+        rounded_rect(ctx, -ww - 4, 0, (ww + 4) * 2, 24, 6)
+        fill_stroke(ctx, cfg["trim"], INK, 3.6)
+        ctx.arc(0, 12, 15, 0, math.pi * 2)
+        fill_stroke(ctx, GEM_GREEN if cfg["jewels"] else cfg["trim"], INK, 3.0)
 
     # arms
     if not arms_behind:
@@ -328,32 +381,26 @@ def draw_qajar(ctx, cid, cx, cy, scale=1.0, facing=1, expr="stoic", t_sec=0.0, p
     # head
     ctx.save()
     ctx.translate(0, -238)
+    fw, fl = cfg.get("fw", 1.0), cfg.get("fl", 1.0)
     for ex in (-56, 56):
-        ctx.arc(ex, 6, 14, 0, math.pi * 2)
+        ctx.arc(ex * fw, 6, 14, 0, math.pi * 2)
         fill_stroke(ctx, cfg["skin"], INK, 3.8)
-    ctx.move_to(-54, -56)
-    ctx.curve_to(-54, -84, 54, -84, 54, -56)
-    ctx.line_to(52, 24)
-    ctx.curve_to(48, 60, 18, 76, 0, 78)
-    ctx.curve_to(-18, 76, -48, 60, -52, 24)
-    ctx.close_path()
+    _head_path(ctx, fw, fl)
     fill_stroke(ctx, cfg["skin"], INK, 4.4)
     if not silhouette:
         ctx.save()
-        ctx.move_to(2, -74)
-        ctx.line_to(54, -56)
-        ctx.line_to(52, 24)
-        ctx.curve_to(48, 60, 18, 76, 0, 78)
-        ctx.close_path()
+        _head_path(ctx, fw, fl)
+        ctx.clip()
+        ctx.rectangle(2, -100, 80, 220)
         ctx.set_source_rgba(0.22, 0.11, 0.05, 0.16)
         ctx.fill()
         ctx.restore()
         # side hair under the hat
         for side in (-1, 1):
-            ctx.move_to(side * 54, -44)
-            ctx.line_to(side * 58, 4)
-            ctx.line_to(side * 46, -6)
-            ctx.line_to(side * 44, -40)
+            ctx.move_to(side * 54 * fw, -44)
+            ctx.line_to(side * 58 * fw, 4)
+            ctx.line_to(side * 46 * fw, -6)
+            ctx.line_to(side * 44 * fw, -40)
             ctx.close_path()
             fill_stroke(ctx, cfg["hair"], INK, 3.0)
         # eyes
@@ -366,7 +413,8 @@ def draw_qajar(ctx, cid, cx, cy, scale=1.0, facing=1, expr="stoic", t_sec=0.0, p
                 ctx.set_line_width(4.0)
                 ctx.stroke()
             else:
-                ctx.arc(ex, ey, 11 if expr != "shocked" else 14, 0, math.pi * 2)
+                er = 14 if expr == "shocked" else (13 if cfg.get("eyes_big") else 11)
+                ctx.arc(ex, ey, er, 0, math.pi * 2)
                 fill_stroke(ctx, WHITE, INK, 3.0)
                 px = ex + 2 + look * 5
                 ctx.arc(px, ey, 5.5, 0, math.pi * 2)
@@ -394,11 +442,22 @@ def draw_qajar(ctx, cid, cx, cy, scale=1.0, facing=1, expr="stoic", t_sec=0.0, p
                 ctx.close_path()
                 fill_stroke(ctx, cfg["shade"], INK, 2.4)
                 ctx.restore()
-        ctx.move_to(0, -10)
-        ctx.line_to(9, 18)
-        ctx.line_to(-7, 18)
-        ctx.close_path()
-        fill_stroke(ctx, cfg["shade"], INK, 2.5)
+        _nose(ctx, cfg.get("nose"), cfg["shade"])
+        if cfg.get("glasses"):  # round wire spectacles (late photos)
+            for side in (-1, 1):
+                ctx.arc(side * 22, -6, 17, 0, math.pi * 2)
+                ctx.set_source_rgba(0.85, 0.92, 1.0, 0.22)
+                ctx.fill_preserve()
+                ctx.set_source_rgb(*INK)
+                ctx.set_line_width(3.2)
+                ctx.stroke()
+            ctx.move_to(-6, -9)
+            ctx.curve_to(-2, -14, 2, -14, 6, -9)
+            ctx.move_to(-39, -8)
+            ctx.line_to(-50 * fw, -12)
+            ctx.move_to(39, -8)
+            ctx.line_to(50 * fw, -12)
+            ctx.stroke()
         if cfg["beard"]:
             _beard(ctx, cfg["beard"], cfg["hair"])
         # mouth (under the moustache)

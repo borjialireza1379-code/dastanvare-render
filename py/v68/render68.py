@@ -21,6 +21,7 @@ from palette_and_utils import (
     shake_offset, draw_sparkle, draw_vignette, surface_to_bgr,
 )
 from qajar import draw_qajar, draw_baby
+from women68 import draw_woman
 import sets68 as S
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -211,19 +212,35 @@ def render_sheet(path):
     ctx.paint()
     draw_text_fa(ctx, "ناصرالدین شاه · برگه‌ی شخصیت‌ها و سبک", W / 2, 80, size=54, color=INK,
                  outline=None, outline_w=0, weight="black")
-    row = [("naser", "ناصرالدین شاه (میانسال)", "behind", "smug"),
-           ("naser_young", "ناصرالدین ۱۷ ساله", "idle", "stoic"),
-           ("mohammad_shah", "محمدشاه", "crossed", "bored"),
-           ("amir", "امیرکبیر", "point", "angry"),
-           ("courtier", "درباری (ریگ مشترک)", "nervous", "nervous")]
-    for i, (cid, lbl, pose, ex) in enumerate(row):
-        cx = 200 + i * 330
-        draw_qajar(ctx, cid, cx, 700, scale=0.82, t_sec=0.3, pose=pose, expr=ex)
-        draw_text_fa(ctx, lbl, cx, 960, size=34, color=INK, outline=None, outline_w=0)
-    draw_baby(ctx, 1770, 760, scale=0.9, expr="grumpy")
-    draw_text_fa(ctx, "نوزاد", 1770, 960, size=34, color=INK, outline=None, outline_w=0)
-    draw_qajar(ctx, "naser", 1770, 420, scale=0.42, t_sec=0, pose="behind", silhouette=True)
-    draw_text_fa(ctx, "حالت ضدنور", 1770, 585, size=26, color=INK, outline=None, outline_w=0)
+    # the main cast with likeness (portraits / photos; Jeyran after the user's reference still)
+    row = [("q", "naser_young", "ناصرالدین ۱۷ ساله", "idle", "stoic"),
+           ("q", "naser", "ناصرالدین (میانسال)", "behind", "smug"),
+           ("q", "naser_old", "ناصرالدین ۶۴ ساله", "behind", "stoic"),
+           ("q", "amir", "امیرکبیر", "point", "angry"),
+           ("w", "jeyran", "جیران", "idle", "smile"),
+           ("w", "anis", "انیس‌الدوله", "crossed", "smug"),
+           ("w", "victoria", "ملکه ویکتوریا", "idle", "stoic")]
+    for i, (kind, cid, lbl, pose, ex) in enumerate(row):
+        cx = 150 + i * 250
+        if kind == "q":
+            draw_qajar(ctx, cid, cx, 720, scale=0.66, t_sec=0.3, pose=pose, expr=ex)
+        else:
+            draw_woman(ctx, cid, cx, 720, scale=0.66, t_sec=0.3, pose=pose, expr=ex)
+        draw_text_fa(ctx, lbl, cx, 940, size=30, color=INK, outline=None, outline_w=0)
+    draw_baby(ctx, 1800, 800, scale=0.62, expr="grumpy")
+    draw_text_fa(ctx, "نوزاد", 1800, 940, size=30, color=INK, outline=None, outline_w=0)
+    # close-ups of the faces (likeness check)
+    for i, (kind, cid) in enumerate((("q", "naser_young"), ("q", "naser"), ("q", "naser_old"), ("q", "amir"),
+                                     ("w", "jeyran"), ("w", "anis"), ("w", "victoria"))):
+        ctx.save()
+        ctx.rectangle(150 + i * 250 - 110, 120, 220, 230)
+        ctx.clip()
+        cx, cy = 150 + i * 250, 255 + 238          # face centred in the box
+        if kind == "q":
+            draw_qajar(ctx, cid, cx, cy, scale=1.0, t_sec=0.3, pose="idle", expr="stoic")
+        else:
+            draw_woman(ctx, cid, cx, cy, scale=1.0, t_sec=0.3, pose="idle", expr="stoic")
+        ctx.restore()
     surf.write_to_png(path)
 
 
