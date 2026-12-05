@@ -23,6 +23,7 @@ from palette_and_utils import (
 from qajar import draw_qajar, draw_baby
 from women68 import draw_woman
 import sets68 as S
+import shots68 as SH
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VO = json.load(open(os.path.join(HERE, "open.vo.json"), encoding="utf-8"))
@@ -38,8 +39,12 @@ def pe(n):
 
 
 T_CH1 = VO["total"] + 0.12          # chapter card after the last word
-TOTAL = T_CH1 + 2.6
+TL = json.load(open(os.path.join(HERE, "timeline68.json"), encoding="utf-8"))
+OPEN_END = TL["openEnd"]            # the pilot's hand-made shots run until the end of chapter card 1
+TOTAL = TL["total"]
 TOTAL_FRAMES = int(round(TOTAL * FPS))
+MAIN = TL["shots"]
+CARDS = TL["cards"]
 
 # word moments inside phrases (sped-up seconds), read off the phrase spans
 T_BADAN = ps(4) + 0.38               # «بعداً»
@@ -47,7 +52,8 @@ T_LAGHV = pe(7) - 0.55               # end of «سلطنتت»
 T_TAJ = ps(10) + 0.05                # «نه تاج»
 T_SIBIL = ps(11) + 0.05              # «نه سبیل»
 T_HAREM = ps(2) + (pe(2) - ps(2)) * 0.68   # «و تو حرمسرات»
-STAMPS = (T_BADAN, T_LAGHV)
+STAMPS = [T_BADAN, T_LAGHV] + [s[key][3] for s in TL["shots"] for key in ("st", "st2")
+                                if s.get(key) and not s.get("pi")]
 
 BGS = {}
 
@@ -192,14 +198,24 @@ def render_frame(fi):
         sy += oy
     ctx.save()
     ctx.translate(sx, sy)
-    for a, b, fn in SHOTS:
-        if a <= t < b:
-            u = clamp((t - a) / max(0.01, b - a))
-            if fn is None:
-                shot_slide(ctx, t, u, a)
-            else:
-                fn(ctx, t, u)
-            break
+    if t < OPEN_END:
+        for a, b, fn in SHOTS:
+            if a <= t < b:
+                u = clamp((t - a) / max(0.01, b - a))
+                if fn is None:
+                    shot_slide(ctx, t, u, a)
+                else:
+                    fn(ctx, t, u)
+                break
+    else:
+        card = next((c for c in CARDS if c["s"] <= t < c["e"]), None)
+        if card is not None:
+            S.draw_chapter_card_fa(ctx, card["label"], card["title"], t, t - card["s"])
+        elif MAIN:
+            sh = next((s for s in MAIN if s["a"] <= t < s["b"]), None)
+            if sh is None:          # tiny gaps (card end -> first phrase): the next shot, else the last one
+                sh = next((s for s in MAIN if s["a"] > t), MAIN[-1])
+            SH.render_shot(ctx, sh, t)
     ctx.restore()
     draw_vignette(ctx, strength=0.16)
     return surface_to_bgr(surf)
@@ -321,8 +337,13 @@ def render_thumb(path):
 
 
 def render_part(part, parts, out_mp4):
-    a = part * TOTAL_FRAMES // parts
-    b = (part + 1) * TOTAL_FRAMES // parts
+    f0, f1 = 0, TOTAL_FRAMES
+    rng = os.path.join(HERE, "range.json")          # preview of a part of the video: {"t0": s, "t1": s}
+    if os.path.exists(rng):
+        R = json.load(open(rng, encoding="utf-8"))
+        f0, f1 = int(R["t0"] * FPS), min(TOTAL_FRAMES, int(R["t1"] * FPS))
+    a = f0 + part * (f1 - f0) // parts
+    b = f0 + (part + 1) * (f1 - f0) // parts
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-f", "rawvideo", "-vcodec", "rawvideo",
            "-s", f"{W}x{H}", "-pix_fmt", "bgr24", "-r", str(FPS), "-i", "-",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-pix_fmt", "yuv420p", out_mp4]

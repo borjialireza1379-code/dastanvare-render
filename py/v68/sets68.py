@@ -198,6 +198,398 @@ def build_shrine_dusk():
     return blur_surface(s, 21, 10.0)
 
 
+# ---------------------------------------------------------------- more sets (full build)
+
+def _sky(ctx, top, bot, horizon=H):
+    pat = cairo.LinearGradient(0, 0, 0, horizon)
+    pat.add_color_stop_rgb(0, *top)
+    pat.add_color_stop_rgb(1, *bot)
+    ctx.set_source(pat)
+    ctx.rectangle(0, 0, W, H)
+    ctx.fill()
+
+
+def _ground(ctx, y, col, line=INK):
+    ctx.rectangle(0, y, W, H - y)
+    fill_stroke(ctx, col, line, 3)
+
+
+def _house(ctx, x, y, w, h, col, roof=(0.92, 0.94, 0.98), dome=False):
+    """Mud-brick house (flat roof, small arched door); roof colour = snow or plain."""
+    ctx.rectangle(x, y - h, w, h)
+    fill_stroke(ctx, col, INK, 3)
+    ctx.rectangle(x - 6, y - h - 14, w + 12, 16)
+    fill_stroke(ctx, roof, INK, 2.5)
+    if dome:
+        ctx.arc(x + w / 2, y - h - 14, w * 0.3, math.pi, 0)
+        fill_stroke(ctx, roof, INK, 2.5)
+    _arch(ctx, x + w * 0.38, y, w * 0.24, h * 0.5)
+    fill_stroke(ctx, (0.30, 0.22, 0.16), INK, 2.5)
+
+
+def _cypress(ctx, x, y, h, col=(0.16, 0.42, 0.28)):
+    ctx.move_to(x, y)
+    ctx.curve_to(x - h * 0.16, y - h * 0.4, x - h * 0.05, y - h * 0.9, x, y - h)
+    ctx.curve_to(x + h * 0.05, y - h * 0.9, x + h * 0.16, y - h * 0.4, x, y)
+    fill_stroke(ctx, col, INK, 3)
+
+
+def _snow(ctx, n=90, seed=3):
+    ctx.set_source_rgba(1, 1, 1, 0.85)
+    for k in range(n):
+        ctx.arc((k * 197 + seed * 31) % W, (k * 113 + seed * 7) % H, 3 + k % 4, 0, math.pi * 2)
+        ctx.fill()
+
+
+def _columns(ctx, xs, top, bot, col=(0.86, 0.80, 0.68)):
+    for x in xs:
+        ctx.rectangle(x - 34, top, 68, bot - top)
+        fill_stroke(ctx, col, INK, 3.5)
+        ctx.rectangle(x - 48, top - 24, 96, 26)
+        fill_stroke(ctx, col, INK, 3)
+        ctx.rectangle(x - 48, bot, 96, 22)
+        fill_stroke(ctx, col, INK, 3)
+
+
+def _lamp(ctx, x, y, glow=True):
+    ctx.rectangle(x - 5, y, 10, 260)
+    fill_stroke(ctx, (0.15, 0.15, 0.18), INK, 2.5)
+    rounded_rect(ctx, x - 18, y - 40, 36, 44, 6)
+    fill_stroke(ctx, (1.0, 0.86, 0.50), INK, 3)
+    if glow:
+        pat = cairo.RadialGradient(x, y - 18, 5, x, y - 18, 150)
+        pat.add_color_stop_rgba(0, 1.0, 0.85, 0.45, 0.55)
+        pat.add_color_stop_rgba(1, 1.0, 0.80, 0.40, 0.0)
+        ctx.set_source(pat)
+        ctx.arc(x, y - 18, 150, 0, math.pi * 2)
+        ctx.fill()
+
+
+def build_set(name):
+    """All the extra blurred sets by name (cached by the renderer)."""
+    s, ctx = _surf()
+    if name == "village":            # Tabriz village 1831, snow (bright winter day)
+        _sky(ctx, (0.70, 0.78, 0.90), (0.92, 0.94, 0.98))
+        ctx.move_to(0, 520)
+        ctx.curve_to(400, 380, 800, 460, 1100, 400)
+        ctx.curve_to(1400, 350, 1700, 430, W, 380)
+        ctx.line_to(W, 700)
+        ctx.line_to(0, 700)
+        ctx.close_path()
+        fill_stroke(ctx, (0.86, 0.90, 0.96), INK, 3)
+        _ground(ctx, 700, (0.95, 0.96, 0.99))
+        for k, (x, w, h) in enumerate(((120, 220, 170), (420, 260, 210), (760, 200, 160), (1060, 280, 230),
+                                       (1420, 230, 180), (1700, 200, 150))):
+            _house(ctx, x, 720 + (k % 2) * 20, w, h, (0.74, 0.58, 0.42))
+        _snow(ctx)
+    elif name == "court":            # Golestan corridor with columns (courtiers grumble)
+        _sky(ctx, (0.84, 0.74, 0.58), (0.70, 0.56, 0.42))
+        for r in range(6):
+            for c in range(26):
+                x, y = c * 80 + (40 if r % 2 else 0), 30 + r * 56
+                ctx.move_to(x, y)
+                ctx.line_to(x + 40, y + 28)
+                ctx.line_to(x, y + 56)
+                ctx.line_to(x - 40, y + 28)
+                ctx.close_path()
+                fill_stroke(ctx, (0.84, 0.80, 0.72), (0.55, 0.48, 0.40), 1.4)
+        _columns(ctx, (150, 560, 970, 1380, 1790), 380, 760)
+        _ground(ctx, 780, (0.74, 0.62, 0.48))
+        _tile_band(ctx, 0, 780, W, 36)
+    elif name == "hall_empty":       # the big hall, cold light (he is alone)
+        _sky(ctx, (0.46, 0.50, 0.62), (0.30, 0.32, 0.42))
+        for ax in (80, 560, 1040, 1520):
+            _arch(ctx, ax, 720, 320, 560)
+            fill_stroke(ctx, (0.36, 0.42, 0.56), INK, 4)
+        _ground(ctx, 720, (0.40, 0.36, 0.40))
+        ctx.move_to(800, 720)
+        ctx.line_to(1120, 720)
+        ctx.line_to(1300, H)
+        ctx.line_to(620, H)
+        ctx.close_path()
+        fill_stroke(ctx, (0.46, 0.14, 0.16), INK, 3)
+    elif name == "fin":              # Fin garden, Kashan: turquoise channel, cypresses, pavilion
+        _sky(ctx, (0.50, 0.72, 0.92), (0.86, 0.90, 0.92))
+        ctx.rectangle(0, 470, W, 160)
+        fill_stroke(ctx, (0.86, 0.72, 0.52), INK, 3)          # garden wall
+        rounded_rect(ctx, 760, 250, 400, 260, 8)
+        fill_stroke(ctx, (0.88, 0.76, 0.56), INK, 4)          # pavilion
+        _arch(ctx, 880, 510, 160, 200)
+        fill_stroke(ctx, (0.30, 0.52, 0.62), INK, 3)
+        for x in (90, 260, 430, 600, 1320, 1490, 1660, 1830):
+            _cypress(ctx, x, 640, 420)
+        _ground(ctx, 640, (0.78, 0.70, 0.54))
+        ctx.move_to(880, 640)
+        ctx.line_to(1040, 640)
+        ctx.line_to(1300, H)
+        ctx.line_to(620, H)
+        ctx.close_path()
+        fill_stroke(ctx, (0.22, 0.70, 0.76), INK, 4)          # the turquoise channel
+        for k in range(6):
+            ctx.arc(960, 700 + k * 70, 12 + k * 3, 0, math.pi * 2)
+            ctx.set_source_rgba(1, 1, 1, 0.5)
+            ctx.fill()
+    elif name == "bath":             # Fin bath: blue tiles, dim, dark-red tint later in the shot
+        _sky(ctx, (0.22, 0.34, 0.52), (0.14, 0.20, 0.32))
+        for r in range(12):
+            for c in range(24):
+                ctx.rectangle(c * 82, r * 82, 80, 80)
+                fill_stroke(ctx, (0.20 + 0.05 * ((r + c) % 2), 0.42, 0.62), (0.08, 0.14, 0.24), 2)
+        _arch(ctx, 760, 760, 400, 560)
+        fill_stroke(ctx, (0.10, 0.14, 0.24), INK, 5)
+        ctx.arc(960, 330, 60, 0, math.pi * 2)                  # skylight
+        fill_stroke(ctx, (0.90, 0.92, 0.84), INK, 3)
+        _ground(ctx, 760, (0.30, 0.40, 0.52))
+    elif name == "darkroom":         # red safelight darkroom
+        _sky(ctx, (0.42, 0.10, 0.10), (0.22, 0.05, 0.05))
+        for k in range(6):
+            ctx.move_to(0, 200 + k * 14)
+            ctx.line_to(W, 200 + k * 14)
+        ctx.set_source_rgba(0, 0, 0, 0.25)
+        ctx.set_line_width(4)
+        ctx.stroke()
+        for k in range(7):                                     # prints hanging on a line
+            rounded_rect(ctx, 160 + k * 240, 230, 150, 190, 4)
+            fill_stroke(ctx, (0.78, 0.62, 0.56), INK, 3)
+        ctx.rectangle(0, 700, W, 70)
+        fill_stroke(ctx, (0.30, 0.12, 0.10), INK, 3)           # bench
+        _ground(ctx, 770, (0.18, 0.06, 0.06))
+        pat = cairo.RadialGradient(1600, 120, 10, 1600, 120, 520)
+        pat.add_color_stop_rgba(0, 1.0, 0.30, 0.20, 0.8)
+        pat.add_color_stop_rgba(1, 1.0, 0.20, 0.10, 0.0)
+        ctx.set_source(pat)
+        ctx.arc(1600, 120, 520, 0, math.pi * 2)
+        ctx.fill()
+    elif name == "corridor":         # andaruni corridor, a row of doors
+        _sky(ctx, (0.92, 0.84, 0.70), (0.80, 0.68, 0.52))
+        for k in range(7):
+            x = 60 + k * 270
+            _arch(ctx, x, 760, 180, 420)
+            fill_stroke(ctx, (0.56, 0.34, 0.20), INK, 4)
+            ctx.arc(x + 140, 560, 9, 0, math.pi * 2)
+            fill_stroke(ctx, GOLD, INK, 2)
+        _tile_band(ctx, 0, 300, W, 34, TURQ)
+        _ground(ctx, 760, (0.84, 0.76, 0.62))
+        ctx.rectangle(0, 830, W, 90)
+        fill_stroke(ctx, (0.62, 0.16, 0.18), INK, 3)
+    elif name == "garden":           # a Persian garden with roses (Jeyran)
+        _sky(ctx, (0.56, 0.80, 0.96), (0.90, 0.94, 0.92))
+        for x in (120, 380, 1540, 1800):
+            _cypress(ctx, x, 700, 460)
+        _ground(ctx, 700, (0.52, 0.70, 0.40))
+        for k in range(40):
+            x, y = (k * 151) % W, 720 + (k * 37) % 300
+            ctx.arc(x, y, 12, 0, math.pi * 2)
+            fill_stroke(ctx, (0.88, 0.22, 0.36) if k % 3 else (0.98, 0.86, 0.40), INK, 2)
+        ctx.rectangle(700, 640, 520, 60)
+        fill_stroke(ctx, (0.30, 0.66, 0.78), INK, 3)
+    elif name == "london":           # London street at night, gas lamps, brick fronts
+        _sky(ctx, (0.18, 0.22, 0.40), (0.40, 0.36, 0.52))
+        for k in range(8):
+            x, h = k * 250 - 30, 420 + (k * 73) % 160
+            ctx.rectangle(x, 760 - h, 240, h)
+            fill_stroke(ctx, (0.46 + 0.04 * (k % 2), 0.28, 0.24), INK, 3)
+            for r in range(3):
+                for c in range(3):
+                    ctx.rectangle(x + 30 + c * 66, 760 - h + 40 + r * 100, 40, 60)
+                    fill_stroke(ctx, (1.0, 0.84, 0.48) if (r + c + k) % 3 else (0.22, 0.24, 0.36), INK, 2)
+        _ground(ctx, 760, (0.30, 0.30, 0.36))
+        for x in (300, 960, 1620):
+            _lamp(ctx, x, 520)
+    elif name == "windsor":          # Windsor: grey castle with battlements, flag
+        _sky(ctx, (0.62, 0.74, 0.90), (0.88, 0.90, 0.94))
+        ctx.rectangle(240, 300, 1440, 420)
+        fill_stroke(ctx, (0.72, 0.70, 0.66), INK, 4)
+        for k in range(24):
+            ctx.rectangle(240 + k * 60, 270, 34, 34)
+            fill_stroke(ctx, (0.72, 0.70, 0.66), INK, 3)
+        ctx.rectangle(820, 120, 280, 600)
+        fill_stroke(ctx, (0.68, 0.66, 0.62), INK, 4)
+        ctx.rectangle(955, 30, 8, 100)
+        fill_stroke(ctx, INK, INK, 1)
+        ctx.rectangle(963, 34, 90, 54)
+        fill_stroke(ctx, (0.80, 0.16, 0.20), INK, 3)
+        for k in range(8):
+            _arch(ctx, 300 + k * 180, 560, 70, 140)
+            fill_stroke(ctx, (0.30, 0.32, 0.40), INK, 3)
+        _ground(ctx, 720, (0.46, 0.66, 0.38))
+    elif name == "paris":            # Paris 1889 and the brand-new Eiffel tower
+        _sky(ctx, (0.56, 0.74, 0.94), (0.96, 0.88, 0.76))
+        ctx.save()
+        ctx.translate(1300, 760)
+        ctx.move_to(-230, 0)
+        ctx.curve_to(-120, -200, -50, -400, -18, -620)
+        ctx.line_to(18, -620)
+        ctx.curve_to(50, -400, 120, -200, 230, 0)
+        ctx.line_to(150, 0)
+        ctx.curve_to(80, -110, -80, -110, -150, 0)
+        ctx.close_path()
+        fill_stroke(ctx, (0.50, 0.36, 0.26), INK, 4)
+        for y, w in ((-230, 130), (-430, 60)):
+            ctx.rectangle(-w, y, 2 * w, 22)
+            fill_stroke(ctx, (0.44, 0.30, 0.22), INK, 3)
+        ctx.rectangle(-4, -700, 8, 80)
+        fill_stroke(ctx, (0.44, 0.30, 0.22), INK, 2)
+        ctx.restore()
+        for k in range(6):
+            _house(ctx, 40 + k * 150, 780, 140, 220 + (k % 3) * 40, (0.90, 0.84, 0.72), roof=(0.36, 0.40, 0.48))
+        _ground(ctx, 760, (0.80, 0.74, 0.62))
+    elif name == "moscow":           # Moscow 1873 station in snow, onion domes
+        _sky(ctx, (0.66, 0.72, 0.84), (0.90, 0.92, 0.96))
+        for k, (x, c) in enumerate(((300, (0.86, 0.22, 0.20)), (620, (0.20, 0.50, 0.40)), (1500, (0.96, 0.74, 0.28)))):
+            ctx.rectangle(x - 70, 300, 140, 400)
+            fill_stroke(ctx, (0.94, 0.90, 0.84), INK, 3)
+            ctx.move_to(x - 90, 300)
+            ctx.curve_to(x - 110, 200, x - 10, 170, x, 110)
+            ctx.curve_to(x + 10, 170, x + 110, 200, x + 90, 300)
+            ctx.close_path()
+            fill_stroke(ctx, c, INK, 3)
+        _ground(ctx, 700, (0.94, 0.95, 0.98))
+        ctx.rectangle(0, 760, W, 40)
+        fill_stroke(ctx, (0.36, 0.30, 0.28), INK, 3)       # rails
+        _snow(ctx, 70, 5)
+    elif name == "anzali":           # Anzali pier, Caspian sea, gulls
+        _sky(ctx, (0.62, 0.80, 0.94), (0.92, 0.92, 0.88))
+        ctx.rectangle(0, 470, W, 300)
+        fill_stroke(ctx, (0.30, 0.56, 0.70), INK, 3)
+        ctx.set_source_rgba(1, 1, 1, 0.5)
+        for k in range(30):
+            ctx.rectangle((k * 211) % W, 500 + (k * 41) % 240, 60, 5)
+            ctx.fill()
+        ctx.move_to(300, 760)
+        ctx.line_to(1600, 760)
+        ctx.line_to(1900, H)
+        ctx.line_to(0, H)
+        ctx.close_path()
+        fill_stroke(ctx, (0.62, 0.46, 0.30), INK, 4)       # the wooden pier
+        for k in range(12):
+            ctx.move_to(300 + k * 120, 760)
+            ctx.line_to(k * 170 - 80, H)
+        ctx.set_source_rgb(*INK)
+        ctx.set_line_width(2)
+        ctx.stroke()
+        for k in range(5):
+            gx, gy = 300 + k * 330, 200 + (k % 2) * 70
+            ctx.move_to(gx - 26, gy)
+            ctx.curve_to(gx - 12, gy - 14, gx - 4, gy - 10, gx, gy)
+            ctx.curve_to(gx + 4, gy - 10, gx + 12, gy - 14, gx + 26, gy)
+            ctx.set_source_rgb(*INK)
+            ctx.set_line_width(4)
+            ctx.stroke()
+    elif name == "bazaar":           # covered bazaar: brick vaults, skylights, shops
+        _sky(ctx, (0.72, 0.54, 0.36), (0.56, 0.40, 0.26))
+        for k in range(6):
+            ctx.arc(160 + k * 320, 330, 160, math.pi, 0)
+            fill_stroke(ctx, (0.78, 0.58, 0.40), INK, 4)
+            ctx.arc(160 + k * 320, 200, 26, 0, math.pi * 2)
+            fill_stroke(ctx, (1.0, 0.92, 0.70), INK, 3)
+        ctx.rectangle(0, 330, W, 400)
+        fill_stroke(ctx, (0.70, 0.52, 0.36), INK, 3)
+        for k in range(6):
+            _arch(ctx, 40 + k * 320, 720, 240, 320)
+            fill_stroke(ctx, (0.40, 0.26, 0.18), INK, 4)
+            for j in range(4):
+                ctx.arc(90 + k * 320 + j * 46, 640, 18, 0, math.pi * 2)
+                fill_stroke(ctx, ((0.86, 0.30, 0.20), (0.96, 0.78, 0.30), (0.40, 0.60, 0.30))[j % 3], INK, 2)
+        _ground(ctx, 720, (0.62, 0.50, 0.38))
+    elif name == "coffee":           # coffee-house: tiled wall, samovar, benches with rugs
+        _sky(ctx, (0.88, 0.80, 0.64), (0.72, 0.60, 0.44))
+        _tile_band(ctx, 0, 120, W, 50, TILE_BLUE)
+        for k in range(4):
+            _arch(ctx, 120 + k * 470, 640, 300, 380)
+            fill_stroke(ctx, (0.60, 0.42, 0.28), INK, 4)
+        ctx.rectangle(0, 640, W, 120)
+        fill_stroke(ctx, (0.56, 0.16, 0.16), INK, 3)          # rug benches
+        _ground(ctx, 760, (0.66, 0.52, 0.38))
+        rounded_rect(ctx, 1600, 420, 120, 200, 30)
+        fill_stroke(ctx, (0.80, 0.60, 0.30), INK, 4)          # samovar
+    elif name == "tehran_night":     # Tehran lit for the jubilee
+        _sky(ctx, (0.14, 0.18, 0.40), (0.42, 0.30, 0.46))
+        for k in range(9):
+            _house(ctx, k * 220 - 20, 760, 200, 180 + (k * 53) % 140, (0.52, 0.42, 0.40),
+                   roof=(0.46, 0.36, 0.36), dome=(k % 3 == 1))
+        for k in range(60):                                     # strings of lamps
+            x = (k * 33) % W
+            y = 300 + 40 * math.sin(x / 140.0) + (k // 58) * 80
+            ctx.arc(x, y, 7, 0, math.pi * 2)
+            fill_stroke(ctx, (1.0, 0.86, 0.40), INK, 1.5)
+        _ground(ctx, 760, (0.34, 0.30, 0.36))
+    elif name == "road":             # the road from Shahr-e Rey to Tehran, sunset
+        _sky(ctx, (0.96, 0.62, 0.36), (0.98, 0.86, 0.60), 640)
+        ctx.arc(1400, 560, 120, math.pi, 0)
+        fill_stroke(ctx, (1.0, 0.92, 0.60), INK, 3)
+        ctx.move_to(0, 600)
+        ctx.curve_to(500, 520, 1200, 600, W, 540)
+        ctx.line_to(W, 700)
+        ctx.line_to(0, 700)
+        ctx.close_path()
+        fill_stroke(ctx, (0.66, 0.46, 0.36), INK, 3)
+        _ground(ctx, 700, (0.82, 0.66, 0.46))
+        ctx.move_to(860, 700)
+        ctx.line_to(1060, 700)
+        ctx.line_to(1500, H)
+        ctx.line_to(420, H)
+        ctx.close_path()
+        fill_stroke(ctx, (0.74, 0.58, 0.42), INK, 3)
+    elif name == "sunrise":          # quiet sunrise over Golestan
+        _sky(ctx, (0.98, 0.72, 0.52), (1.0, 0.90, 0.72), 700)
+        ctx.arc(960, 640, 160, math.pi, 0)
+        fill_stroke(ctx, (1.0, 0.94, 0.70), INK, 3)
+        ctx.rectangle(160, 420, 1600, 300)
+        fill_stroke(ctx, (0.80, 0.62, 0.50), INK, 4)
+        for ax in (260, 560, 860, 1160, 1460):
+            _arch(ctx, ax, 700, 200, 240)
+            fill_stroke(ctx, (0.56, 0.62, 0.70), INK, 3)
+        ctx.rectangle(860, 260, 200, 180)
+        fill_stroke(ctx, (0.80, 0.62, 0.50), INK, 4)
+        _ground(ctx, 720, (0.66, 0.54, 0.44))
+    elif name == "prison":           # a cell: stone wall, small high window
+        _sky(ctx, (0.46, 0.46, 0.52), (0.32, 0.32, 0.38))
+        for r in range(10):
+            for c in range(13):
+                rounded_rect(ctx, c * 150 + (75 if r % 2 else 0) - 40, r * 100, 146, 96, 10)
+                fill_stroke(ctx, (0.50, 0.48, 0.52), (0.26, 0.26, 0.30), 2.5)
+        rounded_rect(ctx, 860, 140, 200, 120, 6)
+        fill_stroke(ctx, (0.80, 0.86, 0.94), INK, 4)
+        _ground(ctx, 800, (0.36, 0.34, 0.36))
+    elif name == "square":           # the city square, morning haze
+        _sky(ctx, (0.78, 0.80, 0.84), (0.90, 0.88, 0.84))
+        for k in range(8):
+            _house(ctx, k * 250 - 20, 700, 230, 200 + (k * 41) % 90, (0.76, 0.66, 0.54), roof=(0.70, 0.60, 0.50))
+        _ground(ctx, 700, (0.80, 0.74, 0.64))
+    elif name == "gulf":             # the Persian Gulf, British warships, red sky
+        _sky(ctx, (0.80, 0.34, 0.22), (0.96, 0.70, 0.46), 560)
+        ctx.rectangle(0, 560, W, H - 560)
+        fill_stroke(ctx, (0.26, 0.40, 0.54), INK, 3)
+        for k, x in enumerate((420, 1120, 1600)):
+            sc = 1.0 - k * 0.25
+            ctx.move_to(x - 200 * sc, 560)
+            ctx.line_to(x + 200 * sc, 560)
+            ctx.line_to(x + 160 * sc, 610 * 1.0)
+            ctx.line_to(x - 170 * sc, 610)
+            ctx.close_path()
+            fill_stroke(ctx, (0.18, 0.16, 0.18), INK, 3)
+            ctx.rectangle(x - 30 * sc, 400 + k * 30, 16 * sc, 160 - k * 30)
+            fill_stroke(ctx, (0.18, 0.16, 0.18), INK, 2)
+            ctx.rectangle(x + 60 * sc, 470 + k * 20, 40 * sc, 90 - k * 20)
+            fill_stroke(ctx, (0.18, 0.16, 0.18), INK, 2)
+    elif name == "study":            # the shah's room: carpet, cushions, window (signing, writing)
+        _sky(ctx, (0.90, 0.78, 0.60), (0.76, 0.60, 0.44))
+        _tile_band(ctx, 0, 90, W, 44)
+        rounded_rect(ctx, 1240, 200, 420, 380, 8)
+        fill_stroke(ctx, (0.80, 0.90, 0.96), INK, 5)
+        _arch(ctx, 220, 640, 300, 420)
+        fill_stroke(ctx, (0.62, 0.44, 0.30), INK, 4)
+        _ground(ctx, 700, (0.62, 0.16, 0.18))
+        rounded_rect(ctx, 180, 740, 1560, 260, 30)
+        fill_stroke(ctx, (0.18, 0.28, 0.50), INK, 4)
+    elif name == "dark":             # plain dark warm backdrop for close props
+        _sky(ctx, (0.20, 0.14, 0.12), (0.10, 0.07, 0.06))
+    else:
+        raise ValueError(name)
+    return blur_surface(s, 21, 10.0)
+
+
 def blit(ctx, surf, zoom=1.0, pan_x=0.0, pan_y=0.0):
     ctx.save()
     ctx.translate(W / 2 + pan_x, H / 2 + pan_y)

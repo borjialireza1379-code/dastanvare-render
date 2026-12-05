@@ -58,7 +58,40 @@ CHARS = {
                  trim=(0.62, 0.50, 0.32), sash=None, jewels=False, epaulette=False, hair=HAIR_BLACK,
                  hat="kolah", moustache="full", beard="full", shoulder_w=82, waist_w=62, brows="thick",
                  fw=0.94, fl=1.10, waist_sash=(0.82, 0.66, 0.36)),
-    # shared rig for the many minor courtiers (Amin al-Soltan, Aqasi ...): colour/hat swaps
+    # ---- minor men on the shared rig (colour / hat / beard swaps)
+    "aqasi": dict(skin=SKIN_TAN, shade=SKIN_TAN_SHADE, coat=(0.46, 0.36, 0.24), coat_dark=(0.34, 0.26, 0.16),
+                  trim=(0.62, 0.50, 0.32), sash=None, jewels=False, epaulette=False, hair=(0.80, 0.79, 0.76),
+                  hat="turban", turban=(0.95, 0.94, 0.90), moustache="full", beard="full", shoulder_w=70,
+                  waist_w=54, fw=0.90, fl=1.12, nose="hook_small"),
+    "seyyed": dict(skin=SKIN_TAN, shade=SKIN_TAN_SHADE, coat=(0.26, 0.26, 0.30), coat_dark=(0.18, 0.18, 0.22),
+                   trim=(0.50, 0.46, 0.40), sash=None, jewels=False, epaulette=False, hair=HAIR_BLACK,
+                   hat="turban", turban=(0.96, 0.95, 0.92), moustache="full", beard="full", shoulder_w=78,
+                   waist_w=60, fl=1.04, eyes_big=True, brows="thick"),
+    "mirza_reza": dict(skin=SKIN_TAN, shade=SKIN_TAN_SHADE, coat=(0.44, 0.40, 0.34), coat_dark=(0.32, 0.29, 0.24),
+                       trim=(0.40, 0.36, 0.30), sash=None, jewels=False, epaulette=False, hair=(0.20, 0.17, 0.15),
+                       hat="cap", moustache="full", beard="messy", shoulder_w=74, waist_w=56, fw=0.94, fl=1.06),
+    "amin": dict(skin=SKIN_LIGHT, shade=SKIN_LIGHT_SHADE, coat=(0.18, 0.32, 0.26), coat_dark=(0.12, 0.22, 0.18),
+                 trim=GOLD, sash=None, jewels=False, epaulette=True, hair=HAIR_BLACK, hat="kolah",
+                 moustache="full", beard=None, shoulder_w=96, waist_w=92, fw=1.22, fl=0.96),
+    "sepahsalar": dict(skin=SKIN_LIGHT, shade=SKIN_LIGHT_SHADE, coat=(0.12, 0.12, 0.16), coat_dark=(0.08, 0.08, 0.11),
+                       trim=(0.70, 0.70, 0.74), sash=None, jewels=False, epaulette=False, hair=HAIR_BLACK,
+                       hat="kolah", moustache="full", beard=None, shoulder_w=78, waist_w=58, glasses=True),
+    "talbot": dict(skin=SKIN_LIGHT, shade=SKIN_LIGHT_SHADE, coat=(0.34, 0.26, 0.20), coat_dark=(0.24, 0.18, 0.14),
+                   trim=(0.60, 0.56, 0.50), sash=None, jewels=False, epaulette=False, hair=(0.52, 0.38, 0.24),
+                   hat="tophat", moustache="full", beard=None, shoulder_w=76, waist_w=56),
+    "reuter": dict(skin=SKIN_LIGHT, shade=SKIN_LIGHT_SHADE, coat=(0.30, 0.31, 0.34), coat_dark=(0.21, 0.22, 0.25),
+                   trim=(0.60, 0.60, 0.62), sash=None, jewels=False, epaulette=False, hair=(0.62, 0.60, 0.58),
+                   hat="tophat", moustache="full", beard="full", shoulder_w=76, waist_w=60),
+    "eunuch": dict(skin=SKIN_HERO, shade=SKIN_HERO_SHADE, coat=(0.40, 0.22, 0.44), coat_dark=(0.28, 0.14, 0.32),
+                   trim=GOLD_DARK, sash=None, jewels=False, epaulette=False, hair=HAIR_BLACK, hat="kolah",
+                   moustache=None, beard=None, shoulder_w=94, waist_w=94, fw=1.20, fl=0.94),
+    "courier": dict(skin=SKIN_TAN, shade=SKIN_TAN_SHADE, coat=(0.48, 0.34, 0.20), coat_dark=(0.36, 0.24, 0.14),
+                    trim=(0.20, 0.20, 0.22), sash=CRIMSON_DARK, jewels=False, epaulette=False, hair=HAIR_BLACK,
+                    hat="kolah", moustache="full", beard="short", shoulder_w=78, waist_w=58),
+    "soldier": dict(skin=SKIN_TAN, shade=SKIN_TAN_SHADE, coat=(0.18, 0.26, 0.52), coat_dark=(0.12, 0.18, 0.38),
+                    trim=CRIMSON, sash=None, jewels=False, epaulette=True, hair=HAIR_BLACK, hat="kolah",
+                    moustache="full", beard=None, shoulder_w=78, waist_w=58),
+    # shared rig for the many minor courtiers: colour/hat swaps
     "courtier": dict(skin=SKIN_HERO, shade=SKIN_HERO_SHADE, coat=(0.42, 0.18, 0.16), coat_dark=(0.30, 0.12, 0.10),
                      trim=GOLD_DARK, sash=None, jewels=False, epaulette=False, hair=HAIR_BLACK,
                      hat="kolah", moustache="full", beard="short", shoulder_w=86, waist_w=70),
@@ -170,6 +203,16 @@ def _beard(ctx, style, col):
         ctx.curve_to(26, 62, -26, 62, -40, 30)
         ctx.close_path()
         fill_stroke(ctx, col, INK, 3.8)
+    elif style == "messy":       # untrimmed, jagged (Mirza Reza after prison)
+        ctx.move_to(-50, 14)
+        pts = [(-56, 50), (-44, 70), (-48, 96), (-28, 100), (-20, 122), (0, 108), (16, 126), (24, 100),
+               (46, 104), (42, 74), (56, 54), (50, 14)]
+        for px, py in pts:
+            ctx.line_to(px, py)
+        ctx.line_to(40, 30)
+        ctx.curve_to(26, 62, -26, 62, -40, 30)
+        ctx.close_path()
+        fill_stroke(ctx, col, INK, 3.6)
     elif style == "short":
         ctx.move_to(-48, 20)
         ctx.curve_to(-46, 62, -24, 88, 0, 92)
@@ -759,6 +802,37 @@ def draw_qajar(ctx, cid, cx, cy, scale=1.0, facing=1, expr="stoic", t_sec=0.0, p
     if cfg["hat"] in ("kolah", "kolah_jeqqe", "kolah_lion"):
         jq = {"kolah": False, "kolah_jeqqe": True, "kolah_lion": "lion"}[cfg["hat"]]
         _kolah(ctx, jq, (0.09, 0.08, 0.09) if not silhouette else cfg["hair"], silhouette, t_sec)
+    elif cfg["hat"] == "turban":
+        col = cfg.get("turban", WHITE) if not silhouette else cfg["hair"]
+        ctx.save()
+        ctx.translate(0, -66)
+        ctx.scale(1.0, 0.62)
+        ctx.arc(0, 0, 70 * fw, 0, math.pi * 2)
+        ctx.restore()
+        fill_stroke(ctx, col, INK, 4.0)
+        if not silhouette:
+            ctx.set_source_rgba(0, 0, 0, 0.18)
+            ctx.set_line_width(3)
+            for k in range(3):
+                ctx.move_to(-62 * fw, -76 + k * 14)
+                ctx.curve_to(-20, -96 + k * 16, 30, -70 + k * 10, 64 * fw, -86 + k * 14)
+            ctx.stroke()
+    elif cfg["hat"] == "tophat":
+        col = (0.10, 0.10, 0.12)
+        rounded_rect(ctx, -76 * fw, -70, 152 * fw, 16, 6)
+        fill_stroke(ctx, col, INK, 3.6)
+        rounded_rect(ctx, -48, -200, 96, 136, 6)
+        fill_stroke(ctx, col, INK, 4.0)
+        if not silhouette:
+            ctx.rectangle(-48, -98, 96, 14)
+            fill_stroke(ctx, (0.40, 0.30, 0.26), INK, 2.4)
+    elif cfg["hat"] == "cap":
+        col = (0.30, 0.24, 0.20) if not silhouette else cfg["hair"]
+        ctx.move_to(-56 * fw, -44)
+        ctx.curve_to(-58 * fw, -110, 58 * fw, -110, 56 * fw, -44)
+        ctx.curve_to(20, -54, -20, -54, -56 * fw, -44)
+        ctx.close_path()
+        fill_stroke(ctx, col, INK, 4.0)
     ctx.restore()  # head
     ctx.restore()  # character
 
@@ -844,4 +918,222 @@ def draw_baby(ctx, cx, cy, scale=1.0, expr="grumpy", hair=HAIR_BLACK, look=0.0):
     elif expr == "shocked":
         ctx.arc(0, -6, 10, 0, math.pi * 2)
         fill_stroke(ctx, (0.35, 0.12, 0.12), INK, 3.2)
+    ctx.restore()
+
+
+KIDS = {  # chibi children (RamonTale chibi rig: big round head, curl, dot eyes, blush) on a little body
+    "naser": dict(coat=(0.18, 0.22, 0.38), hat="kolah", crown=False, scarf=None, big_coat=False),
+    "naser_crown": dict(coat=(0.18, 0.22, 0.38), hat=None, crown=True, scarf=None, big_coat=False),
+    "prince": dict(coat=(0.52, 0.20, 0.20), hat="kolah", crown=False, scarf=None, big_coat=False),
+    "taj": dict(coat=(0.56, 0.30, 0.50), hat=None, crown=False, scarf=(0.98, 0.96, 0.92), big_coat=False),
+    "malijak": dict(coat=(0.30, 0.46, 0.30), hat="kolah", crown=False, scarf=None, big_coat=True),
+}
+
+
+def draw_kid(ctx, kid, cx, cy, scale=1.0, expr="grumpy", t_sec=0.0, look=0.0, prop=None, silhouette=False):
+    """Chibi child standing; (cx, cy) = feet. prop: 'notebook' (Taj) or None."""
+    k = KIDS[kid]
+    dark = (0.06, 0.05, 0.05)
+    coat = dark if silhouette else k["coat"]
+    skin = dark if silhouette else SKIN_LIGHT
+    bob = math.sin(t_sec * 3.0) * 2
+    ctx.save()
+    ctx.translate(cx, cy)
+    ctx.scale(scale, scale)
+    for side in (-1, 1):                                    # legs
+        rounded_rect(ctx, side * 18 - 11, -60, 22, 60, 8)
+        fill_stroke(ctx, dark if silhouette else (0.14, 0.12, 0.14), INK, 3.5)
+    bw = 58 if k["big_coat"] else 44                        # body (Malijak's clothes are too big)
+    ctx.move_to(-bw, -150 + bob)
+    ctx.line_to(bw, -150 + bob)
+    ctx.line_to(bw * 1.25, -40)
+    ctx.line_to(-bw * 1.25, -40)
+    ctx.close_path()
+    fill_stroke(ctx, coat, INK, 4)
+    if not silhouette:
+        rounded_rect(ctx, -bw - 2, -84, (bw + 2) * 2, 12, 4)
+        fill_stroke(ctx, GOLD, INK, 2.5)
+    for side in (-1, 1):                                    # stubby arms
+        ctx.save()
+        ctx.translate(side * bw, -138 + bob)
+        ctx.rotate(-side * 0.25)
+        rounded_rect(ctx, -12, 0, 24, 62 if not k["big_coat"] else 78, 10)
+        fill_stroke(ctx, coat, INK, 3.5)
+        ctx.arc(0, 66 if not k["big_coat"] else 70, 12, 0, math.pi * 2)
+        fill_stroke(ctx, skin, INK, 3)
+        ctx.restore()
+    if prop == "notebook" and not silhouette:
+        ctx.save()
+        ctx.translate(0, -96)
+        ctx.rotate(-0.12)
+        rounded_rect(ctx, -46, -30, 92, 62, 4)
+        fill_stroke(ctx, (0.96, 0.92, 0.80), INK, 3)
+        ctx.set_source_rgba(0.3, 0.25, 0.2, 0.6)
+        ctx.set_line_width(2.5)
+        for j in range(4):
+            ctx.move_to(-34, -16 + j * 12)
+            ctx.line_to(34, -16 + j * 12)
+        ctx.stroke()
+        ctx.restore()
+    # head
+    ctx.save()
+    ctx.translate(0, -214 + bob)
+    if k["scarf"] is not None:                              # girl's scarf behind the head
+        ctx.arc(0, 4, 74, 0, math.pi * 2)
+        fill_stroke(ctx, dark if silhouette else k["scarf"], INK, 4)
+    for ex in (-58, 58):
+        ctx.arc(ex, 4, 13, 0, math.pi * 2)
+        fill_stroke(ctx, skin, INK, 3.6)
+    ctx.arc(0, 0, 62, 0, math.pi * 2)
+    fill_stroke(ctx, skin, INK, 4.5)
+    if not silhouette:
+        if k["hat"] is None and not k["crown"] and k["scarf"] is None:
+            ctx.move_to(0, -60)
+            ctx.curve_to(-18, -84, 22, -92, 14, -72)
+            ctx.set_source_rgb(*HAIR_BLACK)
+            ctx.set_line_width(7)
+            ctx.stroke()
+        if k["scarf"] is not None:                          # fringe under the scarf
+            ctx.move_to(-44, -30)
+            ctx.curve_to(-30, -62, 30, -62, 44, -30)
+            ctx.curve_to(20, -44, -20, -44, -44, -30)
+            fill_stroke(ctx, HAIR_BLACK, INK, 2.5)
+        for bx in (-36, 36):
+            ctx.save()
+            ctx.translate(bx, 16)
+            ctx.scale(1.0, 0.65)
+            ctx.arc(0, 0, 12, 0, math.pi * 2)
+            ctx.set_source_rgba(0.92, 0.45, 0.45, 0.45)
+            ctx.fill()
+            ctx.restore()
+        crown_low = k["crown"]
+        for side in (-1, 1):
+            ex, ey = side * 22, 0
+            if crown_low:
+                continue
+            if expr == "shocked":
+                ctx.arc(ex, ey, 14, 0, math.pi * 2)
+                fill_stroke(ctx, WHITE, INK, 3.2)
+                ctx.arc(ex + look * 4, ey, 5, 0, math.pi * 2)
+                fill_stroke(ctx, INK, None, 0)
+            else:
+                ctx.arc(ex + look * 3, ey, 8, 0, math.pi * 2)
+                fill_stroke(ctx, INK, None, 0)
+                ctx.arc(ex + look * 3 + 2.5, ey - 2.5, 2.6, 0, math.pi * 2)
+                fill_stroke(ctx, WHITE, None, 0)
+        ctx.set_source_rgb(*INK)
+        ctx.set_line_width(4.5)
+        if expr == "grumpy" and not crown_low:
+            ctx.move_to(-34, -18)
+            ctx.line_to(-12, -10)
+            ctx.move_to(34, -18)
+            ctx.line_to(12, -10)
+            ctx.stroke()
+        elif expr == "sad" and not crown_low:
+            ctx.move_to(-34, -12)
+            ctx.line_to(-12, -20)
+            ctx.move_to(34, -12)
+            ctx.line_to(12, -20)
+            ctx.stroke()
+        if expr == "happy":
+            ctx.move_to(-14, 24)
+            ctx.curve_to(-6, 34, 6, 34, 14, 24)
+        elif expr == "shocked":
+            ctx.arc(0, 30, 10, 0, math.pi * 2)
+        else:
+            ctx.move_to(-12, 30)
+            ctx.curve_to(-4, 22, 4, 22, 12, 30)
+        ctx.stroke()
+        if k["hat"] == "kolah":
+            ctx.move_to(-46, -44)
+            ctx.line_to(-40, -116)
+            ctx.curve_to(-20, -124, 20, -124, 40, -116)
+            ctx.line_to(46, -44)
+            ctx.curve_to(20, -54, -20, -54, -46, -44)
+            ctx.close_path()
+            fill_stroke(ctx, (0.09, 0.08, 0.09), INK, 4)
+        if k["crown"]:                                      # a crown far too big, slipped over the eyes
+            ctx.move_to(-82, 22)
+            ctx.line_to(-92, -70)
+            ctx.line_to(-46, -24)
+            ctx.line_to(0, -96)
+            ctx.line_to(46, -24)
+            ctx.line_to(92, -70)
+            ctx.line_to(82, 22)
+            ctx.close_path()
+            fill_stroke(ctx, GOLD, INK, 4.5)
+            for j, c in enumerate((GEM_RED, GEM_GREEN, GEM_BLUE)):
+                ctx.arc(-44 + j * 44, -2, 11, 0, math.pi * 2)
+                fill_stroke(ctx, c, INK, 2.5)
+    ctx.restore()
+    ctx.restore()
+
+
+def draw_cat(ctx, cx, cy, scale=1.0, t_sec=0.0):
+    """Babri Khan: striped orange cat sitting, jewelled collar (cx, cy = bottom)."""
+    ctx.save()
+    ctx.translate(cx, cy)
+    ctx.scale(scale, scale)
+    orange, dark = (0.94, 0.58, 0.22), (0.62, 0.32, 0.10)
+    sway = math.sin(t_sec * 2.4) * 8
+    ctx.move_to(60, -20)                                   # tail
+    ctx.curve_to(130, -20, 120 + sway, -120, 90 + sway, -140)
+    ctx.set_source_rgb(*INK)
+    ctx.set_line_width(26)
+    ctx.stroke_preserve()
+    ctx.set_source_rgb(*orange)
+    ctx.set_line_width(18)
+    ctx.stroke()
+    ctx.move_to(-70, 0)                                    # body
+    ctx.curve_to(-90, -120, -40, -170, 0, -170)
+    ctx.curve_to(40, -170, 90, -120, 70, 0)
+    ctx.close_path()
+    fill_stroke(ctx, orange, INK, 4.5)
+    ctx.set_source_rgb(*dark)
+    ctx.set_line_width(7)
+    for j in range(4):
+        ctx.move_to(-60 + j * 8, -40 - j * 30)
+        ctx.line_to(-30 + j * 6, -46 - j * 30)
+        ctx.move_to(60 - j * 8, -40 - j * 30)
+        ctx.line_to(30 - j * 6, -46 - j * 30)
+    ctx.stroke()
+    ctx.translate(0, -200)                                 # head
+    for side in (-1, 1):
+        ctx.move_to(side * 30, -40)
+        ctx.line_to(side * 58, -84)
+        ctx.line_to(side * 62, -26)
+        ctx.close_path()
+        fill_stroke(ctx, orange, INK, 4)
+    ctx.arc(0, 0, 62, 0, math.pi * 2)
+    fill_stroke(ctx, orange, INK, 4.5)
+    for side in (-1, 1):
+        ctx.save()
+        ctx.translate(side * 24, -6)
+        ctx.scale(1.0, 1.2)
+        ctx.arc(0, 0, 10, 0, math.pi * 2)
+        ctx.restore()
+        fill_stroke(ctx, (0.60, 0.80, 0.30), INK, 3)
+        ctx.save()
+        ctx.translate(side * 24, -6)
+        ctx.scale(0.35, 1.0)
+        ctx.arc(0, 0, 9, 0, math.pi * 2)
+        ctx.restore()
+        fill_stroke(ctx, INK, None, 0)
+    ctx.move_to(-7, 16)
+    ctx.line_to(7, 16)
+    ctx.line_to(0, 24)
+    ctx.close_path()
+    fill_stroke(ctx, (0.90, 0.50, 0.50), INK, 2)
+    ctx.set_source_rgb(*INK)
+    ctx.set_line_width(2.5)
+    for side in (-1, 1):
+        for j in range(3):
+            ctx.move_to(side * 18, 24 + j * 6)
+            ctx.line_to(side * 70, 14 + j * 12)
+    ctx.stroke()
+    rounded_rect(ctx, -46, 50, 92, 18, 8)                  # jewelled collar
+    fill_stroke(ctx, GOLD, INK, 3)
+    for j, c in enumerate((GEM_RED, GEM_GREEN, GEM_BLUE, GEM_RED)):
+        ctx.arc(-30 + j * 20, 59, 6, 0, math.pi * 2)
+        fill_stroke(ctx, c, INK, 1.6)
     ctx.restore()
