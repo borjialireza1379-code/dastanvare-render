@@ -195,6 +195,32 @@ def draw_woman(ctx, cid, cx, cy, scale=1.0, facing=1, expr="stoic", t_sec=0.0, p
             ctx.set_source_rgb(*INK)
             ctx.set_line_width(2.8)
             ctx.stroke()
+        # bangs / hair framing the face (before eyes and brows, so the brows stay visible)
+        if c.get("widow"):
+            ctx.move_to(-52 * fw, 6)
+            ctx.curve_to(-60 * fw, -96, 60 * fw, -96, 52 * fw, 6)
+            ctx.line_to(40 * fw, -30)
+            ctx.curve_to(28 * fw, -58, 6, -60, 0, -54)
+            ctx.curve_to(-6, -60, -28 * fw, -58, -40 * fw, -30)
+            ctx.close_path()
+            fill_stroke(ctx, c["hair"], INK, 3.0)
+        else:
+            ctx.move_to(-48 * fw, -46)
+            for k in range(7):
+                x0 = -48 * fw + k * (96 * fw / 7)
+                ctx.line_to(x0 + 96 * fw / 14, -36 + (k % 2) * 3)
+                ctx.line_to(x0 + 96 * fw / 7, -46)
+            ctx.line_to(48 * fw, -62)
+            ctx.line_to(-48 * fw, -62)
+            ctx.close_path()
+            fill_stroke(ctx, c["hair"], INK, 2.6)
+            for side in (-1, 1):
+                ctx.move_to(side * 48 * fw, -50)
+                ctx.curve_to(side * 54 * fw, -10, side * 52 * fw, 30, side * 44 * fw, 50)
+                ctx.line_to(side * 40 * fw, 10)
+                ctx.line_to(side * 42 * fw, -46)
+                ctx.close_path()
+                fill_stroke(ctx, c["hair"], INK, 2.4)
         # eyes with lashes
         for side in (-1, 1):
             ex, ey = side * 22, -4
@@ -230,7 +256,7 @@ def draw_woman(ctx, cid, cx, cy, scale=1.0, facing=1, expr="stoic", t_sec=0.0, p
             ctx.set_line_width(9)
             ctx.stroke()
         else:
-            bh = 9 if c["brows"] == "straight" else 6
+            bh = 11 if c["brows"] == "straight" else 6
             for side in (-1, 1):
                 ctx.save()
                 ctx.translate(side * 22, by)
@@ -269,32 +295,6 @@ def draw_woman(ctx, cid, cx, cy, scale=1.0, facing=1, expr="stoic", t_sec=0.0, p
             ctx.arc(0, 0, 13, 0, math.pi * 2)
         ctx.restore()
         fill_stroke(ctx, (0.78, 0.30, 0.32), INK, 2.4)
-        # bangs / hair framing the face
-        if c.get("widow"):
-            ctx.move_to(-52 * fw, 6)
-            ctx.curve_to(-60 * fw, -96, 60 * fw, -96, 52 * fw, 6)
-            ctx.line_to(40 * fw, -30)
-            ctx.curve_to(28 * fw, -58, 6, -60, 0, -54)
-            ctx.curve_to(-6, -60, -28 * fw, -58, -40 * fw, -30)
-            ctx.close_path()
-            fill_stroke(ctx, c["hair"], INK, 3.0)
-        else:
-            ctx.move_to(-48 * fw, -46)
-            for k in range(7):
-                x0 = -48 * fw + k * (96 * fw / 7)
-                ctx.line_to(x0 + 96 * fw / 14, -30 + (k % 2) * 4)
-                ctx.line_to(x0 + 96 * fw / 7, -44)
-            ctx.line_to(48 * fw, -62)
-            ctx.line_to(-48 * fw, -62)
-            ctx.close_path()
-            fill_stroke(ctx, c["hair"], INK, 2.6)
-            for side in (-1, 1):
-                ctx.move_to(side * 48 * fw, -50)
-                ctx.curve_to(side * 54 * fw, -10, side * 52 * fw, 30, side * 44 * fw, 50)
-                ctx.line_to(side * 40 * fw, 10)
-                ctx.line_to(side * 42 * fw, -46)
-                ctx.close_path()
-                fill_stroke(ctx, c["hair"], INK, 2.4)
     # scarf front band framing the face / widow's cap + crown
     if c["scarf"]:
         ctx.move_to(-64 * fw, 30)
