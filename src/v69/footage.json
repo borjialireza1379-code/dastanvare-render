@@ -25,6 +25,422 @@
    },
    "credit": "2018-09-21 Iran, Persepolis, Tachara (from the southeast) · Laurens R. Krol · Wikimedia Commons · CC BY 4.0",
    "shot": "s00"
+  },
+  "s01a": {
+   "file": "v69/footage/s01a.jpg",
+   "kind": "image",
+   "w": 3840,
+   "h": 2720,
+   "focus": [
+    0.526,
+    0.408
+   ],
+   "source": "commons",
+   "id": "File:Alexander and Bucephalus - Battle of Issus mosaic - Museo Archeologico Nazionale - Naples BW.jpg",
+   "title": "Alexander and Bucephalus - Battle of Issus mosaic - Museo Archeologico Nazionale - Naples BW",
+   "page": "https://commons.wikimedia.org/wiki/File:Alexander_and_Bucephalus_-_Battle_of_Issus_mosaic_-_Museo_Archeologico_Nazionale_-_Naples_BW.jpg",
+   "author": "Unknown creator Unknown creator",
+   "year": null,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Alexander and Bucephalus - Battle of Issus mosaic - Museo Archeologico Nazionale - Naples BW · Unknown creator Unknown creator · Wikimedia Commons · Public domain",
+   "shot": "s01"
+  },
+  "s02a": {
+   "file": "v69/footage/s02a.jpg",
+   "kind": "image",
+   "w": 394,
+   "h": 652,
+   "focus": [
+    0.502,
+    0.42
+   ],
+   "source": "commons",
+   "id": "File:Joshua Reynoldsre thais.jpg",
+   "title": "Joshua Reynoldsre thais",
+   "page": "https://commons.wikimedia.org/wiki/File:Joshua_Reynoldsre_thais.jpg",
+   "author": "Joshua Reynolds",
+   "year": 1781,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Joshua Reynoldsre thais · Joshua Reynolds · Wikimedia Commons · Public domain",
+   "shot": "s02"
+  },
+  "s03a": {
+   "file": "v69/footage/s03a.jpg",
+   "kind": "image",
+   "w": 1582,
+   "h": 2502,
+   "focus": [
+    0.472,
+    0.621
+   ],
+   "source": "commons",
+   "id": "File:The killing of Cleitus by Andre Castaigne (1898-1899).jpg",
+   "title": "The killing of Cleitus by Andre Castaigne (1898-1899)",
+   "page": "https://commons.wikimedia.org/wiki/File:The_killing_of_Cleitus_by_Andre_Castaigne_(1898-1899).jpg",
+   "author": "André Castaigne",
+   "year": 1899,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "The killing of Cleitus by Andre Castaigne (1898-1899) · André Castaigne · Wikimedia Commons · Public domain",
+   "shot": "s03"
+  },
+  "s04a": {
+   "file": "v69/footage/s04a.jpg",
+   "kind": "image",
+   "w": 3840,
+   "h": 2796,
+   "focus": [
+    0.528,
+    0.417
+   ],
+   "source": "commons",
+   "id": "File:Veldslag aan de Granicus, RP-P-1905-3001.jpg",
+   "title": "Veldslag aan de Granicus, RP-P-1905-3001",
+   "page": "https://commons.wikimedia.org/wiki/File:Veldslag_aan_de_Granicus,_RP-P-1905-3001.jpg",
+   "author": "Rijksmuseum",
+   "year": 1837,
+   "licence": {
+    "code": "cc0",
+    "name": "CC0",
+    "url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Veldslag aan de Granicus, RP-P-1905-3001 · Rijksmuseum · Wikimedia Commons · CC0",
+   "shot": "s04"
+  },
+  "s05a": {
+   "file": "v69/footage/s05a.jpg",
+   "kind": "image",
+   "w": 3176,
+   "h": 4040,
+   "focus": [
+    0.497,
+    0.444
+   ],
+   "source": "commons",
+   "id": "File:YuanEmperorAlbumOgedeiPortrait.jpg",
+   "title": "YuanEmperorAlbumOgedeiPortrait",
+   "page": "https://commons.wikimedia.org/wiki/File:YuanEmperorAlbumOgedeiPortrait.jpg",
+   "author": "Anonymous Unknown author",
+   "year": null,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "YuanEmperorAlbumOgedeiPortrait · Anonymous Unknown author · Wikimedia Commons · Public domain",
+   "shot": "s05"
+  },
+  "s06a": {
+   "file": "v69/footage/s06a.jpg",
+   "kind": "image",
+   "w": 2258,
+   "h": 3014,
+   "focus": [
+    0.495,
+    0.432
+   ],
+   "source": "commons",
+   "id": "File:YuanEmperorAlbumGenghisPortrait (cropped).jpg",
+   "title": "YuanEmperorAlbumGenghisPortrait (cropped)",
+   "page": "https://commons.wikimedia.org/wiki/File:YuanEmperorAlbumGenghisPortrait_(cropped).jpg",
+   "author": "Unknown author Unknown author",
+   "year": null,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "YuanEmperorAlbumGenghisPortrait (cropped) · Unknown author Unknown author · Wikimedia Commons · Public domain",
+   "shot": "s06"
+  },
+  "s07a": {
+   "file": "v69/footage/s07a.jpg",
+   "kind": "image",
+   "w": 2472,
+   "h": 1724,
+   "focus": [
+    0.443,
+    0.411
+   ],
+   "source": "commons",
+   "id": "File:Representation of Ogodei Khan (1186-1241). Persian miniature taken from Jami al-tawarikh (Jami al tawarikh) or Universal History by historian Rashid al-din (al din) (1247-1318) Around 1430. Paris, B.N.jpg",
+   "title": "Representation of Ogodei Khan (1186-1241). Persian miniature taken from Jami al-tawarikh (Jami al tawarikh) or Universal History by historian Rashid al-din (al din) (1247-1318) Around 1430. Paris, B.N",
+   "page": "https://commons.wikimedia.org/wiki/File:Representation_of_Ogodei_Khan_(1186-1241)._Persian_miniature_taken_from_Jami_al-tawarikh_(Jami_al_tawarikh)_or_Universal_History_by_historian_Rashid_al-din_(al_din)_(1247-1318)_Around_1430._Paris,_B.N.jpg",
+   "author": "Circa 1340 artist",
+   "year": 2024,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Representation of Ogodei Khan (1186-1241). Persian miniature taken from Jami al-tawarikh (Jami al tawarikh) or Universal History by historian Rashid al-din (al din) (1247-1318) Around 1430. Paris, B.N · Circa 1340 artist · Wikimedia Commons · Public domain",
+   "shot": "s07"
+  },
+  "s08a": {
+   "file": "v69/footage/s08a.jpg",
+   "kind": "image",
+   "w": 1125,
+   "h": 1126,
+   "focus": [
+    0.5,
+    0.564
+   ],
+   "source": "commons",
+   "id": "File:Jharokha portrait showing the Emperor Jahangir.jpg",
+   "title": "Jharokha portrait showing the Emperor Jahangir",
+   "page": "https://commons.wikimedia.org/wiki/File:Jharokha_portrait_showing_the_Emperor_Jahangir.jpg",
+   "author": "Unknown author Unknown author",
+   "year": 1650,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Jharokha portrait showing the Emperor Jahangir · Unknown author Unknown author · Wikimedia Commons · Public domain",
+   "shot": "s08"
+  },
+  "s09a": {
+   "file": "v69/footage/s09a.jpg",
+   "kind": "image",
+   "w": 1171,
+   "h": 1800,
+   "focus": [
+    0.534,
+    0.419
+   ],
+   "source": "commons",
+   "id": "File:17 Abu'l Hasan. Jahāngīr giving a cup of wine to a young woman, 1615, Walters Art Museum, Baltimor.jpg",
+   "title": "17 Abu'l Hasan. Jahāngīr giving a cup of wine to a young woman, 1615, Walters Art Museum, Baltimor",
+   "page": "https://commons.wikimedia.org/wiki/File:17_Abu%27l_Hasan._Jah%C4%81ng%C4%ABr_giving_a_cup_of_wine_to_a_young_woman,_1615,_Walters_Art_Museum,_Baltimor.jpg",
+   "author": "Abu al-Hasan",
+   "year": 1615,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "17 Abu'l Hasan. Jahāngīr giving a cup of wine to a young woman, 1615, Walters Art Museum, Baltimor · Abu al-Hasan · Wikimedia Commons · Public domain",
+   "shot": "s09"
+  },
+  "s10a": {
+   "file": "v69/footage/s10a.jpg",
+   "kind": "image",
+   "w": 1427,
+   "h": 2084,
+   "focus": [
+    0.497,
+    0.306
+   ],
+   "source": "commons",
+   "id": "File:Bishan Das. The Birth of Prince, ca 1610-15, Page from Jahangirnama, Museum of Fine Arts, Boston.jpg",
+   "title": "Bishan Das. The Birth of Prince, ca 1610-15, Page from Jahangirnama, Museum of Fine Arts, Boston",
+   "page": "https://commons.wikimedia.org/wiki/File:Bishan_Das._The_Birth_of_Prince,_ca_1610-15,_Page_from_Jahangirnama,_Museum_of_Fine_Arts,_Boston.jpg",
+   "author": "Bishandas",
+   "year": 1620,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Bishan Das. The Birth of Prince, ca 1610-15, Page from Jahangirnama, Museum of Fine Arts, Boston · Bishandas · Wikimedia Commons · Public domain",
+   "shot": "s10"
+  },
+  "s11a": {
+   "file": "v69/footage/s11a.jpg",
+   "kind": "image",
+   "w": 1875,
+   "h": 2500,
+   "focus": [
+    0.5,
+    0.316
+   ],
+   "source": "commons",
+   "id": "File:Nur Jahan VAM.jpg",
+   "title": "Nur Jahan VAM",
+   "page": "https://commons.wikimedia.org/wiki/File:Nur_Jahan_VAM.jpg",
+   "author": "Unknown author Unknown author",
+   "year": null,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Nur Jahan VAM · Unknown author Unknown author · Wikimedia Commons · Public domain",
+   "shot": "s11"
+  },
+  "s12a": {
+   "file": "v69/footage/s12a.jpg",
+   "kind": "image",
+   "w": 536,
+   "h": 900,
+   "focus": [
+    0.502,
+    0.626
+   ],
+   "source": "commons",
+   "id": "File:Daniyal Mirza.jpg",
+   "title": "Daniyal Mirza",
+   "page": "https://commons.wikimedia.org/wiki/File:Daniyal_Mirza.jpg",
+   "author": "Nar Singh",
+   "year": 1650,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Daniyal Mirza · Nar Singh · Wikimedia Commons · Public domain",
+   "shot": "s12"
+  },
+  "s13a": {
+   "file": "v69/footage/s13a.jpg",
+   "kind": "image",
+   "w": 973,
+   "h": 1810,
+   "focus": [
+    0.5,
+    0.506
+   ],
+   "source": "commons",
+   "id": "File:Shahanshah Safi I.png",
+   "title": "Shahanshah Safi I",
+   "page": "https://commons.wikimedia.org/wiki/File:Shahanshah_Safi_I.png",
+   "author": "deccani album",
+   "year": 1670,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Shahanshah Safi I · deccani album · Wikimedia Commons · Public domain",
+   "shot": "s13"
+  },
+  "s14a": {
+   "file": "v69/footage/s14a.jpg",
+   "kind": "image",
+   "w": 1893,
+   "h": 2316,
+   "focus": [
+    0.5,
+    0.445
+   ],
+   "source": "commons",
+   "id": "File:Shah Abbas II of Persia.png",
+   "title": "Shah Abbas II of Persia",
+   "page": "https://commons.wikimedia.org/wiki/File:Shah_Abbas_II_of_Persia.png",
+   "author": "Balthasar Moncornet",
+   "year": 1650,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Shah Abbas II of Persia · Balthasar Moncornet · Wikimedia Commons · Public domain",
+   "shot": "s14"
+  },
+  "s15a": {
+   "file": "v69/footage/s15a.jpg",
+   "kind": "image",
+   "w": 3840,
+   "h": 4288,
+   "focus": [
+    0.5,
+    0.401
+   ],
+   "source": "commons",
+   "id": "File:Pieter van der Werff - Portrait of Peter the Great - WGA25542.jpg",
+   "title": "Pieter van der Werff - Portrait of Peter the Great - WGA25542",
+   "page": "https://commons.wikimedia.org/wiki/File:Pieter_van_der_Werff_-_Portrait_of_Peter_the_Great_-_WGA25542.jpg",
+   "author": "Pieter van der Werff",
+   "year": 1690,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Pieter van der Werff - Portrait of Peter the Great - WGA25542 · Pieter van der Werff · Wikimedia Commons · Public domain",
+   "shot": "s15"
+  },
+  "s16a": {
+   "file": "v69/footage/s16a.jpg",
+   "kind": "image",
+   "w": 802,
+   "h": 1260,
+   "focus": [
+    0.502,
+    0.365
+   ],
+   "source": "commons",
+   "id": "File:Portrait of Mughal prince Sultan Murad.jpg",
+   "title": "Portrait of Mughal prince Sultan Murad",
+   "page": "https://commons.wikimedia.org/wiki/File:Portrait_of_Mughal_prince_Sultan_Murad.jpg",
+   "author": "Unknown author Unknown author",
+   "year": 1600,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Portrait of Mughal prince Sultan Murad · Unknown author Unknown author · Wikimedia Commons · Public domain",
+   "shot": "s16"
   }
  }
 }

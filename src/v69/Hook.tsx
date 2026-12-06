@@ -209,7 +209,7 @@ const trailAt = (u: number) => {
 };
 const BASE_Y = 1560, TERRACE_Y = 1100, WALL0 = TRAIL[TRAIL.length - 1].x;
 
-type Em = { x: number; y: number; ign: number; h: number; w: number; seed: number; smoke?: boolean };
+export type Em = { x: number; y: number; ign: number; h: number; w: number; seed: number; smoke?: boolean };
 const EMITTERS: Em[] = (() => {
   const e: Em[] = [];
   let s = 1;
@@ -232,8 +232,10 @@ const EMITTERS: Em[] = (() => {
 })();
 const fireAmt = (t: number) => ramp(t, T_ZAD, T_ZAD + 0.7, LIN);
 
-const drawFire = (c: CanvasRenderingContext2D, t: number) => {
-  c.clearRect(0, 0, SW, SH);
+const drawFire = (c: CanvasRenderingContext2D, t: number) => drawFlames(c, t, EMITTERS, fireAmt(t));
+// generic flames (also used by the main video): emitters with ignition times, smoke from those marked, embers by amount F
+export const drawFlames = (c: CanvasRenderingContext2D, t: number, EMITTERS: Em[], F: number) => {
+  c.clearRect(0, 0, c.canvas.width, c.canvas.height);
   // smoke first (normal blend), rising and drifting right with the wind
   for (const em of EMITTERS) {
     if (!em.smoke) continue;
@@ -314,7 +316,6 @@ const drawFire = (c: CanvasRenderingContext2D, t: number) => {
     }
   }
   // embers
-  const F = fireAmt(t);
   if (F > 0) {
     for (let i = 0; i < 140; i++) {
       const L = 1.2 + rnd(i * 3) * 0.9;
@@ -515,6 +516,9 @@ const HookCaption: React.FC<{ t: number }> = ({ t }) => {
 export const V69Hook: React.FC<{ times?: number[] }> = ({ times }) => {
   const f = useCurrentFrame();
   const t = times ? times[f] ?? 0 : f / FPS;
+  return <HookScene t={t} />;
+};
+export const HookScene: React.FC<{ t: number }> = ({ t }) => {
   const cam = camAt(t);
   return (
     <AbsoluteFill style={{ background: BG, overflow: "hidden" }}>
@@ -528,6 +532,10 @@ export const V69Hook: React.FC<{ times?: number[] }> = ({ times }) => {
     </AbsoluteFill>
   );
 };
+
+// shared with the main video (Video.tsx)
+export { GOLD, INK, BG, FA_T, FA_UI, cl, OUT, IO, LIN, ramp, lerp, rnd, norm, goldText, LINES, Wd, U, V, PP, WIDE, PLACES, Title, SHADOW };
+export type { LL };
 
 // for the cloud render (tools/cloud-sync.mjs 69 --file=Hook --export=V69HOOK)
 export const V69HOOK = V69Hook, V69HOOK_FPS = FPS, V69HOOK_FRAMES = HOOK_FRAMES;

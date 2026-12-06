@@ -1,6 +1,6 @@
 import { Composition } from "remotion";
-import { V69HOOK, V69HOOK_FPS, V69HOOK_FRAMES } from "./v69/Hook";
+import { V69, V69_FPS, V69_FRAMES } from "./v69/Video";
 
 export const RemotionRoot: React.FC = () => (
-  <Composition id="V69HOOK-Silent" component={V69HOOK} durationInFrames={V69HOOK_FRAMES} fps={V69HOOK_FPS} width={1080} height={1920} defaultProps={{ silent: true }} />
+  <Composition id="V69-Silent" component={V69} durationInFrames={V69_FRAMES} fps={V69_FPS} width={1080} height={1920} defaultProps={{ silent: true }} />
 );
