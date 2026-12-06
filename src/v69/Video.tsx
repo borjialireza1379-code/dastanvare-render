@@ -309,7 +309,7 @@ const MapLabels: React.FC<{ t: number; cam: Cam; dim: number }> = ({ t, cam, dim
 
 const Medals: React.FC<{ t: number; cam: Cam; dim: number }> = ({ t, cam, dim }) => {
   const v = 1 - 0.9 * dim;
-  const cta = ramp(t, S(27) + 0.4, S(27) + 1.0);
+  const cta = ramp(t, S(27) + 0.4, S(27) + 1.0) * (1 - ramp(t, T_END, T_END + 0.3));
   return (
     <AbsoluteFill style={{ opacity: v }}>
       {MEDALS.map((m) => {
@@ -374,7 +374,7 @@ const FeastPanel: React.FC<{ t: number }> = ({ t }) => {
   return (
     <div style={box(t, W0)}>
       <PanelBg t={t} />
-      <Img src={staticFile("v69/footage/s00a.jpg")} style={{ position: "absolute", left: -560 - 30 * cl((t - T_BAZM) / 4), top: -60, width: 2100, height: 1391, maxWidth: "none", filter: `brightness(${lerp(0.62, 0.75, fire)}) sepia(0.55) hue-rotate(-12deg) saturate(1.3)` }} />
+      <Img src={staticFile("v69/footage/s00a.jpg")} style={{ position: "absolute", left: -300 - 30 * cl((t - T_BAZM) / 4), top: -250, width: 1600, height: 1060, maxWidth: "none", filter: `brightness(${lerp(0.62, 0.75, fire)}) sepia(0.55) hue-rotate(-12deg) saturate(1.3)` }} />
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(8,6,16,.6) 0%, rgba(8,6,16,.1) 45%, rgba(14,8,5,.45) 100%)" }} />
       <div style={{ position: "absolute", inset: 0, mixBlendMode: "screen", opacity: 0.55 + 0.5 * fire, background: "radial-gradient(circle 220px at 150px 330px, rgba(255,140,50,.45), rgba(255,140,50,0)), radial-gradient(circle 220px at 700px 320px, rgba(255,140,50,.45), rgba(255,140,50,0)), radial-gradient(circle 240px at 880px 360px, rgba(255,140,50,.4), rgba(255,140,50,0))" }} />
       <Flames t={t} ems={NIGHT_TORCHES} F={0} w={PW} h={PH} />
@@ -740,7 +740,7 @@ const EndCard: React.FC<{ t: number }> = ({ t }) => {
   const k = ramp(t, T_END, T_END + 0.5, OUT);
   if (k <= 0.001) return null;
   return (
-    <AbsoluteFill style={{ background: `rgba(14,8,5,${0.88 * k})` }}>
+    <AbsoluteFill style={{ background: `rgba(14,8,5,${0.97 * k})` }}>
       <div dir="rtl" style={{ position: "absolute", left: 0, right: 0, top: 560, textAlign: "center", opacity: k, transform: `translateY(${(1 - k) * 20}px)` }}>
         <div style={{ fontFamily: FA_UI, fontWeight: 900, fontSize: 40, color: INK, opacity: 0.85 }}>فکت‌های سمی تاریخ</div>
         <div style={{ marginTop: 30, fontFamily: FA_T, fontWeight: 900, fontSize: 104, lineHeight: 1.2 }}><span style={goldText}>پارت بعد کیه؟</span></div>
