@@ -1,0 +1,30 @@
+{
+ "clips": {
+  "s00a": {
+   "file": "v69/footage/s00a.jpg",
+   "kind": "image",
+   "w": 3840,
+   "h": 2544,
+   "focus": [
+    0.344,
+    0.499
+   ],
+   "source": "commons",
+   "id": "File:2018-09-21 Iran, Persepolis, Tachara (from the southeast).jpg",
+   "title": "2018-09-21 Iran, Persepolis, Tachara (from the southeast)",
+   "page": "https://commons.wikimedia.org/wiki/File:2018-09-21_Iran,_Persepolis,_Tachara_(from_the_southeast).jpg",
+   "author": "Laurens R. Krol",
+   "year": 2018,
+   "licence": {
+    "code": "by",
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0",
+    "verdict": "credit",
+    "attr": true,
+    "sa": false
+   },
+   "credit": "2018-09-21 Iran, Persepolis, Tachara (from the southeast) · Laurens R. Krol · Wikimedia Commons · CC BY 4.0",
+   "shot": "s00"
+  }
+ }
+}
