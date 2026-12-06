@@ -116,10 +116,10 @@ const PX = 40, PY = 600, PW = 1000, PH = 650;
 /* ---------- rank cards ---------- */
 type King = { n: number; rank: string; name: string; sub: string; img: string; iw: number; ih: number; crop: Crop; a: number; b: number };
 const KINGS: King[] = [
-  { n: 1, rank: "رتبه اول", name: "اسکندر مقدونی", sub: "پادشاه مقدونیه", img: "v69/footage/s01a.jpg", iw: 3840, ih: 2720, crop: { cx: 0.36, cy: 0.42, z: 0.3 }, a: S(2), b: S(8) - 0.05 },
+  { n: 1, rank: "رتبه اول", name: "اسکندر مقدونی", sub: "پادشاه مقدونیه", img: "v69/footage/s01a.jpg", iw: 3840, ih: 2720, crop: { cx: 0.45, cy: 0.4, z: 0.34 }, a: S(2), b: S(8) - 0.05 },
   { n: 2, rank: "رتبه دوم", name: "اوگتای قاآن", sub: "خان مغول، پسر چنگیز", img: "v69/footage/s05a.jpg", iw: 3176, ih: 4040, crop: { cx: 0.5, cy: 0.42, z: 0.62 }, a: S(8), b: S(14) - 0.05 },
-  { n: 3, rank: "رتبه سوم", name: "جهانگیر", sub: "امپراتور گورکانی هند", img: "v69/footage/s08a.jpg", iw: 1125, ih: 1126, crop: { cx: 0.58, cy: 0.42, z: 0.6 }, a: S(14), b: S(19) - 0.05 },
-  { n: 4, rank: "رتبه چهارم", name: "شاه صفی", sub: "پادشاه صفوی", img: "v69/footage/s13a.jpg", iw: 973, ih: 1810, crop: { cx: 0.5, cy: 0.2, z: 0.62 }, a: S(19), b: S(24) - 0.05 },
+  { n: 3, rank: "رتبه سوم", name: "جهانگیر", sub: "امپراتور گورکانی هند", img: "v69/footage/s08a.jpg", iw: 1125, ih: 1126, crop: { cx: 0.5, cy: 0.45, z: 0.62 }, a: S(14), b: S(19) - 0.05 },
+  { n: 4, rank: "رتبه چهارم", name: "شاه صفی", sub: "پادشاه صفوی", img: "v69/footage/s13a.jpg", iw: 973, ih: 1810, crop: { cx: 0.56, cy: 0.34, z: 0.62 }, a: S(19), b: S(24) - 0.05 },
   { n: 5, rank: "رتبه پنجم", name: "پتر کبیر", sub: "تزار روسیه", img: "v69/footage/s15a.jpg", iw: 3840, ih: 4288, crop: { cx: 0.42, cy: 0.3, z: 0.55 }, a: S(24), b: S(27) - 0.1 },
 ];
 const ABBAS2 = { img: "v69/footage/s14a.jpg", iw: 1893, ih: 2316, crop: { cx: 0.45, cy: 0.2, z: 0.45 } as Crop };
@@ -205,11 +205,11 @@ const Chip: React.FC<{ p: P; text: string; k: number; up?: boolean; tone?: "wine
 
 /* medallions: «؟» until the king dies, then his portrait */
 const MEDALS: { key: string; ll: LL; img: string; iw: number; ih: number; fx: number; fy: number; zoom: number; at: number; name: string }[] = [
-  { key: "babylon", ll: C.babylon, img: "v69/footage/s01a.jpg", iw: 3840, ih: 2720, fx: 0.37, fy: 0.42, zoom: 5.2, at: T_MORD7, name: "اسکندر" },
-  { key: "karakorum", ll: C.karakorum, img: "v69/footage/s05a.jpg", iw: 3176, ih: 4040, fx: 0.5, fy: 0.42, zoom: 2.6, at: T_BIDAR, name: "اوگتای" },
-  { key: "lahore", ll: C.lahore, img: "v69/footage/s08a.jpg", iw: 1125, ih: 1126, fx: 0.6, fy: 0.36, zoom: 3.2, at: E(18) - 0.2, name: "جهانگیر" },
-  { key: "kashan", ll: C.kashan, img: "v69/footage/s13a.jpg", iw: 973, ih: 1810, fx: 0.5, fy: 0.13, zoom: 5, at: T_MORD22, name: "شاه صفی" },
-  { key: "petersburg", ll: C.petersburg, img: "v69/footage/s15a.jpg", iw: 3840, ih: 4288, fx: 0.42, fy: 0.24, zoom: 3.2, at: E(26) - 0.1, name: "پتر" },
+  { key: "babylon", ll: C.babylon, img: "v69/footage/s01a.jpg", iw: 3840, ih: 2720, fx: 0.44, fy: 0.34, zoom: 5, at: T_MORD7, name: "اسکندر" },
+  { key: "karakorum", ll: C.karakorum, img: "v69/footage/s05a.jpg", iw: 3176, ih: 4040, fx: 0.47, fy: 0.49, zoom: 2.4, at: T_BIDAR, name: "اوگتای" },
+  { key: "lahore", ll: C.lahore, img: "v69/footage/s08a.jpg", iw: 1125, ih: 1126, fx: 0.47, fy: 0.36, zoom: 4, at: E(18) - 0.2, name: "جهانگیر" },
+  { key: "kashan", ll: C.kashan, img: "v69/footage/s13a.jpg", iw: 973, ih: 1810, fx: 0.6, fy: 0.27, zoom: 6, at: T_MORD22, name: "شاه صفی" },
+  { key: "petersburg", ll: C.petersburg, img: "v69/footage/s15a.jpg", iw: 3840, ih: 4288, fx: 0.46, fy: 0.23, zoom: 4.5, at: E(26) - 0.1, name: "پتر" },
 ];
 const Medal: React.FC<{ p: P; m: (typeof MEDALS)[number]; t: number; label: number; s?: number }> = ({ p, m, t, label, s = 1 }) => {
   const r = ramp(t, m.at - 0.05, m.at + 0.45, OUT);
@@ -328,9 +328,12 @@ const Medals: React.FC<{ t: number; cam: Cam; dim: number }> = ({ t, cam, dim })
         );
       })()}
       {cta > 0.01 && (() => { // the sixth, empty slot for part 2
-        const p = { x: 540, y: 1180 }, pulse = 0.6 + 0.4 * Math.sin(t * 5);
+        const p = { x: 540, y: 380 }, pulse = 0.6 + 0.4 * Math.sin(t * 5);
         return (
-          <div style={{ position: "absolute", left: p.x - 60, top: p.y - 60, width: 120, height: 120, borderRadius: 60, border: `4px dashed ${GOLD}`, opacity: cta, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: `0 0 ${30 * pulse}px rgba(242,184,96,.7)`, background: "rgba(20,11,6,.85)", fontFamily: FA_T, fontWeight: 900, fontSize: 64, color: GOLD }}>؟</div>
+          <>
+            <div style={{ position: "absolute", left: p.x - 75, top: p.y - 75, width: 150, height: 150, borderRadius: 75, border: `4px dashed ${GOLD}`, opacity: cta, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: `0 0 ${34 * pulse}px rgba(242,184,96,.7)`, background: "rgba(20,11,6,.85)", fontFamily: FA_T, fontWeight: 900, fontSize: 80, color: GOLD, boxSizing: "border-box" }}>؟</div>
+            <div dir="rtl" style={{ position: "absolute", left: 0, right: 0, top: p.y + 92, textAlign: "center", opacity: cta, fontFamily: FA_T, fontWeight: 900, fontSize: 52, color: INK, textShadow: SHADOW }}>پادشاه ششم؟</div>
+          </>
         );
       })()}
     </AbsoluteFill>
@@ -371,8 +374,8 @@ const FeastPanel: React.FC<{ t: number }> = ({ t }) => {
   return (
     <div style={box(t, W0)}>
       <PanelBg t={t} />
-      <Img src={staticFile("v69/footage/s00a.jpg")} style={{ position: "absolute", left: -560 - 30 * cl((t - T_BAZM) / 4), top: -60, width: 2100, height: 1391, maxWidth: "none", filter: `brightness(${lerp(0.34, 0.5, fire)}) sepia(0.6) hue-rotate(-12deg) saturate(1.3)` }} />
-      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(8,6,16,.75) 0%, rgba(8,6,16,.2) 45%, rgba(14,8,5,.6) 100%)" }} />
+      <Img src={staticFile("v69/footage/s00a.jpg")} style={{ position: "absolute", left: -560 - 30 * cl((t - T_BAZM) / 4), top: -60, width: 2100, height: 1391, maxWidth: "none", filter: `brightness(${lerp(0.62, 0.75, fire)}) sepia(0.55) hue-rotate(-12deg) saturate(1.3)` }} />
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(8,6,16,.6) 0%, rgba(8,6,16,.1) 45%, rgba(14,8,5,.45) 100%)" }} />
       <div style={{ position: "absolute", inset: 0, mixBlendMode: "screen", opacity: 0.55 + 0.5 * fire, background: "radial-gradient(circle 220px at 150px 330px, rgba(255,140,50,.45), rgba(255,140,50,0)), radial-gradient(circle 220px at 700px 320px, rgba(255,140,50,.45), rgba(255,140,50,0)), radial-gradient(circle 240px at 880px 360px, rgba(255,140,50,.4), rgba(255,140,50,0))" }} />
       <Flames t={t} ems={NIGHT_TORCHES} F={0} w={PW} h={PH} />
       {fire > 0 && <Flames t={t} ems={ROOF_EMS} F={fire} w={PW} h={PH} />}
@@ -425,8 +428,8 @@ const TimelinePanel: React.FC<{ t: number }> = ({ t }) => {
         <rect x={x1} y={y} width={x0 - x1} height={26} rx={13} fill="rgba(242,184,96,.15)" stroke="rgba(242,184,96,.5)" />
         <rect x={bx} y={y} width={x0 - bx} height={26} rx={13} fill={GOLD} />
         {burn > 0 && <rect x={x1} y={y - 4} width={Math.max(0, fx - x1)} height={34} rx={15} fill="url(#burnG)" />}
-        <text x={x0} y={y + 74} textAnchor="end" fontFamily={FA_UI} fontWeight={900} fontSize={34} fill={INK} direction="rtl">۵۱۸ پ.م</text>
-        <text x={x1} y={y + 74} textAnchor="start" fontFamily={FA_UI} fontWeight={900} fontSize={34} fill={INK} direction="rtl">۳۳۰ پ.م</text>
+        <text x={x0} y={y + 74} textAnchor="start" fontFamily={FA_UI} fontWeight={900} fontSize={34} fill={INK} direction="rtl">۵۱۸ پ.م</text>
+        <text x={x1} y={y + 74} textAnchor="end" fontFamily={FA_UI} fontWeight={900} fontSize={34} fill={INK} direction="rtl">۳۳۰ پ.م</text>
         <text x={500} y={110} textAnchor="middle" fontFamily={FA_T} fontWeight={900} fontSize={84} fill={GOLD} opacity={1 - burn} direction="rtl">{`${FA(Math.round(200 * build))} سال`}</text>
         <text x={500} y={110} textAnchor="middle" fontFamily={FA_T} fontWeight={900} fontSize={96} fill="#ff9a4a" opacity={burn} direction="rtl">یه شب!</text>
       </svg>
