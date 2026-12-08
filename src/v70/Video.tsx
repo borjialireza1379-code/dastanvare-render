@@ -7,6 +7,7 @@ import {
 } from "./base";
 import type { LL, Cam, Key, P, Crop } from "./base";
 import { ToonHook, HOOK_END } from "./Hook";
+import { ToonStage, toonK, MapToon, MapFinish, ToonCaption } from "./scenes";
 import { BloodSmear, Scroll, CoinStack, Bars, Flame, Altar, Smoke, Blade, FollowBtn, DirhamPhoto, Counter, SofrehDefs } from "./parts";
 
 // v70 «بابک خرمدین» (Agarlogy): the user's narration, unchanged; a story told on the map.
@@ -105,10 +106,6 @@ const L24A: Crop = { cx: 0.6, cy: 0.55, z: 0.4 }, L24B: Crop = { cx: 0.602, cy: 
 const l24Crop = (t: number) => lerpCrop(L24A, L24B, ramp(t, S(24), E(25), SOFT));
 type FS = { a: number; b: number; fi: number; fo: number; im: Im; c0: Crop; c1: Crop; e?: (x: number) => number };
 const FULL: FS[] = [
-  { a: T_SAKHRE - 0.32, b: T_RAH + 0.25, fi: 0.32, fo: 0.25, im: IMG.rock, c0: { cx: 0.6, cy: 0.7, z: 0.5 }, c1: { cx: 0.6, cy: 0.33, z: 0.46 } },
-  { a: T_RAH - 0.05, b: E(6) + 0.35, fi: 0.3, fo: 0.4, im: IMG.path, c0: { cx: 0.52, cy: 0.62, z: 0.36 }, c1: { cx: 0.5, cy: 0.55, z: 0.3 } },
-  { a: S(22) - 0.25, b: S(23) + 0.2, fi: 0.3, fo: 0.25, im: IMG.safavid, c0: { cx: 0.5, cy: 0.3, z: 0.62 }, c1: { cx: 0.58, cy: 0.56, z: 0.5 } },
-  { a: S(23) - 0.05, b: T_BORID + 0.1, fi: 0.25, fo: 0, im: IMG.caliph, c0: { cx: 0.415, cy: 0.45, z: 0.42 }, c1: { cx: 0.395, cy: 0.4, z: 0.24 } },
   { a: S(31) - 0.2, b: TOTAL + 1, fi: 0.4, fo: 0, im: IMG.today, c0: { cx: 0.2, cy: 0.5, z: 0.34 }, c1: { cx: 0.3, cy: 0.48, z: 0.3 } },
 ];
 const fsK = (t: number, f: FS) => (t < f.a || t > f.b ? 0 : Math.min(f.fi > 0 ? ramp(t, f.a, f.a + f.fi, LIN) : 1, f.fo > 0 ? 1 - ramp(t, f.b - f.fo, f.b, LIN) : 1));
@@ -153,10 +150,10 @@ const YearBadge: React.FC<{ t: number }> = ({ t }) => {
   const moving = frac > 0.02 || Math.abs(yearAt(t + 0.05) - y) > 0.02;
   return (
     <div dir="rtl" style={{ position: "absolute", left: 0, right: 0, top: 150, display: "flex", justifyContent: "center", opacity: k }}>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 14, background: "rgba(14,8,5,.82)", border: `1.5px solid rgba(242,184,96,.6)`, borderRadius: 16, padding: "4px 28px", boxShadow: "0 10px 26px rgba(0,0,0,.5)" }}>
-        <span style={{ fontFamily: FA_UI, fontWeight: 700, fontSize: 30, color: INK, opacity: 0.8 }}>سال</span>
-        <span style={{ fontFamily: FA_T, fontWeight: 900, fontSize: 58, color: GOLD, filter: moving ? "blur(1.2px)" : undefined, minWidth: 120, textAlign: "center" }}>{FA(yi)}</span>
-        <span style={{ fontFamily: FA_UI, fontWeight: 700, fontSize: 30, color: INK, opacity: 0.8 }}>میلادی</span>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 14, background: "#f6e7c8", border: "4px solid #170b08", borderRadius: 14, padding: "2px 26px", boxShadow: "5px 6px 0 rgba(23,11,8,.55)", transform: "rotate(-1deg)" }}>
+        <span style={{ fontFamily: FA_UI, fontWeight: 700, fontSize: 30, color: "#4d140a" }}>سال</span>
+        <span style={{ fontFamily: FA_T, fontWeight: 900, fontSize: 58, color: "#b3141c", filter: moving ? "blur(1.2px)" : undefined, minWidth: 120, textAlign: "center" }}>{FA(yi)}</span>
+        <span style={{ fontFamily: FA_UI, fontWeight: 700, fontSize: 30, color: "#4d140a" }}>میلادی</span>
       </div>
     </div>
   );
@@ -470,7 +467,7 @@ const MapOverlay: React.FC<{ t: number; cam: Cam; dim: number }> = ({ t, cam, di
           {t < S(4) && <circle cx={badh.x} cy={badh.y} r={9} fill="#FF5A5F" stroke="#3a0608" strokeWidth={2} />}
         </g>
       )}
-      {vilK > 0.01 && VILLAGES.map((v, i) => {
+      {vilK < -1 && VILLAGES.map((v, i) => {
         const g = gather(i);
         const red = ramp(t, T_SORKH - 0.15 + v.r * 0.35, T_SORKH + 0.2 + v.r * 0.35, LIN);
         const to: LL = [lerp(C.badh[0], v.to[0], squeeze), lerp(C.badh[1], v.to[1], squeeze)];
@@ -495,7 +492,6 @@ const MapOverlay: React.FC<{ t: number; cam: Cam; dim: number }> = ({ t, cam, di
         return (
           <g key={j} opacity={k}>
             <path d={ptsD(a.pts, u)} fill="none" stroke="rgba(10,8,6,.85)" strokeWidth={5} strokeDasharray="14 8" />
-            <Units pts={a.pts} u={u} hit={hit} seed={a.seed} />
           </g>
         );
       })}
@@ -509,7 +505,7 @@ const MapOverlay: React.FC<{ t: number; cam: Cam; dim: number }> = ({ t, cam, di
         );
       })}
       {/* L9: army after army into the mountains, lost in the fog */}
-      {ARMY9.map((a, j) => {
+      {ARMY9.filter(() => vilK < -1).map((a, j) => {
         const pts = arcPts([P0(a.from), P0(a.to)], 0.05);
         const u = ramp(t, a.t0, a.t0 + 1.6, SOFT), lost = ramp(t, a.t0 + 0.9, a.t0 + 1.8, LIN);
         if (u <= 0 || lost >= 1) return null;
@@ -548,10 +544,6 @@ const MapOverlay: React.FC<{ t: number; cam: Cam; dim: number }> = ({ t, cam, di
       {escK > 0.01 && (
         <g opacity={escK}>
           <path d={ptsD(escPts, escU)} fill="none" stroke="#FF5A5F" strokeWidth={4.5} strokeDasharray="3 11" strokeLinecap="round" style={{ filter: "drop-shadow(0 0 5px rgba(255,80,80,.9))" }} />
-          {Array.from({ length: 5 }, (_, i) => {
-            const p = along(escPts, Math.max(0, escU - i * 0.012));
-            return <circle key={i} cx={p.x + ((i % 2) - 0.5) * 8} cy={p.y + (i - 2) * 3} r={i === 0 ? 8 : 5.5} fill="url(#dotRed)" stroke="#3a0608" strokeWidth={1.5} style={{ filter: "drop-shadow(0 0 5px rgba(255,60,60,.9))" }} />;
-          })}
         </g>
       )}
       {sahlK > 0.01 && (
@@ -604,8 +596,6 @@ const MapOverlay: React.FC<{ t: number; cam: Cam; dim: number }> = ({ t, cam, di
             const p = along(samPts, samU);
             return (
               <>
-                {Array.from({ length: 6 }, (_, i) => <circle key={i} cx={p.x + Math.cos(i * 1.05) * 20} cy={p.y + Math.sin(i * 1.05) * 20} r={5.5} fill="#0b0a09" stroke="rgba(251,235,203,.7)" strokeWidth={1.5} />)}
-                <circle cx={p.x} cy={p.y} r={8} fill="url(#dotRed)" stroke="#3a0608" strokeWidth={2} />
               </>
             );
           })()}
@@ -683,8 +673,8 @@ const Labels: React.FC<{ t: number; cam: Cam; dim: number }> = ({ t, cam, dim })
           <div style={{ fontFamily: FA_T, fontWeight: 900, fontSize: 104 }}><span style={redText}>سرخ‌جامگان</span></div>
         </div>
       )}
-      <Medal p={scr(cam, C.ush)} k={win(t, T_IRANI1 - 0.1, S(13) - 0.1, 0.3, 0.3) * v} im={IMG.tarikh} c={{ cx: 0.46, cy: 0.38, z: 0.25 }} label={t < S(12) ? "ایرانی" : "افشین"} />
-      <Medal p={scr(cam, C.badh)} k={win(t, T_IRANI2 - 0.1, S(13) - 0.1, 0.3, 0.3) * v} im={IMG.safavid} c={{ cx: 0.602, cy: 0.53, z: 0.09 }} label={t < S(12) ? "ایرانی" : "بابک"} tone="red" />
+      {ch([C.ush[0], C.ush[1] - 0.6], "ایرانی", T_IRANI1 - 0.05, S(12) - 0.1, false, undefined, 30)}
+      {ch([C.badh[0], C.badh[1] - 0.6], "ایرانی", T_IRANI2 - 0.05, S(12) - 0.1, false, "red", 30)}
       {/* the Afshins' palace painting next to Ushrusana */}
       {(() => {
         const k = win(t, T_OSRU + 0.1, T_ASIA + 0.2, 0.35, 0.3) * v;
@@ -974,44 +964,30 @@ export const V70: React.FC<{ silent?: boolean; times?: number[] }> = ({ times })
   const t = times ? times[f] ?? 0 : f / FPS;
   // the hook is a hand-inked cartoon (Hook.tsx); it whips out onto the map at line 3
   if (t < S(3) - 0.12) return <ToonHook t={t} />;
+  // story moments are inked scenes (scenes.tsx); everything that happens across places stays on the map, with inked figurines on it
   const cam = camAt(t), next = camAt(t + 1 / FPS);
-  const dim = dimAt(t);
-  const covered = fullCover(t);
-  const night = Math.max(win(t, SHRINK1 - 0.2, S(3) - 0.1, 0.6, 0.6), win(t, T_SHAB17 - 0.25, S(18) + 0.3, 0.5, 0.4));
-  const blade = ramp(t, T_BORID - 0.32, T_BORID + 0.06, Easing.bezier(0.4, 0, 0.9, 1));
+  const dim = 0;
+  const tk = toonK(t);
+  const photo = FULL.some((f) => fsK(t, f) >= 0.999);
+  const covered = tk >= 0.999 || photo;
   return (
     <AbsoluteFill style={{ background: BG, overflow: "hidden" }}>
       {!covered && (
         <>
-          <MapLayer cam={cam} next={next} dim={dim} night={night * 0.4} />
+          <MapLayer cam={cam} next={next} dim={dim} night={0} />
           <MapOverlay t={t} cam={cam} dim={dim} />
           <Labels t={t} cam={cam} dim={dim} />
+          <MapToon t={t} cam={cam} dim={dim} />
+          <MapFinish t={t} />
         </>
       )}
       <FullShots t={t} />
-      {!covered && (
-        <>
-          <ScrollPanel t={t} />
-          <TarikhPanel t={t} />
-          <SofrehPanel t={t} />
-          <CoinsPanel t={t} />
-          <QuotePanel t={t} />
-          <AltarPanel t={t} />
-          <PrisonPanel t={t} />
-          <Timeline t={t} />
-        </>
-      )}
-      {t >= BLACK.a && t <= BLACK.b && <AbsoluteFill style={{ background: "#000" }} />}
-      {t > T_BORID - 0.4 && t < T_BORID + 0.12 && <Blade u={blade} glint={ramp(t, T_BORID - 0.2, T_BORID + 0.05, LIN)} />}
-      <L24Picture t={t} />
-      <HookPicture t={t} />
-      <Card t={t} />
+      <ToonStage t={t} />
       <YearBadge t={t} />
       <YearNote t={t} />
       {(() => { const p = win(t, T_KALEYBAR - 0.2, S(32) + 0.6, 0.3, 0.3); return p > 0.01 ? <Chip p={{ x: 540, y: 300 }} text="قلعه‌ی بابک، کلیبر؛ امروز" k={p} size={40} /> : null; })()}
       <FollowBtn k={ramp(t, T_DONBAL - 0.4, T_DONBAL - 0.1) * (1 - ramp(t, T_END, T_END + 0.25))} press={ramp(t, T_DONBAL + 0.25, T_DONBAL + 0.5)} />
-      <Quote25 t={t} />
-      <Captions t={t} />
+      <ToonCaption t={t} until={T_END} />
       <EndCard t={t} />
       {t < HOOK_END && <AbsoluteFill style={{ opacity: 1 - ramp(t, S(3) - 0.12, HOOK_END, LIN) }}><ToonHook t={t} /></AbsoluteFill>}
     </AbsoluteFill>

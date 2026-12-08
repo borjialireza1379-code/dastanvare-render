@@ -3,6 +3,8 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { K, Ink, Fill, Part, Ticks, Dots, DashRow, Medallion, barbs, rnd, FinishDefs, FinishTop } from "./ink";
 import type { Pt } from "./ink";
 import { BloodSmear } from "./parts";
+import { Arm } from "./cast";
+import type { ArmPose } from "./cast";
 import { FPS, SW, SH, FA_UI, cl, lerp, ramp, OUT, IO, SOFT, LIN, LINES, S, Wn, norm } from "./base";
 
 // v70 hook as a hand-inked cel cartoon (user, 2026-12-08: animation for the story parts, map where it can be on the map).
@@ -11,6 +13,7 @@ import { FPS, SW, SH, FA_UI, cl, lerp, ramp, OUT, IO, SOFT, LIN, LINES, S, Wn, n
 // Original cast drawn in code; Babak wears the tall humiliation hat of Samarra.
 
 /* ---------- timing ---------- */
+export const T_MALID0 = Wn(0, "مالید");
 const T_BORIDAN = Wn(0, "بریدن"), T_NAZAD = Wn(0, "نزد"), T_KHOON = Wn(0, "خون"), T_MALID = Wn(0, "مالید"), T_SURAT = Wn(0, "صورتش");
 const T_20 = Wn(1, "۲۰"), T_KHAB = Wn(1, "خواب"), T_BI = Wn(1, "بی");
 const T_KARD2 = Wn(2, "کرد"), T_AKHAR = Wn(2, "آخر"), T_MIFAHMI = Wn(2, "می‌فهمی");
@@ -18,12 +21,12 @@ const B1 = T_KHOON - 0.16, B2 = T_MALID - 0.12, B3 = S(1) - 0.04, B4 = S(2) - 0.
 export const HOOK_END = S(3) + 0.15;
 export const V70HOOK_FPS = FPS, V70HOOK_FRAMES = Math.ceil(HOOK_END * FPS);
 const SHOTS = [0, B1, B2, B3, B4, HOOK_END];
-const spring = (t: number, t0: number, amp = 1) => (t < t0 ? 0 : amp * Math.exp(-(t - t0) * 7) * Math.sin((t - t0) * 22));
+export const spring = (t: number, t0: number, amp = 1) => (t < t0 ? 0 : amp * Math.exp(-(t - t0) * 7) * Math.sin((t - t0) * 22));
 
 /* ======================================================================================= */
 /* BABAK — local box 1000×1000, face centre ≈ (500, 480)                                   */
 /* ======================================================================================= */
-type Ex = { brow: number; open: number; look: [number, number]; mouth: "line" | "clench" | "grin" | "smirk"; browUp?: number; shock?: boolean };
+export type Ex = { brow: number; open: number; look: [number, number]; mouth: "line" | "clench" | "grin" | "smirk"; browUp?: number; shock?: boolean };
 const mx = (p: Pt[]): Pt[] => p.map(([x, y]) => [1000 - x, y] as Pt);
 const FACE: Pt[] = [[330, 300], [300, 360], [290, 430], [298, 505], [316, 575], [350, 642], [402, 700], [462, 734], [540, 737], [604, 704], [656, 644], [690, 572], [706, 500], [710, 430], [700, 360], [670, 300], [600, 268], [500, 256], [400, 268]];
 const EAR_L: Pt[] = [[304, 418], [266, 404], [250, 452], [256, 500], [282, 524], [306, 516]];
@@ -90,7 +93,7 @@ const Mouth: React.FC<{ ex: Ex; s: number }> = ({ ex, s }) => {
     </g>
   );
 };
-export const Babak: React.FC<{ ex: Ex; streak?: number; s?: number; t: number; armUp?: boolean }> = ({ ex, streak = 0, t, armUp }) => {
+export const Babak: React.FC<{ ex: Ex; streak?: number; s?: number; t: number; armUp?: boolean; hat?: "tall" | "cap"; armL?: ArmPose; armR?: ArmPose; walk?: number; noBody?: boolean }> = ({ ex, streak = 0, t, armUp, hat = "tall", armL, armR, walk = 0, noBody }) => {
   const beardTop: Pt[] = [[694, 522], [652, 600], [562, 626], [500, 620], [438, 626], [348, 600], [306, 522]];
   const beardOut = barbs([[306, 522], [318, 610], [352, 700], [410, 790], [470, 852], [500, 872], [530, 852], [590, 790], [648, 700], [682, 610], [694, 522]], 34, 26, 77);
   const stache = barbs([[612, 640], [590, 604], [548, 592], [500, 598], [452, 592], [410, 604], [388, 640]], 16, 10, 91);
@@ -98,8 +101,8 @@ export const Babak: React.FC<{ ex: Ex; streak?: number; s?: number; t: number; a
   return (
     <g>
       {/* the whole body: boots, trousers, the long red qaba with brocade, gold sash, arms hanging at his sides */}
-      {[[380, 1], [620, -1]].map(([x, d], i) => (
-        <g key={`leg${i}`}>
+      {!noBody && [[380, 1], [620, -1]].map(([x, d], i) => (
+        <g key={`leg${i}`} transform={`rotate(${Math.sin(walk * Math.PI * 2 + i * Math.PI) * 6} ${x} 1440)`}>
           <Part p={[[x - 70, 1440], [x - 64, 1790], [x + 64, 1790], [x + 70, 1440]]} c={K.cobaltD} s={341 + i * 9} w={4.5} />
           <Part p={[[x - 74, 1770], [x - 80, 1880], [x + d * 120 + (d > 0 ? 0 : 0), 1890], [x + d * 110, 1846], [x + 70, 1770]]} c={K.black} s={345 + i * 9} w={4.5} />
           <Ticks x={x - 50} y={1480} w={100} h={260} n={8} s={349 + i * 9} len={14} ang={1.4} />
@@ -111,7 +114,13 @@ export const Babak: React.FC<{ ex: Ex; streak?: number; s?: number; t: number; a
       <Ink p={[[420, 772], [500, 1520]]} w={4.5} s={331} />
       <Part p={[[170, 1150], [500, 1180], [830, 1150], [836, 1210], [500, 1240], [164, 1210]]} c={K.gold} s={333} w={4} />
       <DashRow a={[200, 1196]} b={[800, 1196]} n={14} s={335} />
-      {[[1, 150], [-1, 850]].map(([d, x], i) => (i === 1 && armUp ? (
+      {(armL || armR) && !noBody && (
+        <>
+          <Arm sh={[230, 870]} pose={armL ?? [-12, 8]} c={K.redD} s={371} />
+          <Arm sh={[770, 870]} pose={armR ?? [12, -8]} c={K.red} s={381} />
+        </>
+      )}
+      {!(armL || armR) && !noBody && [[1, 150], [-1, 850]].map(([d, x], i) => (i === 1 && armUp ? (
         <Part key="armUp" p={[[800, 820], [880, 880], [900, 760], [850, 560], [790, 470], [740, 520], [790, 640], [760, 860]]} c={K.red} s={391} w={4.5} />
       ) : (
         <g key={`arm${i}`}>
@@ -169,12 +178,24 @@ export const Babak: React.FC<{ ex: Ex; streak?: number; s?: number; t: number; a
         <Fill p={stache} c={K.beard} s={431} jit={1.5} />
         <Ticks x={410} y={598} w={180} h={30} n={14} s={441} len={14} ang={1.9} c="#5a3322" wd={2.2} />
       </g>
-      {/* the tall felt hat of Samarra */}
-      <Part p={HAT} c={K.cream} s={501} w={5} />
-      <Fill p={[[316, 322], [360, 248], [418, 120], [466, -4], [494, -150], [480, 0], [440, 140], [410, 300]]} c={K.creamD} s={503} />
-      {[0, 1, 2, 3, 4].map((i) => <DashRow key={i} a={[440 + i * 6, 250 - i * 80]} b={[560 - i * 6, 250 - i * 80]} n={5} s={520 + i * 9} />)}
-      <Part p={BAND} c={K.gold} s={511} w={4} />
-      {[380, 450, 500, 550, 620].map((x, i) => <circle key={i} cx={x} cy={308 - (x === 500 ? 6 : 0)} r={5} fill={K.goldD} />)}
+      {hat === "tall" ? (
+        <>
+          {/* the tall felt hat of Samarra */}
+          <Part p={HAT} c={K.cream} s={501} w={5} />
+          <Fill p={[[316, 322], [360, 248], [418, 120], [466, -4], [494, -150], [480, 0], [440, 140], [410, 300]]} c={K.creamD} s={503} />
+          {[0, 1, 2, 3, 4].map((i) => <DashRow key={i} a={[440 + i * 6, 250 - i * 80]} b={[560 - i * 6, 250 - i * 80]} n={5} s={520 + i * 9} />)}
+          <Part p={BAND} c={K.gold} s={511} w={4} />
+          {[380, 450, 500, 550, 620].map((x, i) => <circle key={i} cx={x} cy={308 - (x === 500 ? 6 : 0)} r={5} fill={K.goldD} />)}
+        </>
+      ) : (
+        <>
+          {/* free Babak: a red felt cap wrapped with a cream band */}
+          <Part p={[[306, 336], [314, 250], [372, 196], [500, 176], [628, 196], [686, 250], [694, 336], [500, 314]]} c={K.red} s={541} w={5} />
+          <Fill p={[[306, 336], [314, 250], [372, 196], [430, 186], [390, 260], [380, 330]]} c={K.redD} s={543} />
+          <Part p={[[300, 352], [306, 306], [500, 288], [694, 306], [700, 352], [500, 334]]} c={K.cream} s={545} w={4} />
+          <DashRow a={[320, 330]} b={[680, 328]} n={12} s={547} />
+        </>
+      )}
     </g>
   );
 };
@@ -218,7 +239,7 @@ export const Hand: React.FC<{ blood: number; t: number; shade?: boolean }> = ({ 
 /* ======================================================================================= */
 /* THE CALIPH (Baghdad, sleepless) — local box 1000×1000                                    */
 /* ======================================================================================= */
-export const Caliph: React.FC<{ open: number; bags: number; beard: number; grey: number; shock: number; t: number }> = ({ open, bags, beard, grey, shock, t }) => {
+export const Caliph: React.FC<{ open: number; bags: number; beard: number; grey: number; shock: number; t: number; noHands?: boolean; mouth?: "o" | "smirk" | "shout" }> = ({ open, bags, beard, grey, shock, t, noHands, mouth = "o" }) => {
   const breathe = Math.sin(t * 2.2) * 4;
   const beardC = `rgb(${lerp(34, 205, grey)},${lerp(18, 198, grey)},${lerp(12, 205, grey)})`;
   const chinY = 560;
@@ -249,14 +270,16 @@ export const Caliph: React.FC<{ open: number; bags: number; beard: number; grey:
       <Ink p={[[400, 378 - 10 * shock], [440, 368 - 14 * shock], [470, 380]]} w={9} s={861} c={beardC} />
       <Ink p={[[530, 380], [560, 368 - 14 * shock], [600, 378 - 10 * shock]]} w={9} s={863} c={beardC} />
       <Part p={[[488, 430], [512, 430], [528, 470], [500, 486], [472, 470]]} c={K.skin} s={871} w={3.5} />
-      <Fill p={[[486, 510], [514, 510], [520, 520 + 14 * shock], [480, 520 + 14 * shock]]} c="#3a0d0a" s={873} />
+      {mouth === "o" && <Fill p={[[486, 510], [514, 510], [520, 520 + 14 * shock], [480, 520 + 14 * shock]]} c="#3a0d0a" s={873} />}
+      {mouth === "smirk" && <Ink p={[[474, 516], [500, 520], [532, 506]]} w={5} s={874} />}
+      {mouth === "shout" && <Part p={[[470, 506], [530, 506], [540, 540], [500, 566], [460, 540]]} c="#3a0d0a" s={876} w={4} />}
       <Ink p={[[480, 508], [500, 504], [520, 508]]} w={3.5} s={875} />
       {/* the black Abbasid turban */}
       <Part p={[[290, 340], [300, 230], [360, 150], [440, 110], [520, 104], [600, 120], [670, 170], [712, 250], [712, 340], [610, 310], [500, 300], [390, 310]]} c={K.black} s={881} w={5} />
       {[0, 1, 2, 3].map((i) => <Ink key={i} p={[[310 + i * 10, 300 - i * 40], [500, 260 - i * 44 + (i === 3 ? 10 : 0)], [700 - i * 10, 300 - i * 40]]} w={3} s={891 + i} c="#4a3a40" />)}
       <Medallion x={500} y={236} r={22} s={899} />
       {/* hands clutching the blanket */}
-      {[[330, 820], [670, 820]].map(([x, y], i) => <Part key={i} p={[[x - 40, y], [x - 30, y - 40], [x + 30, y - 44], [x + 44, y - 6], [x + 10, y + 16]]} c={i ? K.skinD : K.skin} s={901 + i * 5} w={4} />)}
+      {!noHands && [[330, 820], [670, 820]].map(([x, y], i) => <Part key={i} p={[[x - 40, y], [x - 30, y - 40], [x + 30, y - 44], [x + 44, y - 6], [x + 10, y + 16]]} c={i ? K.skinD : K.skin} s={901 + i * 5} w={4} />)}
       <g transform={`translate(0 ${breathe * 0.3})`} />
     </g>
   );
@@ -266,7 +289,7 @@ export const Caliph: React.FC<{ open: number; bags: number; beard: number; grey:
 /* SETS                                                                                     */
 /* ======================================================================================= */
 // Samarra court by day: pale sky, sunlit arches with blue-violet shadow, a crowd that breathes; defocused behind close-ups
-const Court: React.FC<{ t: number; blur: number; react: number; caliph?: number; cx?: number }> = ({ t, blur, react, caliph = 0, cx = 0 }) => (
+export const Court: React.FC<{ t: number; blur: number; react: number; caliph?: number; cx?: number }> = ({ t, blur, react, caliph = 0, cx = 0 }) => (
   <g style={{ filter: blur > 0.2 ? `blur(${blur}px)` : undefined }} transform={`translate(${cx} 0)`}>
     <rect x={-300} y={-200} width={SW + 600} height={SH + 400} fill={K.sky} />
     {[-260, 120, 500, 880, 1260].map((x, i) => (
@@ -300,7 +323,7 @@ const Court: React.FC<{ t: number; blur: number; react: number; caliph?: number;
 );
 
 // Baghdad bedroom at night: cobalt shadow, salmon candle light, pale moon with a halo, candle stubs piling up
-const Bedroom: React.FC<{ t: number; years: number; px: number }> = ({ t, years, px }) => {
+export const Bedroom: React.FC<{ t: number; years: number; px: number }> = ({ t, years, px }) => {
   const moonU = (years * 3) % 1;
   const fl = 0.9 + 0.1 * Math.sin(t * 17) * Math.sin(t * 6.1 + 1);
   const stubs = Math.floor(years * 11);
@@ -340,7 +363,7 @@ const Bedroom: React.FC<{ t: number; years: number; px: number }> = ({ t, years,
   );
 };
 // the blanket in front of the caliph
-const Blanket: React.FC = () => (
+export const Blanket: React.FC = () => (
   <g>
     <Part p={[[60, 1700], [120, 1420], [300, 1360], [540, 1380], [780, 1360], [960, 1420], [1020, 1700], [1020, 2000], [60, 2000]]} c={K.cobalt} s={1501} w={6} />
     <Fill p={[[60, 1700], [120, 1420], [300, 1360], [420, 1374], [260, 1600], [200, 2000], [60, 2000]]} c={K.cobaltD} s={1503} />
@@ -349,7 +372,7 @@ const Blanket: React.FC = () => (
 );
 
 // a blade crossing the foreground with one glint
-const Blade: React.FC<{ u: number }> = ({ u }) => {
+export const Blade: React.FC<{ u: number }> = ({ u }) => {
   if (u <= 0 || u >= 1) return null;
   const x = lerp(1500, -500, u), y = lerp(300, 1300, u);
   return (
@@ -365,9 +388,9 @@ const Blade: React.FC<{ u: number }> = ({ u }) => {
 /* SHOTS                                                                                    */
 /* ======================================================================================= */
 // the smear's 1080×1920 frame mapped onto Babak's cheek and nose (head-local space)
-const SMEAR_LOCAL = "translate(240 120) scale(0.5)";
-const place = (x: number, y: number, s: number, rot = 0) => `translate(${x} ${y}) rotate(${rot}) scale(${s}) translate(-500 -480)`;
-const blink = (t: number, at: number[]) => (at.some((a) => t > a && t < a + 0.12) ? 0.05 : 1);
+export const SMEAR_LOCAL = "translate(240 120) scale(0.5)";
+export const place = (x: number, y: number, s: number, rot = 0) => `translate(${x} ${y}) rotate(${rot}) scale(${s}) translate(-500 -480)`;
+export const blink = (t: number, at: number[]) => (at.some((a) => t > a && t < a + 0.12) ? 0.05 : 1);
 
 const Shot1: React.FC<{ t: number }> = ({ t }) => {
   // the blade, then the clenched jaw: he doesn't scream
@@ -397,7 +420,7 @@ const Shot2: React.FC<{ t: number }> = ({ t }) => {
     </g>
   );
 };
-const Shot3: React.FC<{ t: number }> = ({ t }) => {
+export const Shot3: React.FC<{ t: number }> = ({ t }) => {
   // the smear: the hand drags across his face; the caliph recoils behind him
   const drag = ramp(t, T_MALID - 0.02, T_SURAT + 0.25, IO);
   const after = t > T_SURAT + 0.3;

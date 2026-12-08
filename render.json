@@ -1,7 +1,7 @@
 {
- "comp": "V70HOOK-Silent",
- "audio": "public/v70/hook-mix.wav",
- "name": "v70-hook",
- "at": "2026-12-08T17:15:44.462Z",
- "chunks": 4
+ "comp": "V70-Silent",
+ "audio": "public/v70/mix-norm.wav",
+ "name": "v70-final",
+ "at": "2026-12-08T17:48:55.923Z",
+ "chunks": 10
 }
