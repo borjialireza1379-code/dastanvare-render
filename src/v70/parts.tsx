@@ -42,7 +42,7 @@ export const BloodSmear: React.FC<{ t: number; t0: number; dur?: number; k?: num
               <path d={`M ${s.x0} ${s.y0} Q ${mx} ${my} ${s.x1} ${s.y1}`} fill="none" stroke={`url(#bg${id})`} strokeWidth={s.w} strokeLinecap="round"
                 strokeDasharray={`${L * 1.05} ${L * 2}`} strokeDashoffset={L * 1.05 * (1 - u)} opacity={0.93} />
               <path d={`M ${s.x0} ${s.y0} Q ${mx} ${my} ${s.x1} ${s.y1}`} fill="none" stroke="#B3161E" strokeWidth={s.w * 0.35} strokeLinecap="round"
-                strokeDasharray={`${L * 1.05} ${L * 2}`} strokeDashoffset={L * 1.05 * (1 - u)} opacity={0.5} />
+                strokeDasharray={`${L * 1.05} ${L * 2}`} strokeDashoffset={L * 1.05 * (1 - u)} opacity={0.22} />
             </g>
           );
         })}

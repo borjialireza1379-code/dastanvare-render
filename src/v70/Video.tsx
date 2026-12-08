@@ -6,7 +6,8 @@ import {
   coverBox, lerpCrop, Pic, Print, Chip, Dust,
 } from "./base";
 import type { LL, Cam, Key, P, Crop } from "./base";
-import { BloodSmear, Scroll, Sofreh, CoinStack, Bars, Flame, Altar, Smoke, Blade, FollowBtn, DirhamPhoto, Counter, SofrehDefs } from "./parts";
+import { ToonHook, HOOK_END } from "./Hook";
+import { BloodSmear, Scroll, CoinStack, Bars, Flame, Altar, Smoke, Blade, FollowBtn, DirhamPhoto, Counter, SofrehDefs } from "./parts";
 
 // v70 «بابک خرمدین» (Agarlogy): the user's narration, unchanged; a story told on the map.
 // Red = Babak's Khurramites (and blood), black ink = the Abbasid caliphate (black banners). Archive art (PD) + real photos of the fort
@@ -29,7 +30,7 @@ const T_OSRU = Wn(12, "اسروشنه"), T_ASIA = Wn(12, "آسیای");
 const T_GH13 = Wn(13, "قلعه"), T_JADDE = Wn(13, "جاده"), T_DOOR = Wn(13, "دور"), T_TANG = Wn(13, "تنگ");
 const T_837 = Wn(14, "۸۳۷"), T_SOGHUT = Wn(14, "سقوط");
 const T_MAKHFI = Wn(15, "مخفی"), T_ARAS = Wn(15, "ارس"), T_RAFT = Wn(15, "رفت"), T_SAHL15 = Wn(15, "سهل");
-const T_BOLAND = Wn(16, "بلند"), T_SOFRE = Wn(16, "سفره");
+const T_BOLAND = Wn(16, "بلند");
 const T_SHAB17 = Wn(17, "شب"), T_PEYK = Wn(17, "پیک"), T_AFSHIN17 = Wn(17, "افشین");
 const T_ZENDE = Wn(18, "زنده"), T_DO = Wn(18, "دو"), T_DERHAM = Wn(18, "درهم");
 const T_SHEKAR = Wn(19, "شکار"), T_SARBAZ = Wn(19, "سربازای"), T_DARRE = Wn(19, "دره"), T_MONT = Wn(19, "منتظرش");
@@ -56,6 +57,7 @@ const IMG = {
   rock: { src: "v70/footage/s06a.jpg", iw: 3840, ih: 5760 },        // Babak Fort on its rock (CC BY-SA 4.0)
   path: { src: "v70/footage/s06b.jpg", iw: 3840, ih: 2560 },        // the narrow path (CC BY-SA 4.0)
   today: { src: "v70/footage/s31a.jpg", iw: 3840, ih: 2390 },       // the fort today (CC BY-SA 4.0)
+  banquet: { src: "v70/footage/s16a.jpg", iw: 1452, ih: 1860 },     // Banquet at King Ghiyath al-Din's palace (Nigaristan)
 };
 type Im = (typeof IMG)[keyof typeof IMG];
 
@@ -75,7 +77,7 @@ const KEYS: Key[] = (() => {
   move(S(6) - 0.05, T_SAKHRE - 0.08, tgt(C.badh, FORT_ZOOM, 960), Easing.bezier(0.55, 0, 0.12, 1), 0.05);
   move(E(6) - 0.05, S(7) + 0.75, fit([C.baghdad, C.badh], 1080, 230, 620), Easing.bezier(0.3, 0, 0.2, 1), 0);
   move(S(9) - 0.15, S(9) + 0.85, tgt(C.badh, 250, 1000));
-  move(S(11) - 0.15, S(11) + 0.9, fit([C.samarra, C.badh, C.ush], 1050, 90, 560));
+  move(S(11) - 0.15, S(11) + 0.9, fit([C.samarra, C.badh, C.ush], 1050, 170, 560));
   move(S(12) - 0.05, S(12) + 0.9, tgt(C.ush, 80, 1020, 800));
   move(T_ASIA - 0.15, T_ASIA + 0.75, fit([C.ush, C.badh], 1020, 130, 480));
   move(S(13) - 0.1, S(13) + 0.95, tgt(C.badh, 270, 1000));
@@ -121,7 +123,7 @@ const PX = 40, PY = 600, PW = 1000, PH = 650;
 const PANELS = {
   scroll: { a: T_VASIAT - 0.2, b: E(10) + 0.2 },
   tarikh: { a: S(14) - 0.15, b: T_SOGHUT - 0.02 },
-  sofreh: { a: T_SOFRE - 0.32, b: T_PEYK - 0.15 },
+  sofreh: { a: S(16) - 0.1, b: T_PEYK - 0.15 },
   coins: { a: S(18) - 0.12, b: E(18) + 0.22 },
   quote: { a: T_MANO - 0.35, b: E(20) + 0.22 },
   altar: { a: S(29) - 0.12, b: E(29) + 0.15 },
@@ -174,7 +176,6 @@ const YearNote: React.FC<{ t: number }> = ({ t }) => {
 /* ---------- top character card ---------- */
 type CardDef = { key: string; a: number; b: number; name: string; sub: string; im?: Im; crop?: Crop; grey?: [number, number]; bars?: number; mono?: string; nameTone?: "red" };
 const CARDS: CardDef[] = [
-  { key: "babak1", a: SHRINK1 - 0.05, b: S(3) - 0.05, name: "بابک خرمدین", sub: "رهبر سرخ‌جامگان، ۸۱۶ تا ۸۳۷", nameTone: "red" },
   { key: "babak2", a: T_BABAK4 - 0.1, b: S(6) + 0.25, name: "بابک خرمدین", sub: "کوه‌های آذربایجان", nameTone: "red" },
   { key: "mamun", a: S(7) - 0.05, b: T_MOTASEM10 + 0.15, name: "مأمون", sub: "خلیفه‌ی عباسی، بغداد", im: IMG.mamun, crop: { cx: 0.69, cy: 0.5, z: 0.24 }, grey: [T_MORD10, T_MORD10 + 0.6] },
   { key: "motasem", a: T_MOTASEM10, b: S(12) - 0.05, name: "معتصم", sub: "برادر مأمون، خلیفه‌ی بعدی", im: IMG.caliph, crop: { cx: 0.395, cy: 0.395, z: 0.2 } },
@@ -393,7 +394,6 @@ const MapOverlay: React.FC<{ t: number; cam: Cam; dim: number }> = ({ t, cam, di
     { pts: arcPts(ARMY2.map(P0), 0.06), t0: T_FER8 - 0.25, hit: T_SHEK8 + 0.08, seed: 40, label: "شکست ۲" },
   ];
   const ghost = win(t, S(11) + 0.2, T_IRANI1 + 0.2, 0.4, 0.4);
-  const fog = win(t, S(9) + 0.2, E(9) + 0.5, 0.6, 0.6);
   // forts and the ring (L13)
   const ringK = win(t, T_DOOR - 0.25, S(14) + 0.3, 0.3, 0.3);
   const fortK = win(t, T_GH13 - 0.1, S(14) + 0.3, 0.2, 0.3);
@@ -453,7 +453,7 @@ const MapOverlay: React.FC<{ t: number; cam: Cam; dim: number }> = ({ t, cam, di
       </defs>
 
       {/* night over the map: only Baghdad's lamp stays lit (L1–L2), and the courier's night (L17) */}
-      {nightK > 0.01 && <rect x={0} y={0} width={SW} height={SH} fill="rgba(5,9,26,.66)" opacity={nightK} />}
+      {nightK > 0.01 && <rect x={0} y={0} width={SW} height={SH} fill="rgba(5,9,26,.4)" opacity={nightK} />}
 
       {/* the caliphate as black ink */}
       {inkA > 0 && <path d={path(cam, CALIPH, true)} fill="#060404" opacity={inkA} mask="url(#inkMask)" />}
@@ -466,7 +466,7 @@ const MapOverlay: React.FC<{ t: number; cam: Cam; dim: number }> = ({ t, cam, di
       {/* the red: Babak's mountains */}
       {redK > 0.01 && t < T_SOGHUT + 0.9 && (
         <g opacity={redK * (1 - ramp(t, T_SOGHUT, T_SOGHUT + 0.8, LIN))}>
-          <circle cx={badh.x} cy={badh.y} r={Math.max(hole * 1.25, 34) * pulse} fill="url(#redGlow)" />
+          <circle cx={badh.x} cy={badh.y} r={Math.min(420, Math.max(hole * 1.25, 34)) * pulse} fill="url(#redGlow)" opacity={1 - ramp(cam.Z / 360, 600, 1400, LIN)} />
           {t < S(4) && <circle cx={badh.x} cy={badh.y} r={9} fill="#FF5A5F" stroke="#3a0608" strokeWidth={2} />}
         </g>
       )}
@@ -515,7 +515,6 @@ const MapOverlay: React.FC<{ t: number; cam: Cam; dim: number }> = ({ t, cam, di
         if (u <= 0 || lost >= 1) return null;
         return <g key={`a9${j}`} opacity={1 - lost}><Units pts={pts} u={u} hit={0} n={7} seed={70 + j * 10} /></g>;
       })}
-      {fog > 0.01 && <rect x={0} y={300} width={SW} height={1300} filter="url(#fogF)" opacity={0.75 * fog} transform={`translate(${-60 + 40 * Math.sin(t * 0.3)} 0)`} />}
 
       {/* L11: one Iranian sent against another */}
       {linkK > 0.01 && <path d={ptsD(arcPts([P0(C.ush), P0(C.badh)], -0.12), linkU)} fill="none" stroke={GOLD} strokeWidth={5} strokeLinecap="round" opacity={linkK} style={{ filter: "drop-shadow(0 0 6px rgba(242,184,96,.8))" }} />}
@@ -543,7 +542,7 @@ const MapOverlay: React.FC<{ t: number; cam: Cam; dim: number }> = ({ t, cam, di
           <circle cx={badh.x} cy={badh.y} r={degPx(cam, ringDeg(t)) * 1.0} fill="none" stroke="rgba(251,235,203,.55)" strokeWidth={2} />
         </g>
       )}
-      {fallSmoke > 0.01 && <Smoke x={badh.x} y={badh.y} t={t} t0={T_SOGHUT - 0.05} k={fallSmoke} n={16} scale={1.2} dark />}
+      {fallSmoke > 0.01 && <Smoke x={badh.x} y={badh.y} t={t} t0={T_SOGHUT - 0.05} k={fallSmoke} n={18} scale={1.4} />}
 
       {/* L15: the escape across the Aras */}
       {escK > 0.01 && (
@@ -689,7 +688,7 @@ const Labels: React.FC<{ t: number; cam: Cam; dim: number }> = ({ t, cam, dim })
       {/* the Afshins' palace painting next to Ushrusana */}
       {(() => {
         const k = win(t, T_OSRU + 0.1, T_ASIA + 0.2, 0.35, 0.3) * v;
-        return k > 0.01 ? <Print src={IMG.mural.src} iw={IMG.mural.iw} ih={IMG.mural.ih} x={90} y={1120 - 360} w={500} h={350} c={{ cx: 0.5, cy: 0.5, z: 1 }} k={k} rot={1.5} caption="نقاشی کاخ افشین‌ها، بنجیکت" /> : null;
+        return k > 0.01 ? <Print src={IMG.mural.src} iw={IMG.mural.iw} ih={IMG.mural.ih} x={50} y={630} w={440} h={306} c={{ cx: 0.5, cy: 0.5, z: 1 }} k={k} rot={1.5} caption="نقاشی کاخ افشین‌ها، بنجیکت" /> : null;
       })()}
     </AbsoluteFill>
   );
@@ -754,11 +753,22 @@ const TarikhPanel: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-const SofrehPanel: React.FC<{ t: number }> = ({ t }) => (
-  <PanelBox t={t} w={PANELS.sofreh} bg={false}>
-    <Sofreh t={t} a={T_SOFRE - 0.2} night={ramp(t, T_SHAB17 - 0.2, T_SHAB17 + 0.35, LIN)} />
-  </PanelBox>
-);
+// Sahl's welcome: a Persian banquet miniature (host on his throne → guests at the spread), then night falls on it
+const SofrehPanel: React.FC<{ t: number }> = ({ t }) => {
+  const k = pk(t, PANELS.sofreh);
+  if (k <= 0.001) return null;
+  const u = ramp(t, PANELS.sofreh.a, PANELS.sofreh.b, SOFT);
+  const night = ramp(t, T_SHAB17 - 0.25, T_SHAB17 + 0.4, LIN);
+  const fl = 0.85 + 0.15 * Math.sin(t * 19) * Math.sin(t * 7.3 + 1);
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, width: SW, height: SH, opacity: k }}>
+      <Print src={IMG.banquet.src} iw={IMG.banquet.iw} ih={IMG.banquet.ih} x={170} y={620} w={740} h={680}
+        c={lerpCrop({ cx: 0.66, cy: 0.44, z: 0.62 }, { cx: 0.6, cy: 0.66, z: 0.72 }, u)} k={1} rot={-0.8}
+        filter={`brightness(${(1 - 0.55 * night).toFixed(3)}) saturate(${(1 - 0.4 * night).toFixed(3)})`} caption="ضیافت در کاخ؛ نگارستان، قرن ۱۶" />
+      {night > 0.01 && <div style={{ position: "absolute", left: 180, top: 630, width: 720, height: 660, background: `radial-gradient(circle at 78% 70%, rgba(255,190,100,${(0.35 * fl).toFixed(3)}) 0%, rgba(255,150,60,.08) 30%, rgba(6,10,28,.5) 75%)`, opacity: night, transform: "rotate(-0.8deg)" }} />}
+    </div>
+  );
+};
 
 const CoinsPanel: React.FC<{ t: number }> = ({ t }) => {
   const cnt = ramp(t, T_DO - 0.05, T_DERHAM + 0.45, Easing.bezier(0.3, 0, 0.2, 1));
@@ -903,6 +913,8 @@ const CHUNKS: Chunk[] = (() => {
     for (let i = 0; i < timed.length;) {
       let j = i + 1, chars = timed[i].w.length;
       while (j < timed.length && j - i < 4 && chars + timed[j].w.length < 22 && !/[.،؛؟:!…»]$/.test(timed[j - 1].w)) { chars += timed[j].w.length; j++; }
+      // never leave one short word alone at the end of a line
+      if (timed.length - j === 1 && timed[j].w.length <= 5) j++;
       const ws = timed.slice(i, j);
       out.push({ words: ws, s: ws[0].s, e: ws[ws.length - 1].e });
       i = j;
@@ -960,6 +972,8 @@ const EndCard: React.FC<{ t: number }> = ({ t }) => {
 export const V70: React.FC<{ silent?: boolean; times?: number[] }> = ({ times }) => {
   const f = useCurrentFrame();
   const t = times ? times[f] ?? 0 : f / FPS;
+  // the hook is a hand-inked cartoon (Hook.tsx); it whips out onto the map at line 3
+  if (t < S(3) - 0.12) return <ToonHook t={t} />;
   const cam = camAt(t), next = camAt(t + 1 / FPS);
   const dim = dimAt(t);
   const covered = fullCover(t);
@@ -999,6 +1013,7 @@ export const V70: React.FC<{ silent?: boolean; times?: number[] }> = ({ times })
       <Quote25 t={t} />
       <Captions t={t} />
       <EndCard t={t} />
+      {t < HOOK_END && <AbsoluteFill style={{ opacity: 1 - ramp(t, S(3) - 0.12, HOOK_END, LIN) }}><ToonHook t={t} /></AbsoluteFill>}
     </AbsoluteFill>
   );
 };

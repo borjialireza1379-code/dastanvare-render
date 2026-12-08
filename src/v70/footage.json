@@ -233,6 +233,32 @@
    },
    "credit": "Babak fort back view · Elnazmostaan · Wikimedia Commons · CC BY-SA 4.0",
    "shot": "s31"
+  },
+  "s16a": {
+   "file": "v70/footage/s16a.jpg",
+   "kind": "image",
+   "w": 1452,
+   "h": 1860,
+   "focus": [
+    0.497,
+    0.364
+   ],
+   "source": "commons",
+   "id": "File:Banquet at King Ghiyath al-Din’s Palace, folio from a manuscript of Nigaristan, Iran, probably Shiraz, dated 1573-74.jpg",
+   "title": "Banquet at King Ghiyath al-Din’s Palace, folio from a manuscript of Nigaristan, Iran, probably Shiraz, dated 1573-74",
+   "page": "https://commons.wikimedia.org/wiki/File:Banquet_at_King_Ghiyath_al-Din%E2%80%99s_Palace,_folio_from_a_manuscript_of_Nigaristan,_Iran,_probably_Shiraz,_dated_1573-74.jpg",
+   "author": "Aga Khan Museum",
+   "year": 1573,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Banquet at King Ghiyath al-Din’s Palace, folio from a manuscript of Nigaristan, Iran, probably Shiraz, dated 1573-74 · Aga Khan Museum · Wikimedia Commons · Public domain",
+   "shot": "s16"
   }
  }
 }
