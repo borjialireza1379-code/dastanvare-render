@@ -90,18 +90,36 @@ const Mouth: React.FC<{ ex: Ex; s: number }> = ({ ex, s }) => {
     </g>
   );
 };
-export const Babak: React.FC<{ ex: Ex; streak?: number; s?: number; t: number }> = ({ ex, streak = 0, t }) => {
+export const Babak: React.FC<{ ex: Ex; streak?: number; s?: number; t: number; armUp?: boolean }> = ({ ex, streak = 0, t, armUp }) => {
   const beardTop: Pt[] = [[694, 522], [652, 600], [562, 626], [500, 620], [438, 626], [348, 600], [306, 522]];
   const beardOut = barbs([[306, 522], [318, 610], [352, 700], [410, 790], [470, 852], [500, 872], [530, 852], [590, 790], [648, 700], [682, 610], [694, 522]], 34, 26, 77);
   const stache = barbs([[612, 640], [590, 604], [548, 592], [500, 598], [452, 592], [410, 604], [388, 640]], 16, 10, 91);
   const lift = ex.mouth === "grin" ? -6 : 0;
   return (
     <g>
-      {/* tunic + shoulders (red, brocade) */}
-      <Part p={[[90, 1000], [140, 860], [270, 790], [420, 770], [500, 800], [580, 770], [730, 790], [860, 860], [910, 1000]]} c={K.red} s={301} w={5} />
-      <Fill p={[[90, 1000], [140, 860], [270, 790], [400, 776], [330, 860], [250, 1000]]} c={K.redD} s={303} />
-      {[[250, 900], [380, 860], [640, 870], [760, 910], [520, 940]].map(([x, y], i) => <Medallion key={i} x={x} y={y} r={20} s={320 + i * 7} />)}
-      <Ink p={[[420, 772], [500, 860], [580, 772]]} w={5} s={331} />
+      {/* the whole body: boots, trousers, the long red qaba with brocade, gold sash, arms hanging at his sides */}
+      {[[380, 1], [620, -1]].map(([x, d], i) => (
+        <g key={`leg${i}`}>
+          <Part p={[[x - 70, 1440], [x - 64, 1790], [x + 64, 1790], [x + 70, 1440]]} c={K.cobaltD} s={341 + i * 9} w={4.5} />
+          <Part p={[[x - 74, 1770], [x - 80, 1880], [x + d * 120 + (d > 0 ? 0 : 0), 1890], [x + d * 110, 1846], [x + 70, 1770]]} c={K.black} s={345 + i * 9} w={4.5} />
+          <Ticks x={x - 50} y={1480} w={100} h={260} n={8} s={349 + i * 9} len={14} ang={1.4} />
+        </g>
+      ))}
+      <Part p={[[200, 880], [150, 1150], [118, 1500], [300, 1540], [500, 1520], [700, 1540], [882, 1500], [850, 1150], [800, 880], [700, 800], [580, 770], [500, 800], [420, 770], [300, 800]]} c={K.red} s={301} w={5} />
+      <Fill p={[[200, 880], [150, 1150], [118, 1500], [300, 1540], [360, 1200], [330, 960], [300, 800]]} c={K.redD} s={303} />
+      {[[300, 1000], [420, 900], [600, 920], [720, 1010], [520, 1020], [260, 1330], [430, 1380], [600, 1360], [760, 1320]].map(([x, y], i) => <Medallion key={i} x={x} y={y} r={20} s={320 + i * 7} />)}
+      <Ink p={[[420, 772], [500, 1520]]} w={4.5} s={331} />
+      <Part p={[[170, 1150], [500, 1180], [830, 1150], [836, 1210], [500, 1240], [164, 1210]]} c={K.gold} s={333} w={4} />
+      <DashRow a={[200, 1196]} b={[800, 1196]} n={14} s={335} />
+      {[[1, 150], [-1, 850]].map(([d, x], i) => (i === 1 && armUp ? (
+        <Part key="armUp" p={[[800, 820], [880, 880], [900, 760], [850, 560], [790, 470], [740, 520], [790, 640], [760, 860]]} c={K.red} s={391} w={4.5} />
+      ) : (
+        <g key={`arm${i}`}>
+          <Part p={[[x + d * 70, 820], [x + d * 10, 900], [x - d * 20, 1120], [x - d * 10, 1300], [x + d * 70, 1310], [x + d * 90, 1120], [x + d * 120, 900]]} c={i ? K.red : K.redD} s={361 + i * 11} w={4.5} />
+          <Part p={[[x - d * 12, 1300], [x - d * 18, 1360], [x + d * 10, 1400], [x + d * 60, 1392], [x + d * 74, 1320]]} c={i ? K.skin : K.skinD} s={365 + i * 11} w={4} />
+          <Ink p={[[x + d * 8, 1352], [x + d * 40, 1360]]} w={2.2} s={369 + i * 11} c={K.fine} />
+        </g>
+      )))}
       {/* ears, face */}
       <Part p={EAR_L} c={K.skin} s={11} />
       <Part p={mx(EAR_L)} c={K.skin} s={13} />
@@ -386,17 +404,21 @@ const Shot3: React.FC<{ t: number }> = ({ t }) => {
   const ex: Ex = drag > 0.02 && drag < 0.98 ? { brow: 1, open: 0.05, look: [0, 0], mouth: "clench" }
     : after ? { brow: -0.2, open: 0.8, look: [-0.2, 0], mouth: "smirk", browUp: 0.6 } : { brow: 0.9, open: 0.9, look: [0.3, 0], mouth: "line" };
   const chin = after ? spring(t, T_SURAT + 0.3, -1) * 4 - 4 * ramp(t, T_SURAT + 0.3, T_SURAT + 0.6) : 0;
-  const hx = lerp(720, 420, drag), hy = lerp(840, 1110, drag);
+  // wide on his whole figure in the court, then a punch-in onto the face as the hand comes up
+  const push = ramp(t, B2, T_MALID + 0.25, IO);
+  const rise = ramp(t, B2, T_MALID, OUT);
+  const hx = drag > 0 ? lerp(710, 395, drag) : lerp(860, 710, rise), hy = drag > 0 ? lerp(354, 638, drag) : lerp(1250, 354, rise);
   const react = ramp(t, T_SURAT + 0.05, T_SURAT + 0.35);
+  const handOn = t > B2 && t < T_SURAT + 0.3;
   return (
-    <g transform={`translate(540 960) scale(${lerp(1.04, 1.0, ramp(t, B2, B3, LIN))}) translate(-540 -960)`}>
-      <Court t={t} blur={4} react={react} caliph={1} cx={30} />
-      <g transform={place(520, 960, 0.95, chin)}>
-        <Babak ex={ex} t={t} />
+    <g>
+      <Court t={t} blur={lerp(1.5, 4, push)} react={react} caliph={1} cx={30} />
+      <g transform={place(520, lerp(670, 960, push), lerp(0.58, 0.95, push), chin)}>
+        <Babak ex={ex} t={t} armUp={handOn} />
         {/* the wet blood smear the user liked (v70 first cut), on his cheek, following the hand */}
         <g transform={SMEAR_LOCAL}><BloodSmear t={t} t0={T_MALID - 0.02} dur={T_SURAT + 0.2 - T_MALID} id="h3" /></g>
+        {handOn && <g transform={`translate(${hx} ${hy}) rotate(${-70 + 10 * drag}) scale(1.1) translate(-200 -300)`} opacity={1 - ramp(t, T_SURAT + 0.15, T_SURAT + 0.3)}><Hand blood={1} t={t} shade /></g>}
       </g>
-      {drag < 1 && t > B2 && <g transform={`translate(${hx} ${hy}) rotate(${-70 + 10 * drag}) scale(1.05) translate(-200 -300)`} opacity={1 - ramp(t, T_SURAT + 0.15, T_SURAT + 0.3)}><Hand blood={1} t={t} shade /></g>}
     </g>
   );
 };
