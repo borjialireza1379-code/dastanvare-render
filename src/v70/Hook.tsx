@@ -346,6 +346,8 @@ const Blade: React.FC<{ u: number }> = ({ u }) => {
 /* ======================================================================================= */
 /* SHOTS                                                                                    */
 /* ======================================================================================= */
+// the smear's 1080×1920 frame mapped onto Babak's cheek and nose (head-local space)
+const SMEAR_LOCAL = "translate(240 120) scale(0.5)";
 const place = (x: number, y: number, s: number, rot = 0) => `translate(${x} ${y}) rotate(${rot}) scale(${s}) translate(-500 -480)`;
 const blink = (t: number, at: number[]) => (at.some((a) => t > a && t < a + 0.12) ? 0.05 : 1);
 
@@ -384,14 +386,16 @@ const Shot3: React.FC<{ t: number }> = ({ t }) => {
   const ex: Ex = drag > 0.02 && drag < 0.98 ? { brow: 1, open: 0.05, look: [0, 0], mouth: "clench" }
     : after ? { brow: -0.2, open: 0.8, look: [-0.2, 0], mouth: "smirk", browUp: 0.6 } : { brow: 0.9, open: 0.9, look: [0.3, 0], mouth: "line" };
   const chin = after ? spring(t, T_SURAT + 0.3, -1) * 4 - 4 * ramp(t, T_SURAT + 0.3, T_SURAT + 0.6) : 0;
-  const hx = lerp(900, 380, drag), hy = lerp(820, 900, drag);
+  const hx = lerp(720, 420, drag), hy = lerp(840, 1110, drag);
   const react = ramp(t, T_SURAT + 0.05, T_SURAT + 0.35);
   return (
     <g transform={`translate(540 960) scale(${lerp(1.04, 1.0, ramp(t, B2, B3, LIN))}) translate(-540 -960)`}>
       <Court t={t} blur={4} react={react} caliph={1} cx={30} />
-      <g transform={place(520, 960, 0.95, chin)}><Babak ex={ex} t={t} /></g>
-      {/* the wet blood smear the user liked (v70 first cut), following the hand across his face */}
-      <g transform={`translate(-40 -60) rotate(${chin})`}><BloodSmear t={t} t0={T_MALID - 0.02} dur={T_SURAT + 0.2 - T_MALID} id="h3" /></g>
+      <g transform={place(520, 960, 0.95, chin)}>
+        <Babak ex={ex} t={t} />
+        {/* the wet blood smear the user liked (v70 first cut), on his cheek, following the hand */}
+        <g transform={SMEAR_LOCAL}><BloodSmear t={t} t0={T_MALID - 0.02} dur={T_SURAT + 0.2 - T_MALID} id="h3" /></g>
+      </g>
       {drag < 1 && t > B2 && <g transform={`translate(${hx} ${hy}) rotate(${-70 + 10 * drag}) scale(1.05) translate(-200 -300)`} opacity={1 - ramp(t, T_SURAT + 0.15, T_SURAT + 0.3)}><Hand blood={1} t={t} shade /></g>}
     </g>
   );
@@ -431,7 +435,7 @@ const Shot5: React.FC<{ t: number }> = ({ t }) => {
       <g transform={place(540, 900 + spring(t, T_AKHAR - 0.05, 6), 1.15, -cock)}>
         <Babak ex={ex} t={t} />
         {/* the same smear, now dry on his face (mapped into the head's own space so it moves with him) */}
-        <g transform="translate(500 480) scale(0.82) translate(-500 -480) translate(-80 -300)"><BloodSmear t={t + 30} t0={0} id="h5" /></g>
+        <g transform={SMEAR_LOCAL}><BloodSmear t={t + 30} t0={0} id="h5" /></g>
       </g>
     </g>
   );
