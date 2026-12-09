@@ -37,6 +37,7 @@ const W = (si: number, w: string, nth = 0) => {
 const VO_END = WS[WS.length - 1].e;
 export const TOTAL = VO_END + 1.4;
 export const FRAMES = Math.ceil(TOTAL * FPS);
+export const V71_FPS = FPS, V71_FRAMES = FRAMES; // names the cloud Root imports
 
 const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
