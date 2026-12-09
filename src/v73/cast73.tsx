@@ -11,6 +11,17 @@ import type { Ex, ArmPose } from "./cast";
 // Local box like v71: face centre ≈ (500, 470), feet at 1890.
 
 const mir = (p: Pt[]): Pt[] => p.map(([x, y]) => [1000 - x, y] as Pt);
+/* straight-edged parts (desk, paper): extra points keep the Catmull–Rom outline from rounding into a pillow */
+const dense = (p: Pt[], step = 50): Pt[] => {
+  const out: Pt[] = [];
+  p.forEach((a, i) => {
+    const b = p[(i + 1) % p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = l > 90 ? Math.ceil(l / step) : 1;
+    for (let j = 0; j < k; j++) out.push([a[0] + ((b[0] - a[0]) * j) / k, a[1] + ((b[1] - a[1]) * j) / k]);
+  });
+  return out;
+};
+const SPart: React.FC<React.ComponentProps<typeof Part>> = (q) => <Part {...q} p={dense(q.p)} />;
+const HAT_K = "translate(0 336) scale(1 0.76) translate(0 -336)"; // the hat, a quarter lower than first drawn (closer to his portrait)
 export const ROBE = "#4a3226", ROBE_D = "#2f1f18", FUR = "#2a1a14", TERMEH = "#b8742e", TERMEH_D = "#7c3f1c", HAT = "#191214", BEARD = "#1a1110";
 
 /* a paisley (boteh) for termeh cloth */
@@ -86,12 +97,14 @@ export const AmirHead: React.FC<{ ex: AmirEx; s?: number }> = ({ ex, s = 7300 })
         );
       })}
       {/* the tall black karakul hat */}
-      <Part p={A_HAT} c={HAT} s={s + 141} w={5.5} />
-      <Fill p={[[560, 318], [630, 336], [632, 220], [626, 90], [616, -40], [602, -92], [570, -96], [588, 60], [590, 220]]} c="#2c2226" s={s + 143} />
-      {Array.from({ length: 44 }, (_, i) => {
-        const cx = 396 + (i % 6) * 40 + (Math.floor(i / 6) % 2) * 20 + (rnd(s + 150 + i) - 0.5) * 10, cy = -70 + Math.floor(i / 6) * 52 + (rnd(s + 200 + i) - 0.5) * 12;
-        return <Ink key={i} p={[[cx - 10, cy + 6], [cx - 8, cy - 6], [cx + 4, cy - 8], [cx + 8, cy + 2]]} w={2.2} s={s + 250 + i} c="#463a40" taper={0.35} />;
-      })}
+      <g transform={HAT_K}>
+        <Part p={A_HAT} c={HAT} s={s + 141} w={5.5} />
+        <Fill p={[[560, 318], [630, 336], [632, 220], [626, 90], [616, -40], [602, -92], [570, -96], [588, 60], [590, 220]]} c="#2c2226" s={s + 143} />
+        {Array.from({ length: 44 }, (_, i) => {
+          const cx = 396 + (i % 6) * 40 + (Math.floor(i / 6) % 2) * 20 + (rnd(s + 150 + i) - 0.5) * 10, cy = -70 + Math.floor(i / 6) * 52 + (rnd(s + 200 + i) - 0.5) * 12;
+          return <Ink key={i} p={[[cx - 10, cy + 6], [cx - 8, cy - 6], [cx + 4, cy - 8], [cx + 8, cy + 2]]} w={2.2} s={s + 250 + i} c="#463a40" taper={0.35} />;
+        })}
+      </g>
       <Ink p={[[372, 332], [500, 312], [628, 332]]} w={3} s={s + 147} c="#463a40" />
     </g>
   );
@@ -99,7 +112,7 @@ export const AmirHead: React.FC<{ ex: AmirEx; s?: number }> = ({ ex, s = 7300 })
 
 /* the hat alone (left on the bath bench), same shape as on his head */
 export const HatAlone: React.FC<{ s?: number }> = ({ s = 7700 }) => (
-  <g>
+  <g transform={HAT_K}>
     <Part p={A_HAT} c={HAT} s={s} w={5.5} />
     <Fill p={[[560, 318], [630, 336], [632, 220], [626, 90], [616, -40], [602, -92], [570, -96], [588, 60], [590, 220]]} c="#2c2226" s={s + 2} />
     {Array.from({ length: 30 }, (_, i) => { const cx = 400 + (i % 5) * 48, cy = -60 + Math.floor(i / 5) * 62; return <Ink key={i} p={[[cx - 10, cy + 6], [cx - 8, cy - 6], [cx + 4, cy - 8], [cx + 8, cy + 2]]} w={2.2} s={s + 10 + i} c="#463a40" taper={0.35} />; })}
@@ -110,15 +123,15 @@ export const HatAlone: React.FC<{ s?: number }> = ({ s = 7700 }) => (
 export const DESK_TOP = 1110;
 export const Desk: React.FC<{ s?: number; papers?: boolean; children?: React.ReactNode }> = ({ s = 7600, papers = true, children }) => (
   <g>
-    <Part p={[[60, 1110], [940, 1110], [980, 1190], [20, 1190]]} c="#6b3e24" s={s} w={5} />
-    <Part p={[[20, 1190], [980, 1190], [972, 1250], [28, 1250]]} c="#4e2b18" s={s + 2} w={4.5} />
-    <Part p={[[40, 1250], [960, 1250], [950, 1700], [50, 1700]]} c="#5a331e" s={s + 4} w={4.5} />
-    <Part p={[[130, 1300], [870, 1300], [862, 1650], [138, 1650]]} c="#4e2b18" s={s + 6} w={3} />
+    <SPart p={[[60, 1110], [940, 1110], [980, 1190], [20, 1190]]} c="#6b3e24" s={s} w={5} />
+    <SPart p={[[20, 1190], [980, 1190], [972, 1250], [28, 1250]]} c="#4e2b18" s={s + 2} w={4.5} />
+    <SPart p={[[40, 1250], [960, 1250], [950, 1700], [50, 1700]]} c="#5a331e" s={s + 4} w={4.5} />
+    <SPart p={[[130, 1300], [870, 1300], [862, 1650], [138, 1650]]} c="#4e2b18" s={s + 6} w={3} />
     {[300, 500, 700].map((x, i) => <circle key={i} cx={x} cy={1470} r={16} fill={K.goldD} />)}
     <DashRow a={[40, 1220]} b={[960, 1220]} n={14} s={s + 8} c="#8a5a36" />
     {papers && (
       <>
-        <g transform="rotate(-4 300 1140)"><Part p={[[200, 1118], [420, 1116], [430, 1168], [196, 1172]]} c={K.cream} s={s + 10} w={3} />{[0, 1, 2].map((i) => <Ink key={i} p={[[220, 1130 + i * 12], [400, 1128 + i * 12]]} w={2} s={s + 11 + i} c={K.fine} wob={2} />)}</g>
+        <g transform="rotate(-4 300 1140)"><SPart p={[[200, 1118], [420, 1116], [430, 1168], [196, 1172]]} c={K.cream} s={s + 10} w={3} />{[0, 1, 2].map((i) => <Ink key={i} p={[[220, 1130 + i * 12], [400, 1128 + i * 12]]} w={2} s={s + 11 + i} c={K.fine} wob={2} />)}</g>
         <Part p={[[700, 1124], [860, 1122], [858, 1150], [702, 1152]]} c="#3a2a6a" s={s + 20} w={3} />
         <DashRow a={[712, 1137]} b={[850, 1136]} n={6} s={s + 21} c={K.gold} />
         <Part p={[[620, 1106], [660, 1106], [664, 1140], [616, 1140]]} c="#2a2a30" s={s + 23} w={3} />
@@ -169,9 +182,8 @@ export const AmirKabir: React.FC<AmirP> = ({ ex, armL = [-10, 8, "relax"], armR 
         {/* the white collar of the shirt at the neck */}
         <Part p={[[458, 760], [500, 800], [542, 760], [540, 800], [500, 822], [460, 800]]} c={K.cream} s={7349} w={3} />
       </g>
-      {bow > 0.5 && desk}
       {head}
-      {bow <= 0.5 && desk}
+      {desk}
       {arms}
       {frontR && <g transform={`translate(0 ${-sh})`}><Arm sh={[730, 890]} pose={armR} c={ROBE} cuff={FUR} s={7411} l1={230} l2={210} w={104} prop={propR} flip /></g>}
     </g>
@@ -248,8 +260,8 @@ export const Mother: React.FC<{ ex: Ex; s?: number; breath?: number }> = ({ ex, 
 /* the decree (farman) with a red wax seal; children = what is written large on it */
 export const Farman: React.FC<{ s?: number; seal?: number; children?: React.ReactNode }> = ({ s = 7900, seal = 1, children }) => (
   <g>
-    <Part p={[[-260, -360], [260, -364], [266, 360], [-262, 366]]} c="#f1e2c0" s={s} w={4} />
-    <Part p={[[-260, -380], [260, -384], [270, -340], [-266, -336]]} c="#d9c3a0" s={s + 2} w={3.5} />
+    <SPart p={[[-260, -360], [260, -364], [266, 360], [-262, 366]]} c="#f1e2c0" s={s} w={4} />
+    <SPart p={[[-260, -380], [260, -384], [270, -340], [-266, -336]]} c="#d9c3a0" s={s + 2} w={3.5} />
     {Array.from({ length: 6 }, (_, i) => <Ink key={i} p={Array.from({ length: 9 }, (_, k) => [200 - k * 50, -270 + i * 46 + Math.sin(k * 1.7 + i) * 6] as Pt)} w={3.2} s={s + 10 + i} c={K.fine} wob={1.5} />)}
     {children}
     {seal > 0 && (
