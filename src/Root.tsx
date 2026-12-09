@@ -1,6 +1,6 @@
 import { Composition } from "remotion";
-import { V71, V71_FPS, V71_FRAMES } from "./v71/Video";
+import { V72, V72_FPS, V72_FRAMES } from "./v72/Video";
 
 export const RemotionRoot: React.FC = () => (
-  <Composition id="V71-Silent" component={V71} durationInFrames={V71_FRAMES} fps={V71_FPS} width={1080} height={1920} defaultProps={{ silent: true }} />
+  <Composition id="V72-Silent" component={V72} durationInFrames={V72_FRAMES} fps={V72_FPS} width={1080} height={1920} defaultProps={{ silent: true }} />
 );
