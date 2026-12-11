@@ -10,11 +10,13 @@ import {
 type Asset = { kind: "video" | "still"; file: string; dur?: number; still?: string | null } | null;
 export const hasRecon = (name: string) => !!(ASSETS as Record<string, Asset>)[name];
 /** plays the clip slowed to fill the slot (≤ 1×), holds its last frame; stills get a slow push */
-export const Recon: React.FC<{ name: string; t: number; a: number; b: number; rate?: number; push?: number; pos?: string; children?: React.ReactNode }> = ({ name, t, a, b, rate, push = 0.05, pos = "50% 50%", children }) => {
+// per-shot crop: 02 has a film-frame border, 05 a tiny mark in the top-right corner
+const CROP: Record<string, number> = { "02-riverbank": 1.06, "05-officer": 1.08 };
+export const Recon: React.FC<{ name: string; t: number; a: number; b: number; rate?: number; push?: number; pos?: string; children?: React.ReactNode }> = ({ name, t, a, b, rate, push = 0.03, pos = "50% 50%", children }) => {
   const as = (ASSETS as Record<string, Asset>)[name];
   if (!as) return <>{children}</>;
   const len = b - a;
-  const grade: React.CSSProperties = { filter: "sepia(.12) contrast(1.05) saturate(.92)" };
+  const grade: React.CSSProperties = { filter: "sepia(.12) contrast(1.05) saturate(.92)", transform: `scale(${CROP[name] ?? 1})`, transformOrigin: pos };
   if (as.kind === "video" && as.dur) {
     const r = rate ?? cl(as.dur / Math.max(0.5, len), 0.6, 1);
     const from = Math.round(a * FPS);
@@ -36,7 +38,7 @@ export const Recon: React.FC<{ name: string; t: number; a: number; b: number; ra
   const u = SOFT(cl((t - a) / Math.max(0.5, len)));
   return (
     <div style={{ position: "absolute", inset: 0, background: "#000", overflow: "hidden" }}>
-      <Img src={img(as.file)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: pos, transform: `scale(${1 + push * u})`, transformOrigin: pos, ...grade }} />
+      <Img src={img(as.file)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: pos, ...grade, transform: `scale(${(CROP[name] ?? 1) * (1 + push * u)})` }} />
       <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 80% 75% at 50% 50%, rgba(0,0,0,0) 55%, rgba(5,3,2,.6) 100%)" }} />
     </div>
   );

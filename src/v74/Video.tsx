@@ -58,6 +58,28 @@ const Merchants: React.FC<{ t: number; at: number; out?: number; stamp?: { text:
   </>
 );
 
+/* the Kabul → Peshawar road: the gamble is lost between Seh Baba and Jagdalak (Dalton p. 2), the loot goes to the Karkachcha caves */
+const AMBUSH_MAP = mapScene([{ t: S(44) - 0.12, lon: 70.4, lat: 34.3, s: 2.6 }, { t: S(45), lon: 69.9, lat: 34.35, s: 3.9, e: SOFT }, { t: S(49), lon: 69.75, lat: 34.36, s: 4.4, e: LIN }], 0.35, (t, P) => (
+  <>
+    <Route P={P} pts={["kabul", "butkhak", "sehbaba", "spot"]} u={ramp(t, S(44) - 0.1, S(45) + 0.2, IO)} red={ramp(t, S(46), S(46) + 0.6)} />
+    <Route P={P} pts={["spot", "jagdalak", "gandamak", "jalalabad", "dakka", "khyber", "jamrud", "peshawar"]} u={1} a={0.35 * (1 - ramp(t, S(46), S(46) + 0.5))} head={false} />
+    <Pin p={P(C.kabul)} t={t} at={W(44, "کابل")} />
+    <Chip {...P(C.kabul)} text="کابل" t={t} at={W(44, "کابل")} an="u" />
+    <Pin p={P(C.peshawar)} t={t} at={W(44, "پیشاور")} />
+    <Chip {...P(C.peshawar)} text="پیشاور" t={t} at={W(44, "پیشاور")} an="u" />
+    <Pin p={P(C.spot)} t={t} at={W(45, "می‌بازن")} red />
+    <Chip {...P(C.spot)} text="کمین · بین سه‌بابا و جگدلک" t={t} at={W(45, "می‌بازن") + 0.2} an="d" red />
+    {/* the loot carried off into the hills */}
+    {(() => { const a = P(C.spot), b = P(C.cave), k = ramp(t, S(48) - 0.1, S(48) + 1.2, IO); return k > 0 && (
+      <svg width={SW} height={SH} style={{ position: "absolute", inset: 0 }}>
+        <path d={`M${a.x},${a.y} Q${(a.x + b.x) / 2 + 60},${(a.y + b.y) / 2} ${lerp(a.x, b.x, k)},${lerp(a.y, b.y, k)}`} fill="none" stroke="rgba(255,110,90,.9)" strokeWidth={4} strokeDasharray="10 9" />
+      </svg>); })()}
+    <Pin p={P(C.cave)} t={t} at={S(48) + 1.1} red />
+    <Chip {...P(C.cave)} text="غار کارکَچه" t={t} at={S(48) + 1.2} an="d" red />
+    {[0, 1, 2].map((i) => { const p = P(C.spot); const k = ramp(t, S(47), S(47) + 0.4); return k > 0 && <div key={i} style={{ position: "absolute", left: p.x - 70 + i * 50, top: p.y - 90, width: 26, height: 26, borderRadius: 13, background: "#FF8A74", opacity: k * (1 - ramp(t, S(48) + 0.6, S(48) + 1.4)), boxShadow: "0 0 12px rgba(255,110,90,.9)" }} />; })}
+  </>
+), { borders: 0.3 });
+
 /* ================= the timeline ================= */
 const LIKE_A = E(77) + 0.15; // runs until the next scene (S(78) − L)
 
@@ -200,26 +222,12 @@ const SCENES: Sc[] = [
             </>
           );
         }, { borders: 0.3, hi: (tt) => [{ id: "afghanistan", a: 0.6, tone: "red" }] })(t) },
-  { a: S(44) - L, el: mapScene([{ t: S(44) - L, lon: 70.4, lat: 34.3, s: 2.6 }, { t: S(45), lon: 69.9, lat: 34.35, s: 3.9, e: SOFT }, { t: S(49), lon: 69.75, lat: 34.36, s: 4.4, e: LIN }], 0.35, (t, P) => (
-    <>
-      <Route P={P} pts={["kabul", "butkhak", "sehbaba", "spot"]} u={ramp(t, S(44) - 0.1, S(45) + 0.2, IO)} red={ramp(t, S(46), S(46) + 0.6)} />
-      <Route P={P} pts={["spot", "jagdalak", "gandamak", "jalalabad", "dakka", "khyber", "jamrud", "peshawar"]} u={1} a={0.35 * (1 - ramp(t, S(46), S(46) + 0.5))} head={false} />
-      <Pin p={P(C.kabul)} t={t} at={W(44, "کابل")} />
-      <Chip {...P(C.kabul)} text="کابل" t={t} at={W(44, "کابل")} an="u" />
-      <Pin p={P(C.peshawar)} t={t} at={W(44, "پیشاور")} />
-      <Chip {...P(C.peshawar)} text="پیشاور" t={t} at={W(44, "پیشاور")} an="u" />
-      <Pin p={P(C.spot)} t={t} at={W(45, "می‌بازن")} red />
-      <Chip {...P(C.spot)} text={`کمین · بین سه‌بابا و جگدلک`} t={t} at={W(45, "می‌بازن") + 0.2} an="d" red />
-      {/* the loot carried off into the hills */}
-      {(() => { const a = P(C.spot), b = P(C.cave), k = ramp(t, S(48) - 0.1, S(48) + 1.2, IO); return k > 0 && (
-        <svg width={SW} height={SH} style={{ position: "absolute", inset: 0 }}>
-          <path d={`M${a.x},${a.y} Q${(a.x + b.x) / 2 + 60},${(a.y + b.y) / 2} ${lerp(a.x, b.x, k)},${lerp(a.y, b.y, k)}`} fill="none" stroke="rgba(255,110,90,.9)" strokeWidth={4} strokeDasharray="10 9" />
-        </svg>); })()}
-      <Pin p={P(C.cave)} t={t} at={S(48) + 1.1} red />
-      <Chip {...P(C.cave)} text="غار کارکَچه" t={t} at={S(48) + 1.2} an="d" red />
-      {[0, 1, 2].map((i) => { const p = P(C.spot); const k = ramp(t, S(47), S(47) + 0.4); return k > 0 && <div key={i} style={{ position: "absolute", left: p.x - 70 + i * 50, top: p.y - 90, width: 26, height: 26, borderRadius: 13, background: "#FF8A74", opacity: k * (1 - ramp(t, S(48) + 0.6, S(48) + 1.4)), boxShadow: "0 0 12px rgba(255,110,90,.9)" }} />; })}
-    </>
-  ), { borders: 0.3 }) },
+  { a: S(44) - L, el: (t: number) => AMBUSH_MAP(t) },
+  // the ambush (user's Flow clip) on «راهزن‌ها می‌ریزن سرشون… تاجرها رو می‌گیرن», then the map again for «بار رو می‌برن»
+  ...(hasRecon("04-ambush") ? [
+    { a: S(46) - L, el: (t: number, a: number, b: number) => <Recon name="04-ambush" t={t} a={a} b={b} /> },
+    { a: S(48) - L, el: (t: number) => AMBUSH_MAP(t) },
+  ] : []),
   { a: S(49) - L, el: (t, a, b) => hasRecon("01-hideout") ? <Recon name="01-hideout" t={t} a={a} b={b} /> : <LanternGold t={t} a={a} b={b} src="real/nemat2.jpg" /> },
 
   /* ---------- 4 · the officer ---------- */
@@ -233,10 +241,9 @@ const SCENES: Sc[] = [
     </>
   ), { borders: 0.25 }) },
   { a: S(54) - L, el: (t, a, b) => <Forces t={t} a={a} b={b + 0.3} x1={W(54, "سپاه") + 0.55} x2={W(55, "گروه") + 0.6} one={S(56)} /> },
-  { a: W(56, "گماشته") + 0.2, el: (t, a, b) => hasRecon("05-officer")
-      ? <Recon name="05-officer" t={t} a={a} b={b} />
-      : <Doc t={t} a={a} b={b} src="doc/page2.jpg" pw={2536} ph={3273} focus={[1300, 1240, 0.82]} focusAt={[a + 0.1, a + 1.6]} head={`دالتن · ${FA(1905)} · صفحه‌ی ۲`}
-          hl={[{ at: a + 1.0, x: 480, y: 1167, w: 1653, h: 52, dur: 1.2 }]} /> },
+  { a: W(56, "گماشته") + 0.2, el: (t, a, b) => <Doc t={t} a={a} b={b} src="doc/page2.jpg" pw={2536} ph={3273} focus={[1300, 1240, 0.82]} focusAt={[a + 0.1, a + 1.6]} head={`دالتن · ${FA(1905)} · صفحه‌ی ۲`}
+          hl={[{ at: a + 1.0, x: 480, y: 1167, w: 1653, h: 52, dur: 1.2 }]} />,
+  },
   { a: S(57) - L, el: (t) => (
     <>
       <Plan t={t} c={{

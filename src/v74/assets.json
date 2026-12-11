@@ -1,10 +1,44 @@
 {
- "01-hideout": null,
- "02-riverbank": null,
- "03-merchants": null,
- "04-ambush": null,
- "05-officer": null,
- "06-goldsmith": null,
- "07-bazaar": null,
- "08-cover": null
+ "01-hideout": {
+  "kind": "video",
+  "file": "01-hideout.mp4",
+  "dur": 8,
+  "still": null
+ },
+ "02-riverbank": {
+  "kind": "video",
+  "file": "02-riverbank.mp4",
+  "dur": 8,
+  "still": null
+ },
+ "03-merchants": {
+  "kind": "video",
+  "file": "03-merchants.mp4",
+  "dur": 8,
+  "still": null
+ },
+ "04-ambush": {
+  "kind": "video",
+  "file": "04-ambush.mp4",
+  "dur": 8,
+  "still": null
+ },
+ "05-officer": {
+  "kind": "video",
+  "file": "05-officer.mp4",
+  "dur": 8,
+  "still": null
+ },
+ "06-goldsmith": {
+  "kind": "still",
+  "file": "06-goldsmith.jpg"
+ },
+ "07-bazaar": {
+  "kind": "still",
+  "file": "07-bazaar.jpg"
+ },
+ "08-cover": {
+  "kind": "still",
+  "file": "08-cover.jpg"
+ }
 }
