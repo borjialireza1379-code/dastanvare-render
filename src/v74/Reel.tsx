@@ -57,7 +57,7 @@ export const V74REEL: React.FC<{ silent?: boolean }> = ({ silent = false }) => {
         <div style={{ display: "inline-block", ...PILL, fontFamily: FA_UI, fontWeight: 900, fontSize: 34, padding: "2px 28px 8px", borderRadius: 999 }}>عجیب‌ترین گنج‌های تاریخ · قسمت ۱</div>
         {/* two lines in one block (padded goldText: never two sibling gold blocks) — one line was wider than the frame */}
         <div style={{ marginTop: 14 }}>
-          <div style={{ display: "inline-block", fontFamily: FA_T, fontWeight: 900, fontSize: 88, lineHeight: 1.22, whiteSpace: "nowrap", ...goldText }}>{FA(3)} نفر<br />در برابر یه دسته راهزن</div>
+          <div style={{ display: "inline-block", fontFamily: FA_T, fontWeight: 900, fontSize: 88, lineHeight: 1.22, whiteSpace: "nowrap", ...goldText }}>سرنوشت عجیب<br />گنج جیحون</div>
         </div>
       </div>
       {/* the film */}
