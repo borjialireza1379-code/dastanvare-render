@@ -27,13 +27,20 @@ export const V74COVER: React.FC = () => (
     )}
     {/* the Flow cover has its armlet right of centre and dark space on the left; the museum photo is placed left */}
     <div style={{ position: "absolute", inset: 0, background: has ? "linear-gradient(270deg, rgba(3,2,1,0) 45%, rgba(3,2,1,.8) 64%, #030201 100%)" : "linear-gradient(90deg, rgba(3,2,1,0) 40%, rgba(3,2,1,.85) 62%, #030201 100%)" }} />
-    {/* a red "fake?" stamp next to the armlet */}
-    <div dir="rtl" style={{ position: "absolute", left: has ? 1240 : 600, top: has ? 330 : 120, transform: "rotate(-14deg)", border: "8px solid rgba(220,40,32,.92)", borderRadius: 16, padding: "0 30px 12px", fontFamily: FA_T, fontWeight: 900, fontSize: 96, color: "rgba(230,50,40,.95)", background: "rgba(10,4,2,.35)" }}>جعلی؟</div>
-    <div dir="rtl" style={{ position: "absolute", ...(has ? { left: 60 } : { right: 70 }), top: 150, width: 820, textAlign: "center" }}>
-      <div style={{ fontFamily: FA_T, fontWeight: 900, fontSize: 250, lineHeight: 1.08, color: "#FFD27A", textShadow: "0 10px 40px rgba(0,0,0,.9)", ...stroke("#120a04", 14) }}>اصل</div>
-      <div style={{ fontFamily: FA_T, fontWeight: 900, fontSize: 130, lineHeight: 1.0, color: "#FFFFFF", ...stroke("#120a04", 10), marginTop: -10 }}>یا</div>
-      <div style={{ fontFamily: FA_T, fontWeight: 900, fontSize: 250, lineHeight: 1.12, color: "#FF3B2F", textShadow: "0 10px 40px rgba(0,0,0,.9)", ...stroke("#120a04", 14) }}>بدل؟</div>
-      <div style={{ marginTop: 18, display: "inline-block", fontFamily: FA_UI, fontWeight: 900, fontSize: 54, color: "#1A0F06", background: "linear-gradient(180deg,#FFE2A6,#F2B860 60%,#C98A3F)", padding: "4px 40px 14px", borderRadius: 999 }}>گنج جیحون</div>
+    {/* user, 2026-12-12: one word «دزدیدنش!» + a red arrow to the gold on the stone (no «جعلی؟», no «اصل یا بدل؟») */}
+    <div dir="rtl" style={{ position: "absolute", left: 40, top: 200, width: 980, textAlign: "center" }}>
+      <div style={{ fontFamily: FA_T, fontWeight: 900, fontSize: 230, lineHeight: 1.15, color: "#FFFFFF", textShadow: "0 0 18px rgba(0,0,0,.95), 0 12px 44px rgba(0,0,0,.9), 6px 6px 0 #120a04, -6px -6px 0 #120a04, 6px -6px 0 #120a04, -6px 6px 0 #120a04" }}>دزدیدنش!</div>
+      <div style={{ marginTop: 26, display: "inline-block", fontFamily: FA_UI, fontWeight: 900, fontSize: 54, color: "#1A0F06", background: "linear-gradient(180deg,#FFE2A6,#F2B860 60%,#C98A3F)", padding: "4px 40px 14px", borderRadius: 999 }}>گنج جیحون</div>
     </div>
+    {/* thick red arrow, curving from under the word down to the armlet (Flow cover: armlet ≈ x 1050–1530, y 600–920) */}
+    <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
+      <defs>
+        <marker id="hd" markerWidth="4" markerHeight="4" refX="2.2" refY="2" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L4,2 L0,4 Z" fill="#FF2A1F" stroke="#120a04" strokeWidth={0.35} />
+        </marker>
+      </defs>
+      <path d={has ? "M760,640 C860,820 960,830 1060,760" : "M760,640 C800,760 760,820 640,760"} fill="none" stroke="#120a04" strokeWidth={46} strokeLinecap="round" />
+      <path d={has ? "M760,640 C860,820 960,830 1060,760" : "M760,640 C800,760 760,820 640,760"} fill="none" stroke="#FF2A1F" strokeWidth={30} strokeLinecap="round" markerEnd="url(#hd)" />
+    </svg>
   </AbsoluteFill>
 );

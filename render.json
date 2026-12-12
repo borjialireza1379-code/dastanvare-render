@@ -1,7 +1,6 @@
 {
-    "comp":  "V74-Silent",
-    "audio":  "public/v74/mix-norm.flac",
-    "name":  "v74-final",
-    "at":  "2026-12-12T01:13:30.1739965Z",
-    "chunks":  16
+ "comp": "V74COVER-Silent",
+ "audio": "public/v74/mix-norm.flac",
+ "name": "v74-cover",
+ "at": "2026-12-12T13:43:46.216Z"
 }
