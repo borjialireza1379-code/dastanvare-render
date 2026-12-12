@@ -1,0 +1,78 @@
+import React from "react";
+import { AbsoluteFill, Audio, OffthreadVideo, staticFile, useCurrentFrame } from "remotion";
+import { FA, FA_T, FA_UI, GOLD, INK, LINES, PILL, cl, goldText, ramp, IO, SOFT } from "./base";
+
+// v74 reel 1 for Instagram (1080×1920): the finished 16:9 film (public/v74/reel1-src.mp4, 0:00–0:59.6 of final.mp4)
+// boxed in the middle, the same film blurred and dark behind it, a hook title above, word captions below (reels are
+// watched muted), and «ادامه‌ی پرونده: یوتیوب اگرلوژی» over the title card at the end. Safe zones: Instagram covers
+// ≈ 220 px at the top and ≈ 380 px at the bottom, the action icons ≈ 140 px on the right in the lower half.
+export const V74REEL_FPS = 30;
+const LEN = 59.6;
+export const V74REEL_FRAMES = Math.round(LEN * 30);
+const W = 1080, VH = Math.round((W * 9) / 16), VT = 640; // the film: 1080×608 at y 640
+const VOICE_END = LINES[18].e;
+
+/* captions: up to 3 words per chunk, never across a sentence; the spoken word turns gold */
+type Wd = { w: string; s: number; e: number };
+const CHUNKS: { s: number; e: number; words: Wd[] }[] = [];
+for (const l of LINES.slice(0, 19)) {
+  for (let i = 0; i < l.words.length; i += 3) {
+    const ws = l.words.slice(i, i + 3);
+    CHUNKS.push({ s: ws[0].s, e: ws[ws.length - 1].e, words: ws });
+  }
+}
+CHUNKS.forEach((c, i) => { const n = CHUNKS[i + 1]; c.e = n ? Math.min(n.s, c.e + 0.6) : c.e + 0.6; });
+
+const Captions: React.FC<{ t: number }> = ({ t }) => {
+  const c = CHUNKS.find((x) => t >= x.s - 0.05 && t < x.e);
+  if (!c) return null;
+  const k = ramp(t, c.s - 0.05, c.s + 0.12);
+  return (
+    <div dir="rtl" style={{ position: "absolute", left: 70, right: 150, top: VT + VH + 90, textAlign: "center", opacity: k, transform: `translateY(${(1 - k) * 10}px)` }}>
+      {c.words.map((w, i) => (
+        <span key={i} style={{
+          fontFamily: FA_T, fontWeight: 900, fontSize: 74, lineHeight: 1.35, margin: "0 10px", whiteSpace: "nowrap",
+          color: t >= w.s ? GOLD : INK, textShadow: "0 0 14px rgba(0,0,0,.95), 0 5px 18px rgba(0,0,0,.9), 3px 3px 0 #120a04, -3px -3px 0 #120a04",
+        }}>{w.w}</span>
+      ))}
+    </div>
+  );
+};
+
+export const V74REEL: React.FC<{ silent?: boolean }> = ({ silent = false }) => {
+  const f = useCurrentFrame();
+  const t = f / 30;
+  const src = staticFile("v74/reel1-src.mp4");
+  const kt = ramp(t, 0.2, 1.0, SOFT);
+  const end = ramp(t, VOICE_END + 0.4, VOICE_END + 1.2, SOFT);
+  return (
+    <AbsoluteFill style={{ background: "#050302" }}>
+      {/* the same film, blurred and dark, filling the 9:16 */}
+      <AbsoluteFill style={{ overflow: "hidden" }}>
+        <OffthreadVideo src={src} muted style={{ position: "absolute", height: 1920, width: 3413, left: (W - 3413) / 2, top: 0, objectFit: "cover", filter: "blur(38px) brightness(.38) saturate(.85)", transform: "scale(1.08)" }} />
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(5,3,2,.55) 0%, rgba(5,3,2,.15) 35%, rgba(5,3,2,.15) 65%, rgba(5,3,2,.7) 100%)" }} />
+      </AbsoluteFill>
+      {/* hook title above the film */}
+      <div dir="rtl" style={{ position: "absolute", left: 60, right: 60, top: 300, textAlign: "center", opacity: kt, transform: `translateY(${(1 - kt) * 12}px)` }}>
+        <div style={{ display: "inline-block", ...PILL, fontFamily: FA_UI, fontWeight: 900, fontSize: 34, padding: "2px 28px 8px", borderRadius: 999 }}>عجیب‌ترین گنج‌های تاریخ · قسمت ۱</div>
+        <div style={{ marginTop: 16, height: 132 }}>
+          <div style={{ display: "inline-block", fontFamily: FA_T, fontWeight: 900, fontSize: 92, lineHeight: 1.25, whiteSpace: "nowrap", ...goldText }}>{FA(3)} نفر در برابر یه دسته راهزن</div>
+        </div>
+      </div>
+      {/* the film */}
+      <div style={{ position: "absolute", left: 0, top: VT, width: W, height: VH, overflow: "hidden", boxShadow: "0 0 0 2px rgba(242,184,96,.6), 0 30px 70px rgba(0,0,0,.75)" }}>
+        <OffthreadVideo src={src} muted style={{ width: W, height: VH }} />
+      </div>
+      <Captions t={t} />
+      {/* end: send them to the full episode */}
+      {end > 0 && (
+        <div dir="rtl" style={{ position: "absolute", left: 80, right: 80, top: VT + VH + 110, textAlign: "center", opacity: end, transform: `translateY(${(1 - end) * 14}px)` }}>
+          <div style={{ fontFamily: FA_T, fontWeight: 900, fontSize: 66, lineHeight: 1.4, color: INK, textShadow: "0 4px 18px rgba(0,0,0,.9)" }}>ادامه‌ی پرونده:</div>
+          <div style={{ display: "inline-block", marginTop: 10, fontFamily: FA_T, fontWeight: 900, fontSize: 72, lineHeight: 1.3, padding: "4px 44px 14px", borderRadius: 26, background: "linear-gradient(180deg,#E8584A,#C0302A 60%,#8A1A16)", color: "#FFF4EA", boxShadow: "0 12px 30px rgba(0,0,0,.6)" }}>یوتیوب اگرلوژی</div>
+        </div>
+      )}
+      <div style={{ position: "absolute", inset: 0, background: "#000", opacity: cl((t - (LEN - 0.5)) / 0.5) * IO(1) }} />
+      {!silent && <Audio src={staticFile("v74/reel1-mix-norm.wav")} />}
+    </AbsoluteFill>
+  );
+};

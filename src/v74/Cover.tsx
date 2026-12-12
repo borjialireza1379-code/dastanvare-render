@@ -11,7 +11,6 @@ export const V74COVER_FRAMES = 2;
 const COVER = (ASSETS as unknown as Record<string, { file: string } | null>)["08-cover"];
 const has = !!COVER;
 
-const stroke = (c: string, w: number) => ({ WebkitTextStroke: `${w}px ${c}`, paintOrder: "stroke fill" as const });
 
 export const V74COVER: React.FC = () => (
   <AbsoluteFill style={{ background: "#050302", overflow: "hidden" }}>
