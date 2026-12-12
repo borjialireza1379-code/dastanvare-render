@@ -48,15 +48,18 @@ const Captions: React.FC<{ t: number }> = ({ t }) => {
   const c = CHUNKS.find((x) => t >= x.s - 0.05 && t < x.e);
   if (!c) return null;
   const k = ramp(t, c.s - 0.05, c.s + 0.12);
+  // one line always: long chunks (> 20 letters) get a smaller size instead of wrapping one word onto a 2nd line
+  const L = c.words.reduce((q, x) => q + x.w.length + 1, -1);
+  const fs = L > 20 ? Math.max(56, Math.round(74 * 20 / L)) : 74;
   return (
-    <div dir="rtl" style={{ position: "absolute", left: 70, right: 150, top: VT + VH + 90, textAlign: "center", fontFamily: FA_T, fontWeight: 900, fontSize: 74, lineHeight: 1.35, opacity: k, transform: `translateY(${(1 - k) * 10}px)` }}>
+    <div dir="rtl" style={{ position: "absolute", left: 60, right: 140, top: VT + VH + 90, textAlign: "center", fontFamily: FA_T, fontWeight: 900, fontSize: fs, lineHeight: 1.35, whiteSpace: "nowrap", opacity: k, transform: `translateY(${(1 - k) * 10}px)` }}>
       {/* a REAL space between the word spans: without it Chrome joins the last letter of one word to the next word
           («یہ دستہ», «طلاي» — QC 2026-12-12) */}
       {c.words.map((w, i) => (
         <React.Fragment key={i}>
           {i > 0 && " "}
           <span style={{
-            fontFamily: FA_T, fontWeight: 900, fontSize: 74, lineHeight: 1.35, whiteSpace: "nowrap",
+            fontFamily: FA_T, fontWeight: 900, fontSize: fs, lineHeight: 1.35, whiteSpace: "nowrap",
             color: t >= w.s ? GOLD : INK, textShadow: "0 0 14px rgba(0,0,0,.95), 0 5px 18px rgba(0,0,0,.9), 3px 3px 0 #120a04, -3px -3px 0 #120a04",
           }}>{w.w}</span>
         </React.Fragment>
