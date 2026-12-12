@@ -53,10 +53,11 @@ export const V74REEL: React.FC<{ silent?: boolean }> = ({ silent = false }) => {
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(5,3,2,.55) 0%, rgba(5,3,2,.15) 35%, rgba(5,3,2,.15) 65%, rgba(5,3,2,.7) 100%)" }} />
       </AbsoluteFill>
       {/* hook title above the film */}
-      <div dir="rtl" style={{ position: "absolute", left: 60, right: 60, top: 300, textAlign: "center", opacity: kt, transform: `translateY(${(1 - kt) * 12}px)` }}>
+      <div dir="rtl" style={{ position: "absolute", left: 60, right: 60, top: 250, textAlign: "center", opacity: kt, transform: `translateY(${(1 - kt) * 12}px)` }}>
         <div style={{ display: "inline-block", ...PILL, fontFamily: FA_UI, fontWeight: 900, fontSize: 34, padding: "2px 28px 8px", borderRadius: 999 }}>عجیب‌ترین گنج‌های تاریخ · قسمت ۱</div>
-        <div style={{ marginTop: 16, height: 132 }}>
-          <div style={{ display: "inline-block", fontFamily: FA_T, fontWeight: 900, fontSize: 92, lineHeight: 1.25, whiteSpace: "nowrap", ...goldText }}>{FA(3)} نفر در برابر یه دسته راهزن</div>
+        {/* two lines in one block (padded goldText: never two sibling gold blocks) — one line was wider than the frame */}
+        <div style={{ marginTop: 14 }}>
+          <div style={{ display: "inline-block", fontFamily: FA_T, fontWeight: 900, fontSize: 88, lineHeight: 1.22, whiteSpace: "nowrap", ...goldText }}>{FA(3)} نفر<br />در برابر یه دسته راهزن</div>
         </div>
       </div>
       {/* the film */}
