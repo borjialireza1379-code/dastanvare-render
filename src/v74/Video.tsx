@@ -4,7 +4,7 @@ import {
   Desk, Dust, E, FA, FAN, FA_T, FA_UI, FPS, GOLD, GoldLine, Grain, INK, IO, LIN, Leader, MuseumShot, OUT, Pill, Print, S, SH, SOFT, SW, Stamp, Suspect, TOTAL, W,
   cl, goldText, img, lerp, ramp,
 } from "./base";
-import { C, Chip, MapBase, MapWord, Pin, ROUTE, Route, camAt, viewOf, type Key } from "./map";
+import { C, Chip, MapBase, MapWord, Pin, ROUTE, Ring, Route, camAt, viewOf, type Key } from "./map";
 import { Plan } from "./plan";
 import { BankCut, Bench, CaseFile, CommentIcon, Compare, Coins, Doc, Duel, Forces, IdCard, LanternGold, LikeSub, Questions, Recon, TitleCard, Wall, hasRecon } from "./scenes";
 
@@ -85,7 +85,7 @@ const LIKE_A = E(77) + 0.15; // runs until the next scene (S(78) − L)
 
 const SCENES: Sc[] = [
   /* ---------- 1 · midnight ---------- */
-  { a: 0, el: mapScene([{ t: 0, lon: 68.4, lat: 35.4, s: 1.45 }, { t: S(3), lon: 69.58, lat: 34.38, s: 3.8, e: SOFT }], 1, (t, P) => (
+  { a: 0, el: mapScene([{ t: 0, lon: 68.4, lat: 35.4, s: 1.45 }, { t: S(3), lon: 69.58, lat: 34.38, s: 3.8, e: SOFT }], 0.6, (t, P) => (
     <>
       <Pin p={P(C.cave)} t={t} at={S(2) + 0.1} red />
       <Chip {...P(C.cave)} text="نیمه‌شب" t={t} at={S(2) + 0.2} an="u" big red />
@@ -98,16 +98,15 @@ const SCENES: Sc[] = [
   { a: S(4) - L, el: (t, a, b) => (
     <>
       {shot("real/armlet.jpg", { box: [SW / 2 - 540, 0, 1080, SH] })(t, a, b)}
-      <GoldLine t={t} at={W(5, "دو")} text={`${FA(2400)} سال پیش`} fs={92} x={250} y={SH * 0.42} align="c" />
-      <GoldLine t={t} at={W(5, "هخامنشی")} text="هخامنشی" fs={110} x={SW - 260} y={SH * 0.58} />
+      <GoldLine t={t} at={W(5, "دو")} text={`${FA(2400)} سال پیش`} fs={80} x={330} y={SH * 0.42} align="c" />
+      <GoldLine t={t} at={W(5, "هخامنشی")} text="هخامنشی" fs={100} x={SW - 300} y={SH * 0.58} />
     </>
   ) },
-  { a: S(6) - L, el: (t, a, b) => hasRecon("01-hideout")
-      ? <Recon name="01-hideout" t={t + 4} a={a} b={b + 4} />
-      : <Plan t={t} c={{ in: a - 5, bandits: a - 5, gold: a - 5, zoom: [a, b, 1.1, 1030, 600], hiItems: [[a + 0.3, "gold"]] }} /> },
+  // «راهزن‌ها دارن تقسیمش می‌کنن» on the plan; the knife on the scabbard (Flow clip, from 2.8 s) right on «تیکه‌تیکه»
+  { a: S(6) - L, el: (t, a, b) => <Plan t={t} c={{ in: a - 5, bandits: a - 5, gold: a - 5, zoom: [a, b, 1.1, 1030, 600], hiItems: [[a + 0.3, "gold"]] }} /> },
   { a: S(7) - L, el: (t, a, b) => (
     <>
-      <LanternGold t={t} a={a} b={b} />
+      {hasRecon("01-hideout") ? <Recon name="01-hideout" t={t} a={a} b={b} offset={2.8} /> : <LanternGold t={t} a={a} b={b} />}
       <Stamp x={SW - 330} y={SH - 200} text="تیکه‌تیکه" t={t} at={W(8, "تیکه‌تیکه")} fs={64} rot={-8} />
     </>
   ) },
@@ -147,18 +146,16 @@ const SCENES: Sc[] = [
   { a: S(23) - L, el: (t, a, b) => (
     <>
       {hasRecon("02-riverbank") ? <Recon name="02-riverbank" t={t} a={a} b={b} /> : <BankCut t={t} fall={W(23, "می‌ریزه") - 0.3} glint={W(24, "برق") - 0.1} many={S(27) - 0.1} />}
-      <GoldLine t={t} at={S(25)} text="طلا" fs={140} x={SW * 0.28} y={SH * 0.3} out={S(26) + 0.05} />
-      <GoldLine t={t} at={W(26, "یه")} text={FA(1)} fs={150} x={SW * 0.2} y={SH * 0.3} out={W(26, "دو")} />
-      <GoldLine t={t} at={W(26, "دو")} text={FA(2)} fs={150} x={SW * 0.2} y={SH * 0.3} out={S(27)} />
-      <GoldLine t={t} at={S(27)} text="صدها تیکه" fs={130} x={SW * 0.28} y={SH * 0.3} />
+      {/* over the darker water, not the bright sky of the clip */}
+      <GoldLine t={t} at={S(25)} text="طلا" fs={140} x={SW * 0.28} y={SH * 0.56} out={S(26) + 0.05} />
+      <GoldLine t={t} at={W(26, "یه")} text={FA(1)} fs={150} x={SW * 0.22} y={SH * 0.56} out={W(26, "دو")} />
+      <GoldLine t={t} at={W(26, "دو")} text={FA(2)} fs={150} x={SW * 0.22} y={SH * 0.56} out={S(27)} />
+      <GoldLine t={t} at={S(27)} text="صدها تیکه" fs={130} x={SW * 0.3} y={SH * 0.56} />
     </>
   ) },
   { a: S(28) - L, el: mapScene([{ t: S(28) - L, lon: 69.2, lat: 37.1, s: 3.1 }, { t: S(31), lon: 69.15, lat: 37.08, s: 3.5, e: LIN }], 0, (t, P) => (
     <>
-      {(() => { const p = P(C.find), k = ramp(t, S(28), S(28) + 1); return k > 0 && (
-        <svg width={SW} height={SH} style={{ position: "absolute", inset: 0 }}>
-          <circle cx={p.x} cy={p.y} r={70 + 90 * k} fill="rgba(255,214,140,.08)" stroke="rgba(255,214,140,.7)" strokeWidth={2.5} strokeDasharray="10 9" strokeDashoffset={-t * 14} />
-        </svg>); })()}
+      <Ring p={P(C.find)} t={t} at={S(28)} r={170} />
       <Pin p={P(C.find)} t={t} at={S(28)} />
       <CaseFile t={t} a={S(28) - 0.05} b={1e9} title="کشف گنج" x={1010} w={830} h={560} rows={[
         { label: "کاشف", at: S(29), v: "مردم همون اطراف" },
@@ -184,7 +181,7 @@ const SCENES: Sc[] = [
   ), { rivers: () => 0.6, borders: 0.25 }) },
 
   /* ---------- 3 · the gamble ---------- */
-  { a: S(35) - L, el: mapScene([{ t: S(35) - L, lon: 66, lat: 38, s: 1.6 }, { t: S(36) + 0.4, lon: 70.5, lat: 31.5, s: 0.95, e: IO }, { t: S(38), lon: 70.5, lat: 31.5, s: 0.95, e: LIN }, { t: S(39), lon: 69, lat: 33.6, s: 1.25, e: SOFT }], 0, (t, P) => (
+  { a: S(35) - L, el: mapScene([{ t: S(35) - L, lon: 66, lat: 38, s: 1.6 }, { t: S(36) + 0.4, lon: 70.5, lat: 33.4, s: 0.95, e: IO }, { t: S(38), lon: 70.5, lat: 33.4, s: 0.95, e: LIN }, { t: S(39), lon: 69, lat: 34.2, s: 1.25, e: SOFT }], 0, (t, P) => (
     <>
       <Pin p={P(C.bukhara)} t={t} at={S(35) - 0.3} />
       <Chip {...P(C.bukhara)} text="بخارا" t={t} at={S(35) - 0.3} an="u" />
@@ -193,7 +190,7 @@ const SCENES: Sc[] = [
           <defs><marker id="ah" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="rgba(255,214,140,.95)" /></marker></defs>
           <line x1={a.x} y1={a.y} x2={lerp(a.x, b.x, k)} y2={lerp(a.y, b.y, k)} stroke="rgba(255,214,140,.9)" strokeWidth={5} strokeDasharray="16 10" markerEnd="url(#ah)" />
         </svg>); })()}
-      <MapWord {...P([78.5, 24.5])} text="هند انگلیس" t={t} at={S(37)} fs={78} />
+      <MapWord {...P([76.5, 28.6])} text="هند انگلیس" t={t} at={S(37)} fs={78} />
       <MapWord {...P([66.2, 33.6])} text="افغانستان" t={t} at={W(38, "افغانستان")} fs={78} color="#FFB09E" />
     </>
   ), { hi: (t) => [{ id: "india", a: ramp(t, S(37), S(37) + 0.6), tone: "rose" }, { id: "afghanistan", a: ramp(t, W(38, "افغانستان"), W(38, "افغانستان") + 0.5), tone: "red" }], borders: 0.3 }) },
@@ -353,14 +350,15 @@ const SCENES: Sc[] = [
     </div>
   ) },
   { a: S(84) - L, el: (t, a, b) => {
+    // one armlet becomes two: the original slides right, its copy appears on the left (no overlap)
     const k2 = ramp(t, W(86, "دو") - 0.2, W(86, "دو") + 0.9, SOFT);
     return (
       <div style={{ position: "absolute", inset: 0, background: "#050302" }}>
         <Suspect t={t} at={a + 0.05} x={110} y={140} w={420} name="دلال‌ها" role="راولپندی" silhouette out={S(85) + 0.2} nameFs={56} />
-        <div style={{ position: "absolute", left: lerp(SW / 2 - 450, 560, k2), top: 90, width: 900, height: 900, opacity: ramp(t, S(85) - 0.2, S(85) + 0.4) }}>
+        <div style={{ position: "absolute", left: lerp(SW / 2 - 450, 990, k2), top: 90, width: 900, height: 900, opacity: ramp(t, S(85) - 0.2, S(85) + 0.4) }}>
           <MuseumShot t={t} a={S(85)} b={b} src="real/armlet.jpg" fit="contain" box={[0, 0, 900, 900]} drift={[0, 0, 0.02]} />
         </div>
-        {k2 > 0 && <div style={{ position: "absolute", left: lerp(SW / 2 - 450, 560, k2) - 500 * k2, top: 90, width: 900, height: 900, opacity: k2 * 0.95, filter: "saturate(1.5) hue-rotate(5deg) contrast(.85) brightness(1.05)" }}>
+        {k2 > 0 && <div style={{ position: "absolute", left: lerp(SW / 2 - 450, 30, k2), top: 90, width: 900, height: 900, opacity: k2 * 0.95, filter: "saturate(1.5) hue-rotate(5deg) contrast(.85) brightness(1.05)" }}>
           <MuseumShot t={t} a={S(85)} b={b} src="real/armlet.jpg" fit="contain" box={[0, 0, 900, 900]} drift={[0, 0, 0.02]} />
         </div>}
         <GoldLine t={t} at={W(86, "دو") + 0.2} text={`چرا ${FA(2)} تا نباشه؟`} fs={84} y={SH - 80} />
@@ -377,7 +375,7 @@ const SCENES: Sc[] = [
   { a: S(93) - L, el: (t, a, b) => (
     <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, #22150a 0%, #0b0705 75%)" }}>
       <Suspect t={t} at={a + 0.05} x={SW / 2 - 240} y={110} w={480} name="آگوستوس فرانکس" latin="Sir A. W. Franks" role="کارشناس موزه‌ی بریتانیا" src="real/franks.jpg" pos="50% 30%" nameFs={46} />
-      <Stamp x={SW / 2 + 280} y={640} text="بدل‌ها رو خرید" t={t} at={S(95)} tone="red" fs={58} rot={-9} />
+      <Stamp x={SW / 2 + 400} y={800} text="بدل‌ها رو خرید" t={t} at={S(95)} tone="red" fs={58} rot={-9} />
       <GoldLine t={t} at={S(93) + 0.2} text="عجیب‌ترین حرکت پرونده" fs={60} y={60} out={S(95)} />
     </div>
   ) },
@@ -403,7 +401,7 @@ const SCENES: Sc[] = [
       hl={[{ at: S(107) + 0.1, x: 1485, y: 2010, w: 671, h: 50, dur: 0.6 }, { at: S(107) + 0.7, x: 1272, y: 2061, w: 884, h: 50, dur: 0.8 }, { at: S(107) + 1.5, x: 1272, y: 2112, w: 243, h: 50, dur: 0.4 }]}
       caption={{ at: S(107) + 0.2, text: <>«این گنج از <span style={{ color: GOLD }}>جاهای بدنامی</span> گذشته»</> }} />
   ) },
-  { a: S(108) - L, el: (t, a, b) => <Duel t={t} a={a} b={b} left={W(108, "اسکار")} right={S(109)} open={S(111)} /> },
+  { a: S(108) - L, el: (t, a, b) => <Duel t={t} a={a} b={b} left={S(108) + 0.2} leftQuote={W(108, "بخش") - 0.1} right={S(109)} open={S(111)} /> },
 
   /* ---------- 6 · the treasure ---------- */
   { a: S(112) - L, el: (t, a, b) => {
@@ -445,7 +443,7 @@ const SCENES: Sc[] = [
   { a: S(119) - L, el: (t, a, b) => (
     <>
       {shot("real/dyn2.jpg", { fit: "contain", box: [SW / 2 - 470, 0, 940, SH], drift: [0, -10, 0.03] })(t, a, b)}
-      <Stamp x={SW - 330} y={300} text="شاه" t={t} at={W(119, "پادشاه") + 0.2} fs={66} rot={-8} />
+      <Stamp x={SW - 330} y={300} text="نه برای شاه" t={t} at={W(119, "پادشاه") + 0.2} fs={58} rot={-8} />
       <GoldLine t={t} at={S(120)} text="نذری" fs={120} x={330} y={SH * 0.45} />
       <Chip x={330} y={SH * 0.45 + 120} text="هدیه برای یه معبد" t={t} at={W(121, "معبد") - 0.2} an="c" />
     </>
@@ -465,7 +463,7 @@ const SCENES: Sc[] = [
   { a: S(127) - L, el: (t, a, b) => shot("real/gallery.jpg", { fit: "cover", drift: [0, 0, 0.03] })(t, a, b) },
   { a: S(128) - L, el: (t, a, b) => (
     <>
-      <Coins t={t} a={a} b={b} c200={S(129)} c1500={W(130, "هزار")} lose={W(131, "غیب") - 0.6} />
+      <Coins t={t} a={a} b={b} c200={S(129)} c1500={W(130, "هزار")} lose={S(131) + 0.3} />
       <Chip x={420} y={160} text={`حدود ${FA(180)} شیء`} t={t} at={S(128) + 0.1} an="c" big out={S(130)} />
     </>
   ) },
@@ -480,7 +478,7 @@ const SCENES: Sc[] = [
       <GoldLine t={t} at={S(135)} text="هیچ‌کس نمی‌دونه" fs={80} y={SH - 100} />
     </>
   ), { borders: 0.3 }) },
-  { a: S(136) - L, el: mapScene([{ t: S(136) - L, lon: 40, lat: 45, s: 0.6 }, { t: S(137), lon: 36, lat: 46, s: 0.5, e: SOFT }, { t: S(139), lon: 36, lat: 46, s: 0.47, e: LIN }], 0, (t, P) => {
+  { a: S(136) - L, el: mapScene([{ t: S(136) - L, lon: 50, lat: 44, s: 0.6 }, { t: S(137), lon: 34.5, lat: 45, s: 0.43, e: SOFT }, { t: S(139), lon: 34.5, lat: 45, s: 0.43, e: LIN }], 0, (t, P) => {
       const lo = P(C.london), du = P(C.dushanbe), k = ramp(t, W(137, "فرستاد") - 0.3, W(137, "فرستاد") + 1.6, IO);
       return (
         <>

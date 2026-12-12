@@ -12,23 +12,25 @@ export const hasRecon = (name: string) => !!(ASSETS as Record<string, Asset>)[na
 /** plays the clip slowed to fill the slot (≤ 1×), holds its last frame; stills get a slow push */
 // per-shot crop: 02 has a film-frame border, 05 a tiny mark in the top-right corner
 const CROP: Record<string, number> = { "02-riverbank": 1.06, "05-officer": 1.08 };
-export const Recon: React.FC<{ name: string; t: number; a: number; b: number; rate?: number; push?: number; pos?: string; children?: React.ReactNode }> = ({ name, t, a, b, rate, push = 0.03, pos = "50% 50%", children }) => {
+export const Recon: React.FC<{ name: string; t: number; a: number; b: number; rate?: number; push?: number; pos?: string; offset?: number; children?: React.ReactNode }> = ({ name, t, a, b, rate, push = 0.03, pos = "50% 50%", offset = 0, children }) => {
   const as = (ASSETS as Record<string, Asset>)[name];
   if (!as) return <>{children}</>;
   const len = b - a;
   const grade: React.CSSProperties = { filter: "sepia(.12) contrast(1.05) saturate(.92)", transform: `scale(${CROP[name] ?? 1})`, transformOrigin: pos };
   if (as.kind === "video" && as.dur) {
-    const r = rate ?? cl(as.dur / Math.max(0.5, len), 0.6, 1);
+    const rest = Math.max(0.5, as.dur - offset);
+    const r = rate ?? cl(rest / Math.max(0.5, len), 0.6, 1);
     const from = Math.round(a * FPS);
-    const playable = Math.floor((as.dur / r) * FPS) - 2;
+    const playable = Math.floor((rest / r) * FPS) - 2;
     const local = Math.round((t - a) * FPS);
+    const sf = Math.round(offset * FPS);
     return (
       <div style={{ position: "absolute", inset: 0, background: "#000", overflow: "hidden" }}>
         <Sequence from={from} layout="none">
           {local < playable ? (
-            <OffthreadVideo src={img(as.file)} muted playbackRate={r} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: pos, ...grade }} />
+            <OffthreadVideo src={img(as.file)} muted playbackRate={r} startFrom={sf} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: pos, ...grade }} />
           ) : (
-            <Freeze frame={playable - 1}><OffthreadVideo src={img(as.file)} muted playbackRate={r} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: pos, ...grade }} /></Freeze>
+            <Freeze frame={playable - 1}><OffthreadVideo src={img(as.file)} muted playbackRate={r} startFrom={sf} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: pos, ...grade }} /></Freeze>
           )}
         </Sequence>
         <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 80% 75% at 50% 50%, rgba(0,0,0,0) 55%, rgba(5,3,2,.6) 100%)" }} />
@@ -217,7 +219,7 @@ export const Forces: React.FC<{ t: number; a: number; b: number; x1: number; x2:
   const ko = ramp(t, one, one + 0.6);
   return (
     <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, #22150a 0%, #0b0705 75%)", opacity: k }}>
-      <div dir="rtl" style={{ position: "absolute", left: 0, right: 0, top: 170, display: "flex", justifyContent: "center", gap: 70, opacity: 1 - 0.75 * ko }}>
+      <div dir="rtl" style={{ position: "absolute", left: 0, right: 0, top: 120, display: "flex", justifyContent: "center", gap: 70, opacity: 1 - 0.75 * ko, transform: "scale(1.45)", transformOrigin: "50% 0%" }}>
         <div style={{ opacity: ramp(t, a, a + 0.5) }}>{box("سپاه", x1, <Soldiers n={40} cols={10} s={0.8} />)}</div>
         <div style={{ opacity: ramp(t, x1 + 0.2, x1 + 0.7) }}>{box("گروه سرباز", x2, <Soldiers n={12} cols={6} s={0.9} />)}</div>
       </div>
@@ -349,24 +351,25 @@ export const Wall: React.FC<{ t: number; a: number; b: number; doubt: number; do
 };
 
 /* ---------- two opposite quote cards ---------- */
-export const Duel: React.FC<{ t: number; a: number; b: number; left: number; right: number; open: number }> = ({ t, a, b, left, right, open }) => {
+export const Duel: React.FC<{ t: number; a: number; b: number; left: number; leftQuote: number; right: number; open: number }> = ({ t, a, b, left, leftQuote, right, open }) => {
   const k = ramp(t, a, a + 0.5) * (1 - ramp(t, b - 0.3, b, IO));
-  const card = (x: number, at: number, who: string, year: string, quote: string, red: boolean) => {
-    const kk = ramp(t, at, at + 0.6);
+  const card = (x: number, at: number, qAt: number, who: string, sub: string, year: string, quote: string, red: boolean) => {
+    const kk = ramp(t, at, at + 0.6), kq = ramp(t, qAt, qAt + 0.8, LIN);
     return (
-      <CardShell x={x} y={230} w={760} h={520} k={kk} from={red ? "r" : "l"} sweep={ramp(t, at, at + 1.4, LIN)}>
+      <CardShell x={x} y={230} w={760} h={560} k={kk} from={red ? "r" : "l"} sweep={ramp(t, at, at + 1.4, LIN)}>
         <div dir="rtl" style={{ position: "absolute", left: 44, right: 44, top: 44 }}>
           <Pill text={year} fs={30} red={red} />
           <div style={{ marginTop: 14, fontFamily: FA_T, fontWeight: 900, fontSize: 60, lineHeight: 1.3, color: red ? "#FFB09E" : GOLD }}>{who}</div>
-          <div style={{ marginTop: 26, fontFamily: FA_T, fontWeight: 900, fontSize: 52, lineHeight: 1.5, color: INK }}>«{quote}»</div>
+          <div style={{ fontFamily: FA_UI, fontWeight: 700, fontSize: 32, color: "rgba(251,235,203,.75)" }}>{sub}</div>
+          <div style={{ marginTop: 26, fontFamily: FA_T, fontWeight: 900, fontSize: 52, lineHeight: 1.5, color: INK, clipPath: `inset(-20% -2% -20% ${(1 - kq) * 100}%)` }}>«{quote}»</div>
         </div>
       </CardShell>
     );
   };
   return (
     <div style={{ position: "absolute", inset: 0, opacity: k, background: "radial-gradient(ellipse at 50% 45%, #22150a 0%, #0b0705 75%)" }}>
-      {card(1060, left, "اسکار موسکارلا", "۲۰۰۳", "بخش زیادی از گنج جیحون جعلیه", true)}
-      {card(100, right, "موزه‌ی بریتانیا", "جواب", "بیشترش اصله", false)}
+      {card(1060, left, leftQuote, "اسکار موسکارلا", "شکارچی عتیقه‌های جعلی", FA(2003), "بخش زیادی از گنج جیحون جعلیه", true)}
+      {card(100, right, right + 0.3, "موزه‌ی بریتانیا", "جان کرتیس و همکارانش", "جواب", "بیشترش اصله", false)}
       <svg width={SW} height={SH} style={{ position: "absolute", inset: 0, opacity: ramp(t, right + 0.6, right + 1.2) }}>
         <path d="M960,200 L940,330 L985,420 L935,540 L980,640 L950,800" fill="none" stroke="rgba(242,184,96,.75)" strokeWidth={4} />
       </svg>
@@ -499,7 +502,7 @@ export const Questions: React.FC<{ t: number; a: number; b: number; q: [number, 
           </div>
         </div>
       </CardShell>
-      <Stamp x={1560} y={190} text="باز" t={t} at={open} fs={70} rot={8} />
+      <Stamp x={1010} y={250} text="باز" t={t} at={open} fs={70} rot={8} />
     </div>
   );
 };

@@ -72,8 +72,9 @@ export const MapBase: React.FC<{ cam: Cam; night?: number; hi?: { id: keyof type
           <Img src={staticFile("v74/map.jpg")} style={{ position: "absolute", left: 0, top: 0, width: MAP_W, height: MAP_H, maxWidth: "none" }} />
           {regA > 0.01 && (
             <Img src={staticFile("v74/region.jpg")} style={{
-              position: "absolute", left: REG.x, top: REG.y, width: REG.w, height: REG.h, maxWidth: "none", opacity: regA, filter: "brightness(.9) saturate(.92) contrast(1.02)",
-              WebkitMaskImage: "linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent), linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent)",
+              // graded down to the Blue Marble tone and feathered wide so the patch edge does not show (QC 2026-12-12)
+              position: "absolute", left: REG.x, top: REG.y, width: REG.w, height: REG.h, maxWidth: "none", opacity: regA, filter: "brightness(.84) saturate(.86) contrast(1.0)",
+              WebkitMaskImage: "linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent), linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent)",
               WebkitMaskComposite: "source-in", maskComposite: "intersect",
             }} />
           )}
@@ -118,22 +119,34 @@ export const Route: React.FC<{ P: (ll: LL) => Pt; pts: string[]; u: number; a?: 
   const col = red > 0 ? `rgb(${Math.round(lerp(255, 230, red))},${Math.round(lerp(214, 70, red))},${Math.round(lerp(140, 60, red))})` : "rgb(255,214,140)";
   return (
     <svg width={SW} height={SH} style={{ position: "absolute", left: 0, top: 0, opacity: a, pointerEvents: "none" }}>
-      <path d={d} fill="none" stroke={col} strokeOpacity={0.35} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" style={{ filter: "blur(5px)" }} />
-      <path d={d} fill="none" stroke={col} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={dash ? "14 10" : undefined} />
-      {head && u < 0.999 && <circle cx={hx} cy={hy} r={8} fill="#FFF4D6" style={{ filter: `drop-shadow(0 0 8px ${col})` }} />}
+      <path d={d} fill="none" stroke="rgba(10,6,3,.55)" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={d} fill="none" stroke={col} strokeOpacity={0.4} strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" style={{ filter: "blur(6px)" }} />
+      <path d={d} fill="none" stroke={col} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={dash ? "18 11" : undefined} />
+      {head && u < 0.999 && <circle cx={hx} cy={hy} r={10} fill="#FFF4D6" style={{ filter: `drop-shadow(0 0 10px ${col})` }} />}
     </svg>
   );
 };
 
 /** map pin: gold (or red) dot with one slow pulse at its arrival */
-export const Pin: React.FC<{ p: Pt; t: number; at: number; red?: boolean; out?: number; r?: number }> = ({ p, t, at, red, out = 1e9, r = 9 }) => {
+/** a dashed "somewhere here" ring (the find site has no exact spot) */
+export const Ring: React.FC<{ p: Pt; t: number; at: number; r?: number }> = ({ p, t, at, r = 150 }) => {
+  const k = ramp(t, at, at + 1, SOFT);
+  if (k <= 0.01) return null;
+  return (
+    <svg width={SW} height={SH} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
+      <circle cx={p.x} cy={p.y} r={r * (0.45 + 0.55 * k)} fill="rgba(255,214,140,.10)" stroke="rgba(255,226,160,.85)" strokeWidth={3} strokeDasharray="12 10" strokeDashoffset={-t * 12} opacity={k} />
+    </svg>
+  );
+};
+
+export const Pin: React.FC<{ p: Pt; t: number; at: number; red?: boolean; out?: number; r?: number }> = ({ p, t, at, red, out = 1e9, r = 12 }) => {
   const k = ramp(t, at, at + 0.4) * (1 - ramp(t, out - 0.3, out, IO));
   if (k <= 0.01) return null;
   const pu = cl((t - at) / 1.6);
   const ring = red ? "255,110,90" : "255,214,140";
   return (
     <svg width={SW} height={SH} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none", opacity: k }}>
-      {pu < 1 && <circle cx={p.x} cy={p.y} r={r + 60 * SOFT(pu)} fill="none" stroke={`rgba(${ring},${0.9 * (1 - pu)})`} strokeWidth={3} />}
+      {pu < 1 && <circle cx={p.x} cy={p.y} r={r + 80 * SOFT(pu)} fill="none" stroke={`rgba(${ring},${0.9 * (1 - pu)})`} strokeWidth={3.5} />}
       <circle cx={p.x} cy={p.y} r={r * 2.2} fill={`rgba(${ring},.18)`} />
       <circle cx={p.x} cy={p.y} r={r} fill={red ? "#FF8A74" : "#FFF1D0"} stroke={red ? "rgba(120,20,10,.8)" : "rgba(120,70,10,.7)"} strokeWidth={2} style={{ filter: `drop-shadow(0 0 8px rgba(${ring},.95))` }} />
     </svg>

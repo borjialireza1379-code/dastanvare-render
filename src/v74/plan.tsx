@@ -76,7 +76,7 @@ export const Plan: React.FC<{ t: number; c: PlanCues }> = ({ t, c }) => {
           })}
           {/* the entrance gap */}
           <path d="M380,560 L470,560 M380,640 L470,640" stroke="rgba(242,184,96,.85)" strokeWidth={4} />
-          <text x={340} y={530} fill="rgba(251,235,203,.75)" fontFamily={FA_UI} fontWeight={700} fontSize={28} textAnchor="middle" direction="rtl">ورودی غار</text>
+          <text x={340} y={700} fill="rgba(251,235,203,.75)" fontFamily={FA_UI} fontWeight={700} fontSize={28} textAnchor="middle" direction="rtl">ورودی غار</text>
           {/* lantern */}
           <circle cx={1330} cy={420} r={260 * flick} fill="url(#lamp)" />
           <rect x={1318} y={404} width={24} height={30} rx={5} fill="#3a2410" stroke="rgba(255,214,140,.9)" strokeWidth={2.5} />
