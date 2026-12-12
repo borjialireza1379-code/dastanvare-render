@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Audio, OffthreadVideo, staticFile, useCurrentFrame } from "remotion";
-import { FA, FA_T, FA_UI, GOLD, INK, LINES, PILL, cl, goldText, ramp, IO, SOFT } from "./base";
+import { FA_T, FA_UI, GOLD, INK, LINES, PILL, cl, goldText, ramp, IO, SOFT } from "./base";
 
 // v74 reel 1 for Instagram (1080×1920): the finished 16:9 film (public/v74/reel1-src.mp4, 0:00–0:59.6 of final.mp4)
 // boxed in the middle, the same film blurred and dark behind it, a hook title above, word captions below (reels are
@@ -12,13 +12,16 @@ export const V74REEL_FRAMES = Math.round(LEN * 30);
 const W = 1080, VH = Math.round((W * 9) / 16), VT = 640; // the film: 1080×608 at y 640
 const VOICE_END = LINES[18].e;
 
-/* captions: up to 3 words per chunk, never across a sentence; the spoken word turns gold */
+/* captions: split at the narration's own pauses (، . … : ؟), then into balanced pieces of ≤ 4 words;
+   the spoken word turns gold. (QC 2026-12-12: fixed 3-word cuts gave «چهار تا از», «نفر نصف‌شب دور».) */
 type Wd = { w: string; s: number; e: number };
 const CHUNKS: { s: number; e: number; words: Wd[] }[] = [];
 for (const l of LINES.slice(0, 19)) {
-  for (let i = 0; i < l.words.length; i += 3) {
-    const ws = l.words.slice(i, i + 3);
-    CHUNKS.push({ s: ws[0].s, e: ws[ws.length - 1].e, words: ws });
+  const phrases: Wd[][] = [[]];
+  for (const w of l.words) { phrases[phrases.length - 1].push(w); if (/[،.…:؟!]$/.test(w.w)) phrases.push([]); }
+  for (const p of phrases.filter((x) => x.length)) {
+    const n = Math.ceil(p.length / 4), size = Math.ceil(p.length / n);
+    for (let i = 0; i < p.length; i += size) { const ws = p.slice(i, i + size); CHUNKS.push({ s: ws[0].s, e: ws[ws.length - 1].e, words: ws }); }
   }
 }
 CHUNKS.forEach((c, i) => { const n = CHUNKS[i + 1]; c.e = n ? Math.min(n.s, c.e + 0.6) : c.e + 0.6; });
@@ -28,12 +31,17 @@ const Captions: React.FC<{ t: number }> = ({ t }) => {
   if (!c) return null;
   const k = ramp(t, c.s - 0.05, c.s + 0.12);
   return (
-    <div dir="rtl" style={{ position: "absolute", left: 70, right: 150, top: VT + VH + 90, textAlign: "center", opacity: k, transform: `translateY(${(1 - k) * 10}px)` }}>
+    <div dir="rtl" style={{ position: "absolute", left: 70, right: 150, top: VT + VH + 90, textAlign: "center", fontFamily: FA_T, fontWeight: 900, fontSize: 74, lineHeight: 1.35, opacity: k, transform: `translateY(${(1 - k) * 10}px)` }}>
+      {/* a REAL space between the word spans: without it Chrome joins the last letter of one word to the next word
+          («یہ دستہ», «طلاي» — QC 2026-12-12) */}
       {c.words.map((w, i) => (
-        <span key={i} style={{
-          fontFamily: FA_T, fontWeight: 900, fontSize: 74, lineHeight: 1.35, margin: "0 10px", whiteSpace: "nowrap",
-          color: t >= w.s ? GOLD : INK, textShadow: "0 0 14px rgba(0,0,0,.95), 0 5px 18px rgba(0,0,0,.9), 3px 3px 0 #120a04, -3px -3px 0 #120a04",
-        }}>{w.w}</span>
+        <React.Fragment key={i}>
+          {i > 0 && " "}
+          <span style={{
+            fontFamily: FA_T, fontWeight: 900, fontSize: 74, lineHeight: 1.35, whiteSpace: "nowrap",
+            color: t >= w.s ? GOLD : INK, textShadow: "0 0 14px rgba(0,0,0,.95), 0 5px 18px rgba(0,0,0,.9), 3px 3px 0 #120a04, -3px -3px 0 #120a04",
+          }}>{w.w}</span>
+        </React.Fragment>
       ))}
     </div>
   );
