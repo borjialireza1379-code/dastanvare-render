@@ -40,5 +40,87 @@
  "08-cover": {
   "kind": "still",
   "file": "08-cover.jpg"
+ },
+ "09-servant": {
+  "kind": "video",
+  "file": "09-servant.mp4",
+  "dur": 8.042667,
+  "still": null
+ },
+ "10-ride-out": null,
+ "11-parley": {
+  "kind": "video",
+  "file": "11-parley.mp4",
+  "dur": 8.042667,
+  "still": null
+ },
+ "12-return": {
+  "kind": "video",
+  "file": "12-return.mp4",
+  "dur": 8.042667,
+  "still": null
+ },
+ "13-handover": {
+  "kind": "video",
+  "file": "13-handover.mp4",
+  "dur": 8.042667,
+  "still": null
+ },
+ "14-dealers": {
+  "kind": "video",
+  "file": "14-dealers.mp4",
+  "dur": 8.042667,
+  "still": null
+ },
+ "15-franks": {
+  "kind": "video",
+  "file": "15-franks.mp4",
+  "dur": 8.042667,
+  "still": null
+ },
+ "16-offering": null,
+ "17-coins": {
+  "kind": "video",
+  "file": "17-coins.mp4",
+  "dur": 8.042667,
+  "still": null
+ },
+ "18-furnace": {
+  "kind": "video",
+  "file": "18-furnace.mp4",
+  "dur": 8.042667,
+  "still": null
+ },
+ "19-achaemenid-goldsmiths": {
+  "kind": "still",
+  "file": "19-achaemenid-goldsmiths.jpg"
+ },
+ "20-museum-gallery": {
+  "kind": "still",
+  "file": "20-museum-gallery.jpg"
+ },
+ "p-merchant1": {
+  "kind": "still",
+  "file": "p-merchant1.jpg"
+ },
+ "p-merchant2": {
+  "kind": "still",
+  "file": "p-merchant2.jpg"
+ },
+ "p-merchant3": {
+  "kind": "still",
+  "file": "p-merchant3.jpg"
+ },
+ "p-burton": {
+  "kind": "still",
+  "file": "p-burton.jpg"
+ },
+ "p-dealer": {
+  "kind": "still",
+  "file": "p-dealer.jpg"
+ },
+ "p-goldsmith": {
+  "kind": "still",
+  "file": "p-goldsmith.jpg"
  }
 }

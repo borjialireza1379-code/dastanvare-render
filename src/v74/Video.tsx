@@ -6,7 +6,7 @@ import {
 } from "./base";
 import { C, Chip, MapBase, MapWord, Pin, ROUTE, Ring, Route, camAt, viewOf, type Key } from "./map";
 import { Plan } from "./plan";
-import { BankCut, Bench, CaseFile, CommentIcon, Compare, Coins, Doc, Duel, Forces, IdCard, LanternGold, LikeSub, Questions, Recon, TitleCard, Wall, hasRecon } from "./scenes";
+import { BankCut, Bench, CaseFile, CommentIcon, Compare, Coins, Doc, Duel, Forces, IdCard, LanternGold, LikeSub, Questions, Recon, TitleCard, Wall, assetFile, hasRecon } from "./scenes";
 
 // v74 «گنج جیحون» — Agarlogy, «عجیب‌ترین گنج‌های تاریخ» ep. 1, 16:9 long-form.
 // Narration: the user's own take (videos/74/vo/raw.wav, teaser cut at 499 s), times from Whisper (videos/74/align.mjs),
@@ -52,7 +52,7 @@ const MERCH = [
 const Merchants: React.FC<{ t: number; at: number; out?: number; stamp?: { text: string; at: number; tone?: "red" | "gold" } }> = ({ t, at, out, stamp }) => (
   <>
     {MERCH.map((m, i) => (
-      <Suspect key={i} t={t} at={at + i * 0.25} x={1390 - i * 470} y={130} w={420} name={m.name} latin={m.latin} role="تاجر · بخارا" silhouette out={out} nameFs={50} />
+      <Suspect key={i} t={t} at={at + i * 0.25} x={1390 - i * 470} y={130} w={420} name={m.name} latin={m.latin} role="تاجر · بخارا" src={PORT(`p-merchant${i + 1}`)} pos="50% 30%" silhouette out={out} nameFs={50} />
     ))}
     {stamp && MERCH.map((_, i) => <Stamp key={i} x={1600 - i * 470} y={520} text={stamp.text} t={t} at={stamp.at + i * 0.18} tone={stamp.tone} fs={46} rot={-10} />)}
   </>
@@ -79,6 +79,27 @@ const AMBUSH_MAP = mapScene([{ t: S(44) - 0.12, lon: 70.4, lat: 34.3, s: 2.6 }, 
     {[0, 1, 2].map((i) => { const p = P(C.spot); const k = ramp(t, S(47), S(47) + 0.4); return k > 0 && <div key={i} style={{ position: "absolute", left: p.x - 70 + i * 50, top: p.y - 90, width: 26, height: 26, borderRadius: 13, background: "#FF8A74", opacity: k * (1 - ramp(t, S(48) + 0.6, S(48) + 1.4)), boxShadow: "0 0 12px rgba(255,110,90,.9)" }} />; })}
   </>
 ), { borders: 0.3 });
+
+/* the map under the card scenes (user, 2026-12-12: «پس‌زمینه خیلی جاها می‌تونه خود نقشه باشه»): dimmed, slow drift;
+   the cards' own translucent dark gradient keeps the text readable. [from, to, camera keys] */
+type BD = [number, number, Key[]];
+const sb = C.sehbaba, rw = C.rawalpindi, ox: [number, number] = [68.3, 37.1], ld = C.london;
+const BACKDROPS: BD[] = [
+  [S(31) - L, S(33) - L, [{ t: S(31), lon: 68.6, lat: 37.3, s: 2.2 }, { t: S(33), lon: 68.5, lat: 37.25, s: 2.35, e: LIN }]],
+  [S(54) - L, W(56, "گماشته") + 0.2, [{ t: S(54), lon: sb[0], lat: sb[1], s: 3.0 }, { t: S(57), lon: sb[0] + 0.1, lat: sb[1], s: 3.2, e: LIN }]],
+  [S(68) - L, S(70) - L, [{ t: S(68), lon: sb[0], lat: sb[1], s: 3.0 }, { t: S(70), lon: sb[0], lat: sb[1], s: 3.15, e: LIN }]],
+  [S(74) - L, S(78) - L, [{ t: S(74), lon: sb[0], lat: sb[1], s: 2.6 }, { t: S(76), lon: rw[0], lat: rw[1], s: 2.4, e: IO }, { t: S(78), lon: rw[0], lat: rw[1], s: 2.5, e: LIN }]],
+  [S(81) - L, S(87) - L, [{ t: S(81), lon: rw[0], lat: rw[1], s: 2.8 }, { t: S(87), lon: rw[0], lat: rw[1], s: 3.2, e: LIN }]],
+  [S(90) - L, S(102) - L, [{ t: S(90), lon: ld[0], lat: ld[1], s: 1.5 }, { t: S(102), lon: ld[0], lat: ld[1], s: 1.75, e: LIN }]],
+  [S(108) - L, S(112) - L, [{ t: S(108), lon: 20, lat: 47, s: 0.55 }, { t: S(112), lon: 22, lat: 47, s: 0.58, e: LIN }]],
+  [S(128) - L, S(132) - L, [{ t: S(128), lon: ox[0], lat: ox[1], s: 2.4 }, { t: S(132), lon: ox[0], lat: ox[1], s: 2.6, e: LIN }]],
+  [S(139) - L, S(142) - L, [{ t: S(139), lon: 34.5, lat: 45, s: 0.43 }, { t: S(142), lon: 34.5, lat: 45, s: 0.45, e: LIN }]],
+  [S(142) - L, S(150) - L, [{ t: S(142), lon: ox[0], lat: ox[1], s: 3.0 }, { t: S(150), lon: ox[0] + 0.2, lat: ox[1], s: 3.4, e: LIN }]],
+];
+const Backdrop: React.FC<{ t: number; keys: Key[] }> = ({ t, keys }) => <MapBase cam={camAt(keys, t)} night={0.18} borders={0.2} />;
+
+/* portraits the user made for the unknown people (flow-prompts-2.md); «؟» silhouettes until they exist */
+const PORT = (n: string) => assetFile(n) as string | undefined;
 
 /* ================= the timeline ================= */
 const LIKE_A = E(77) + 0.15; // runs until the next scene (S(78) − L)
@@ -165,7 +186,7 @@ const SCENES: Sc[] = [
     </>
   ), { rivers: () => 0.85, borders: 0.2 }) },
   { a: S(31) - L, el: (t, a, b) => (
-    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, #22150a 0%, #0b0705 75%)" }}>
+    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, rgba(34,21,10,.3) 0%, rgba(11,7,5,.72) 80%)" }}>
       <IdCard t={t} a={a} b={b + 1} stamp={W(31, "شناسنامه") + 0.1} />
       <GoldLine t={t} at={W(32, "محکم‌تر") - 0.2} text="مال هر کی محکم‌تر بگیره" fs={66} y={SH - 80} />
     </div>
@@ -233,7 +254,7 @@ const SCENES: Sc[] = [
       <Pin p={P(C.sehbaba)} t={t} at={S(51)} />
       <Chip {...P(C.sehbaba)} text="اردوگاه برتن · سه‌بابا" t={t} at={S(51) + 0.2} an="u" />
       <Pin p={P(C.cave)} t={t} at={S(51)} red />
-      <Suspect t={t} at={W(52, "سروان")} x={1360} y={150} w={460} name="سروان برتن" latin="Capt. Francis Charles Burton" role="افسر سیاسی · دره‌ی تِزین" silhouette nameFs={56} />
+      <Suspect t={t} at={W(52, "سروان")} x={1360} y={150} w={460} name="سروان برتن" latin="Capt. Francis Charles Burton" role="افسر سیاسی · دره‌ی تِزین" src={PORT("p-burton")} pos="50% 30%" silhouette nameFs={56} />
       <Stamp x={1590} y={800} text="بی‌سپاه؟" t={t} at={S(53) + 1.2} tone="gold" fs={46} rot={-8} />
     </>
   ), { borders: 0.25 }) },
@@ -265,7 +286,7 @@ const SCENES: Sc[] = [
     </>
   ) },
   { a: S(68) - L, el: (t, a, b) => (
-    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, #22150a 0%, #0b0705 75%)" }}>
+    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, rgba(34,21,10,.3) 0%, rgba(11,7,5,.72) 80%)" }}>
       <Merchants t={t} at={a} stamp={{ text: "پس گرفتند", at: W(68, "تحویل") + 0.2, tone: "gold" }} />
     </div>
   ) },
@@ -283,7 +304,9 @@ const SCENES: Sc[] = [
   } },
   { a: S(72) - L, el: (t, a, b) => (
     <>
-      <Desk />
+      {hasRecon("20-museum-gallery")
+        ? <><MuseumShot t={t} a={a} b={b} src={assetFile("20-museum-gallery")!} fit="cover" drift={[0, 0, 0.03]} /><div style={{ position: "absolute", inset: 0, background: "rgba(11,7,5,.45)" }} /></>
+        : <Desk />}
       <div style={{ position: "absolute", left: 170, top: 290 }}>
         <div dir="rtl" style={{ fontFamily: FA_UI, fontWeight: 700, fontSize: 36, color: INK, opacity: 0.85 }}>بعد از چهار سال</div>
         <div style={{ display: "inline-block", fontFamily: FA_T, fontWeight: 900, fontSize: 210, lineHeight: 1.1, ...goldText }}>{FA(Math.round(lerp(1880, 1884, ramp(t, W(72, "چهار"), W(72, "چهار") + 1.4, IO))))}</div>
@@ -296,8 +319,8 @@ const SCENES: Sc[] = [
     </>
   ) },
   { a: S(74) - L, el: (t, a, b) => (
-    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, #22150a 0%, #0b0705 75%)" }}>
-      <Suspect t={t} at={a} x={SW / 2 - 240} y={120} w={480} name="سروان برتن" latin="Capt. F. C. Burton" role="قهرمانِ اون شب" silhouette nameFs={58} />
+    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, rgba(34,21,10,.3) 0%, rgba(11,7,5,.72) 80%)" }}>
+      <Suspect t={t} at={a} x={SW / 2 - 240} y={120} w={480} name="سروان برتن" latin="Capt. F. C. Burton" role="قهرمانِ اون شب" src={PORT("p-burton")} pos="50% 30%" silhouette nameFs={58} />
       <Stamp x={SW / 2 - 300} y={330} text="قهرمان" t={t} at={W(74, "قهرمانِ") + 0.3} tone="gold" fs={58} rot={-12} />
       {(() => { const k = ramp(t, W(74, "سهم"), W(74, "سهم") + 0.6); return k > 0 && (
         <div style={{ position: "absolute", left: SW / 2 + 300, top: 420, width: 300, height: 300, borderRadius: 24, overflow: "hidden", opacity: k, transform: `translateY(${(1 - k) * 30}px)`, border: "2px solid rgba(242,184,96,.8)", boxShadow: "0 20px 50px rgba(0,0,0,.7)" }}>
@@ -307,8 +330,8 @@ const SCENES: Sc[] = [
     </div>
   ) },
   { a: S(75) - L, el: (t, a, b) => (
-    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, #1c1108 0%, #080503 75%)" }}>
-      <Suspect t={t} at={a + 0.1} x={150} y={120} w={460} name="دزد بعدی" role="؟" silhouette nameFs={58} />
+    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, rgba(28,17,8,.55) 0%, rgba(8,5,3,.86) 75%)" }}>
+      <Suspect t={t} at={a + 0.1} x={150} y={120} w={460} name="دزد بعدی" role={PORT("p-goldsmith") ? "زرگر راولپندی" : "؟"} src={PORT("p-goldsmith")} pos="50% 35%" silhouette nameFs={58} />
       <CaseFile t={t} a={S(76) - 0.3} b={1e9} title="مشخصات" pill="پرونده‌ی شماره‌ی ۱" x={820} w={940} h={520} rows={[
         { label: "تفنگ", at: W(76, "تفنگ"), v: <span style={{ color: "#FF8A74" }}>نداشت</span> },
         { label: "مخفیگاه", at: W(76, "مخفیگاه"), v: <span style={{ color: "#FF8A74" }}>نداشت</span> },
@@ -342,7 +365,7 @@ const SCENES: Sc[] = [
         <Chip x={SW / 2} y={SH - 110} text="«گنج هخامنشی اومده بازار!»" t={t} at={W(80, "گنج")} an="c" big /></>);
     }) }] : []),
   { a: S(81) - L, el: (t, a, b) => (
-    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, #22150a 0%, #0b0705 75%)" }}>
+    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, rgba(34,21,10,.3) 0%, rgba(11,7,5,.72) 80%)" }}>
       <div dir="rtl" style={{ position: "absolute", right: 60, top: 44 }}><Pill text="خریدارها" fs={32} /></div>
       <Suspect t={t} at={W(82, "الکساندر") - 0.3} x={1020} y={120} w={480} name="الکساندر کانینگهام" latin="Gen. Sir Alexander Cunningham" role="رئیس باستان‌شناسی هند" src="real/cunningham.jpg" pos="50% 22%" nameFs={46} />
       <Suspect t={t} at={W(83, "آگوستوس") - 0.3} x={420} y={120} w={480} name="آگوستوس فرانکس" latin="Sir A. W. Franks" role="کارشناس موزه‌ی بریتانیا" src="real/franks.jpg" pos="50% 30%" nameFs={46} />
@@ -354,7 +377,7 @@ const SCENES: Sc[] = [
     const k2 = ramp(t, W(86, "دو") - 0.2, W(86, "دو") + 0.9, SOFT);
     return (
       <div style={{ position: "absolute", inset: 0, background: "#050302" }}>
-        <Suspect t={t} at={a + 0.05} x={110} y={140} w={420} name="دلال‌ها" role="راولپندی" silhouette out={S(85) + 0.2} nameFs={56} />
+        <Suspect t={t} at={a + 0.05} x={110} y={140} w={420} name="دلال‌ها" role="راولپندی" src={PORT("p-dealer")} pos="50% 35%" silhouette out={S(85) + 0.2} nameFs={56} />
         <div style={{ position: "absolute", left: lerp(SW / 2 - 450, 990, k2), top: 90, width: 900, height: 900, opacity: ramp(t, S(85) - 0.2, S(85) + 0.4) }}>
           <MuseumShot t={t} a={S(85)} b={b} src="real/armlet.jpg" fit="contain" box={[0, 0, 900, 900]} drift={[0, 0, 0.02]} />
         </div>
@@ -373,7 +396,7 @@ const SCENES: Sc[] = [
   ) },
   { a: S(90) - L, el: (t, a, b) => <Compare t={t} a={a} b={b} src="real/armlet.jpg" loupe={S(90) + 0.3} verdict={W(92, "بدله")} leftAt={S(91)} /> },
   { a: S(93) - L, el: (t, a, b) => (
-    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, #22150a 0%, #0b0705 75%)" }}>
+    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, rgba(34,21,10,.3) 0%, rgba(11,7,5,.72) 80%)" }}>
       <Suspect t={t} at={a + 0.05} x={SW / 2 - 240} y={110} w={480} name="آگوستوس فرانکس" latin="Sir A. W. Franks" role="کارشناس موزه‌ی بریتانیا" src="real/franks.jpg" pos="50% 30%" nameFs={46} />
       <Stamp x={SW / 2 + 400} y={800} text="بدل‌ها رو خرید" t={t} at={S(95)} tone="red" fs={58} rot={-9} />
       <GoldLine t={t} at={S(93) + 0.2} text="عجیب‌ترین حرکت پرونده" fs={60} y={60} out={S(95)} />
@@ -386,7 +409,7 @@ const SCENES: Sc[] = [
       caption={{ at: W(96, "طلا"), text: <>کمی بالاتر از <span style={{ color: GOLD }}>قیمت طلا</span></> }} />
   ) },
   { a: S(98) - L, el: (t, a, b) => (
-    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 40% 45%, #22150a 0%, #0b0705 75%)" }}>
+    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 40% 45%, rgba(34,21,10,.3) 0%, rgba(11,7,5,.72) 80%)" }}>
       <Suspect t={t} at={a} x={130} y={120} w={440} name="آگوستوس فرانکس" src="real/franks.jpg" pos="50% 30%" role="چرا؟" nameFs={44} />
       <CaseFile t={t} a={a + 0.2} b={1e9} title="انگیزه؟" x={700} w={1100} h={560} rows={[
         { label: "حدس ۱", at: S(99), v: "دلال‌ها رو نگه داره تا اصل‌ها رو هم بیارن" },
@@ -505,7 +528,7 @@ const SCENES: Sc[] = [
       </div>
     );
     return (
-      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, #22150a 0%, #0b0705 75%)" }}>
+      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, rgba(34,21,10,.3) 0%, rgba(11,7,5,.72) 80%)" }}>
         {panel(1000, "real/gallery.jpg", kl, "اصل", false, "لندن")}
         {panel(80, "real/tjmuseum.jpg", kr, "بدل", true, "دوشنبه")}
         <GoldLine t={t} at={W(141, "بدل") - 0.3} text={`${FA(130)} سال بعد، هنوز بدل`} fs={62} y={SH - 70} />
@@ -530,6 +553,29 @@ const SCENES: Sc[] = [
     </>
   ) },
 ];
+/* ---------- round-2 shots (videos/74/flow-prompts-2.md): each cuts in only when its file exists ---------- */
+{
+  const orig = (a: number) => SCENES.find((s) => Math.abs(s.a - a) < 1e-6)!.el;
+  const clip = (name: string, extra?: (t: number) => React.ReactNode, offset = 0, a0?: number) => (t: number, a: number, b: number) => (
+    <><Recon name={name} t={t} a={a0 ?? a} b={b} offset={offset} />{extra?.(t)}</>
+  );
+  const X: Sc[] = [];
+  if (hasRecon("19-achaemenid-goldsmiths")) X.push({ a: W(5, "زرگرهای") - 0.1, el: clip("19-achaemenid-goldsmiths", (t) => <GoldLine t={t} at={W(5, "هخامنشی")} text="زرگرهای هخامنشی" fs={96} y={SH - 130} />) });
+  if (hasRecon("09-servant")) X.push({ a: S(51) - L, el: clip("09-servant") }, { a: S(52) - L, el: orig(S(51) - L) });
+  if (hasRecon("10-ride-out")) X.push({ a: S(54) - L, el: clip("10-ride-out", (t) => <GoldLine t={t} at={W(56, "دو")} text={`فقط ${FA(2)} گماشته`} fs={84} y={SH - 120} />) });
+  if (hasRecon("11-parley")) X.push({ a: S(63) - L, el: clip("11-parley", (t) => <GoldLine t={t} at={S(64)} text="مذاکره" fs={90} y={SH - 120} out={S(66) - 0.2} />) }, { a: S(66) - L, el: orig(S(57) - L) });
+  if (hasRecon("12-return")) X.push({ a: S(66) - L + 0.001, el: clip("12-return", (t) => <GoldLine t={t} at={W(67, "بخش")} text="بخش بزرگی از گنج" fs={84} y={SH - 120} />) });
+  if (hasRecon("13-handover")) X.push({ a: S(68) - L, el: clip("13-handover", undefined, 0, S(68) - L) }, { a: S(69) - L, el: clip("13-handover", undefined, 0, S(68) - L) }, { a: S(70) - L, el: orig(S(69) - L) });
+  if (hasRecon("14-dealers")) X.push({ a: S(84) - L, el: clip("14-dealers") }, { a: S(86) - L, el: orig(S(84) - L) });
+  if (hasRecon("15-franks")) X.push({ a: S(90) - L, el: clip("15-franks") }, { a: S(92) - L, el: (t, a, b) => <Compare t={t} a={a} b={b} src="real/armlet.jpg" loupe={a + 0.05} verdict={W(92, "بدله") + 0.25} leftAt={a} /> });
+  if (hasRecon("16-offering")) X.push(
+    { a: S(120) - L, el: clip("16-offering", (t) => <GoldLine t={t} at={S(120)} text="نذری" fs={120} y={SH - 140} />) },
+    { a: S(124) - L, el: clip("16-offering", undefined, 3.5) },
+  );
+  if (hasRecon("17-coins")) X.push({ a: S(130) - L, el: clip("17-coins", (t) => <GoldLine t={t} at={W(130, "هزار")} text={`${FAN(1500)} سکه`} fs={110} y={SH - 140} />) }, { a: S(131) - L, el: orig(S(128) - L) });
+  if (hasRecon("18-furnace")) X.push({ a: S(134) - L, el: clip("18-furnace", (t) => <GoldLine t={t} at={S(135)} text="هیچ‌کس نمی‌دونه" fs={80} y={SH - 110} />) });
+  SCENES.push(...X);
+}
 SCENES.sort((p, q) => p.a - q.a);
 
 export const V74: React.FC<{ silent?: boolean }> = ({ silent = false }) => {
@@ -538,8 +584,10 @@ export const V74: React.FC<{ silent?: boolean }> = ({ silent = false }) => {
   let i = 0;
   while (i < SCENES.length - 1 && SCENES[i + 1].a <= t) i++;
   const sc = SCENES[i], b = SCENES[i + 1]?.a ?? END;
+  const bd = BACKDROPS.find(([x, y]) => t >= x && t < y);
   return (
     <AbsoluteFill style={{ background: "#000" }}>
+      {bd && <Backdrop t={t} keys={bd[2]} />}
       {sc.el(t, sc.a, b)}
       <Grain f={f} a={0.06} />
       {!silent && <Audio src={staticFile("v74/mix-norm.wav")} />}

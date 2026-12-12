@@ -9,6 +9,8 @@ import {
 /* ---------- reconstruction slots: the user's Flow clips / stills, or a code-drawn fallback ---------- */
 type Asset = { kind: "video" | "still"; file: string; dur?: number; still?: string | null } | null;
 export const hasRecon = (name: string) => !!(ASSETS as Record<string, Asset>)[name];
+/** file of a still / portrait the user made (undefined if it is not there yet → the card keeps its «؟» silhouette) */
+export const assetFile = (name: string) => (ASSETS as Record<string, Asset>)[name]?.file;
 /** plays the clip slowed to fill the slot (≤ 1×), holds its last frame; stills get a slow push */
 // per-shot crop: 02 has a film-frame border, 05 a tiny mark in the top-right corner
 const CROP: Record<string, number> = { "02-riverbank": 1.06, "05-officer": 1.08 };
@@ -218,7 +220,7 @@ export const Forces: React.FC<{ t: number; a: number; b: number; x1: number; x2:
   };
   const ko = ramp(t, one, one + 0.6);
   return (
-    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, #22150a 0%, #0b0705 75%)", opacity: k }}>
+    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, rgba(34,21,10,.3) 0%, rgba(11,7,5,.72) 80%)", opacity: k }}>
       <div dir="rtl" style={{ position: "absolute", left: 0, right: 0, top: 120, display: "flex", justifyContent: "center", gap: 70, opacity: 1 - 0.75 * ko, transform: "scale(1.45)", transformOrigin: "50% 0%" }}>
         <div style={{ opacity: ramp(t, a, a + 0.5) }}>{box("سپاه", x1, <Soldiers n={40} cols={10} s={0.8} />)}</div>
         <div style={{ opacity: ramp(t, x1 + 0.2, x1 + 0.7) }}>{box("گروه سرباز", x2, <Soldiers n={12} cols={6} s={0.9} />)}</div>
@@ -312,7 +314,7 @@ export const Compare: React.FC<{ t: number; a: number; b: number; src: string; l
     </div>
   );
   return (
-    <div style={{ position: "absolute", inset: 0, opacity: k, background: "radial-gradient(ellipse at 50% 45%, #22150a 0%, #0b0705 75%)" }}>
+    <div style={{ position: "absolute", inset: 0, opacity: k, background: "radial-gradient(ellipse at 50% 45%, rgba(34,21,10,.3) 0%, rgba(11,7,5,.72) 80%)" }}>
       <div style={{ opacity: ramp(t, leftAt ?? a, (leftAt ?? a) + 0.5) }}>{panel(1060, false)}</div>
       {panel(100, true)}
       <div dir="rtl" style={{ position: "absolute", left: 1060, width: 760, top: 70, textAlign: "center" }}><Pill text={labels[0]} fs={34} /></div>
@@ -367,7 +369,7 @@ export const Duel: React.FC<{ t: number; a: number; b: number; left: number; lef
     );
   };
   return (
-    <div style={{ position: "absolute", inset: 0, opacity: k, background: "radial-gradient(ellipse at 50% 45%, #22150a 0%, #0b0705 75%)" }}>
+    <div style={{ position: "absolute", inset: 0, opacity: k, background: "radial-gradient(ellipse at 50% 45%, rgba(34,21,10,.3) 0%, rgba(11,7,5,.72) 80%)" }}>
       {card(1060, left, leftQuote, "اسکار موسکارلا", "شکارچی عتیقه‌های جعلی", FA(2003), "بخش زیادی از گنج جیحون جعلیه", true)}
       {card(100, right, right + 0.3, "موزه‌ی بریتانیا", "جان کرتیس و همکارانش", "جواب", "بیشترش اصله", false)}
       <svg width={SW} height={SH} style={{ position: "absolute", inset: 0, opacity: ramp(t, right + 0.6, right + 1.2) }}>
@@ -386,7 +388,7 @@ export const Coins: React.FC<{ t: number; a: number; b: number; c200: number; c1
   const shown = Math.round(200 * k200 + 1300 * k1500);
   const count = kl > 0 ? Math.round(1500 - 1300 * IO(kl)) : shown;
   return (
-    <div style={{ position: "absolute", inset: 0, opacity: k, background: "radial-gradient(ellipse at 60% 50%, #22150a 0%, #0b0705 75%)" }}>
+    <div style={{ position: "absolute", inset: 0, opacity: k, background: "radial-gradient(ellipse at 60% 50%, rgba(34,21,10,.62) 0%, rgba(11,7,5,.88) 75%)" }}>
       <svg width={SW} height={SH} style={{ position: "absolute", inset: 0 }}>
         <defs><radialGradient id="cg" cx=".35" cy=".35"><stop offset="0" stopColor="#FFF0C0" /><stop offset=".6" stopColor="#E8A848" /><stop offset="1" stopColor="#8a5418" /></radialGradient>
           <radialGradient id="cs" cx=".35" cy=".35"><stop offset="0" stopColor="#FFFFFF" /><stop offset=".6" stopColor="#B8BCC4" /><stop offset="1" stopColor="#6a6e76" /></radialGradient></defs>
@@ -420,7 +422,7 @@ export const LikeSub: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b
   const red = ramp(t, sb + 0.05, sb + 0.35);
   const sw = t > bell ? Math.exp(-(t - bell) * 3.2) * Math.sin((t - bell) * 11) : 0;
   return (
-    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 55%, #22150a 0%, #0b0705 75%)" }}>
+    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 55%, rgba(34,21,10,.3) 0%, rgba(11,7,5,.72) 80%)" }}>
       <div style={{ position: "absolute", left: SW / 2 - 520, top: 200 + (1 - kin) * 700, width: 1040, height: 680, transform: "rotate(-1.5deg)" }}>
         {/* the folder */}
         <div style={{ position: "absolute", left: 40, top: -40, width: 300, height: 70, borderRadius: "18px 18px 0 0", background: "#7a5428" }} />
@@ -490,7 +492,7 @@ export const Questions: React.FC<{ t: number; a: number; b: number; q: [number, 
     return <span style={{ display: "inline-block", opacity: 0.25 + 0.75 * kk, transform: `scale(${0.92 + 0.08 * kk})`, padding: "2px 22px 8px", margin: "0 8px", borderRadius: 999, border: `2px solid rgba(242,184,96,${0.3 + 0.6 * kk})`, color: kk > 0.5 ? GOLD : INK }}>{label}</span>;
   };
   return (
-    <div style={{ position: "absolute", inset: 0, opacity: k, background: "radial-gradient(ellipse at 40% 45%, #22150a 0%, #0b0705 75%)" }}>
+    <div style={{ position: "absolute", inset: 0, opacity: k, background: "radial-gradient(ellipse at 40% 45%, rgba(34,21,10,.3) 0%, rgba(11,7,5,.72) 80%)" }}>
       <CardShell x={560} y={110} w={1270} h={860} k={1} sweep={ramp(t, a, a + 1.4, LIN)}>
         <div style={{ position: "absolute", left: 60, right: 60, top: 46 }}>
           <div style={{ display: "flex", gap: 20, alignItems: "center" }}><Pill text="پرونده‌ی شماره‌ی ۱" fs={28} /><Pill text="وضعیت: باز" fs={28} red /></div>
