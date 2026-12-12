@@ -19,9 +19,27 @@ const CHUNKS: { s: number; e: number; words: Wd[] }[] = [];
 for (const l of LINES.slice(0, 19)) {
   const phrases: Wd[][] = [[]];
   for (const w of l.words) { phrases[phrases.length - 1].push(w); if (/[،.…:؟!]$/.test(w.w)) phrases.push([]); }
+  // greedy by length (≈ 24 letters a chunk); never end on a word that leads into the next one, never split a number
+  // («یه دسته راهزن دور», «چهار / تا از», «دو هزار / و چهارصد» — QC 2026-12-12)
+  const bare = (w: string) => w.replace(/[،.…:؟!]/g, "");
+  const LEAD = new Set(["دور", "از", "که", "به", "تا", "یه", "سر", "تو", "و", "با", "در", "این", "اون", "هر", "چند", "پشت", "همین", "دسته"]);
+  const NUM = /^([۰-۹0-9]+|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|صد|هزار|دویست|سیصد|چهارصد|پونصد)$/;
+  const glued = (a: string, b: string) => (NUM.test(bare(a)) && (b === "تا" || b === "و" || NUM.test(bare(b)))) || (bare(a) === "و" && NUM.test(bare(b)));
+  // optimal split of each phrase: chunks of ≈ 12–26 letters, never after a lead word, never inside a number
   for (const p of phrases.filter((x) => x.length)) {
-    const n = Math.ceil(p.length / 4), size = Math.ceil(p.length / n);
-    for (let i = 0; i < p.length; i += size) { const ws = p.slice(i, i + size); CHUNKS.push({ s: ws[0].s, e: ws[ws.length - 1].e, words: ws }); }
+    const m = p.length, len = (i: number, j: number) => p.slice(i, j).reduce((q, x) => q + x.w.length + 1, -1);
+    const cost = (i: number, j: number) => {
+      const L = len(i, j);
+      let c = 12 + (L < 12 ? (12 - L) * 25 : 0) + (L > 26 ? (L - 26) * 40 : 0);
+      if (j < m && LEAD.has(bare(p[j - 1].w))) c += 300;
+      if (j < m && glued(p[j - 1].w, p[j].w)) c += 400;
+      return c;
+    };
+    const best = [0], from = [0];
+    for (let j = 1; j <= m; j++) { best[j] = Infinity; for (let i = 0; i < j; i++) { const c = best[i] + cost(i, j); if (c < best[j]) { best[j] = c; from[j] = i; } } }
+    const out: Wd[][] = [];
+    for (let j = m; j > 0; j = from[j]) out.unshift(p.slice(from[j], j));
+    for (const ws of out) CHUNKS.push({ s: ws[0].s, e: ws[ws.length - 1].e, words: ws });
   }
 }
 CHUNKS.forEach((c, i) => { const n = CHUNKS[i + 1]; c.e = n ? Math.min(n.s, c.e + 0.6) : c.e + 0.6; });
