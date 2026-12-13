@@ -137,7 +137,8 @@ const ink = (o: InkO, cast: React.ReactNode, over?: React.ReactNode, fx?: (cc: C
 const BG1 = "bg1-cliff-dusk", BG2 = "bg2-gorge-above", BG3 = "bg3-gorge-floor", BG4 = "bg4-shepherd-night", BG5 = "bg5-last-stand-dawn", BG6 = "bg6-persepolis-fire";
 
 /* ---------- the Macedonian column seen from the cliff top (bg2): tiny figures on the gorge road ---------- */
-const ROAD: P[] = [[575, 420], [545, 560], [510, 700], [472, 850], [432, 1010], [388, 1180], [340, 1350], [296, 1500], [258, 1630]].map(([x, y]) => ({ x, y }));
+// traced on bg2 from the first render (QC 2026-12-13: the first path ran along the cliff foot, left of the road)
+const ROAD: P[] = [[578, 470], [562, 600], [542, 740], [517, 900], [493, 1060], [462, 1240], [418, 1400], [363, 1550], [308, 1710]].map(([x, y]) => ({ x, y }));
 const Mini: React.FC<{ x: number; y: number; s: number; fall?: number; op?: number }> = ({ x, y, s, fall = 0, op = 1 }) => (
   <g transform={`translate(${x} ${y}) rotate(${fall * 80}) scale(${s})`} opacity={op}>
     <line x1={-6} y1={12} x2={14} y2={-44} stroke="#4e2f1a" strokeWidth={2.6} />
@@ -285,7 +286,8 @@ const mapView = (t: number, keys: Key[], night: number, svg: (c: MCam, ppd: numb
   );
 };
 const k_ = (c: MCam, t: number, e: (x: number) => number = IO): Key => ({ ...c, t, e });
-const OVER = fit([C.west, C.persepolis, [40, 38.6], [53, 29.3]], 1000, 70, 760);
+// the overview stays inside the map image (QC: a wider fit showed black above 46° N); the route enters from the west edge
+const OVER = tgt([42.6, 33.0], 70, 1000);
 const BP = fit([C.babylon, C.persepolis], 1000, 140, 620);
 const KEYS6 = [k_(tgt(GMID, 2600), T.amma2), k_(OVER, T.amma2 + 1.3), k_(OVER, T.posht2 - 0.15), k_(tgt([50.1, 31.25], 145, 1000), T.motevaghef - 0.05), k_(tgt([50.1, 31.25], 152, 1000), T.hame3, LIN)];
 const KEYS7 = [k_(tgt(C.babylon, 165, 980), T.hame3), k_(tgt(C.babylon, 150, 980), T.babel + 0.4), k_(BP, T.mitakht + 0.3), k_(BP, T.tanha, LIN)];
@@ -498,7 +500,7 @@ const SHOTS: Shot[] = [
       <>
         <Shadow x={640} y={1905} w={170} />
         <At x={640} y={1900} s={0.66}>
-          <Youtab ex={live({ ...X.resolve, look: [-0.8, 0.15] }, t, 5)} armL={AIM_L} propL={BOW_AIM(0.95 * d)} armR={smP(t, [[0, AIM_R], [rel, [70, 120, "open"]]], 0.35)} breath={breathe(t, 0.5)} wind={1} t={t} />
+          <Youtab ex={live({ ...X.resolve, look: [-0.8, 0.15] }, t, 5)} armL={AIM_L} propL={BOW_AIM(0.95 * d)} armR={AIM_R} breath={breathe(t, 0.5)} wind={1} t={t} />
         </At>
       </>, undefined,
       () => <Volley t={t} t0={rel} />);
@@ -606,13 +608,12 @@ const SHOTS: Shot[] = [
       </>);
   } },
   /* 19 «پشت کوهستان رو به یونانی‌ها لو داد. سپاه اسکندر تو دل شب کوه رو دور زد و … محاصره کرد» — night satellite */
-  { t0: T.posht5, n: "ماهواره‌ی شب: راه مخفی، دور زدن کوه، دو پیکان جلو و عقب، حلقه‌ی محاصره", draw: (t) => mapView(t, KEYS18, 1, (c, ppd) => {
+  { t0: T.posht5, n: "ماهواره‌ی شب: راه مخفی، دور زدن کوه، دو پیکان جلو و عقب، حلقه‌ی محاصره", draw: (t) => mapView(t, KEYS18, 0.5, (c, ppd) => {
     const sp = rp(c, SECRET, 0.02), pu = ramp(t, T.posht5 + 0.1, T.lo + 0.1, IO), mu = ramp(t, T.sepah6, T.zad6 + 0.1, IO);
     const front = rp(c, [CAMP, [51.57, 30.725], GA], 0.03), back = rp(c, [SECRET[SECRET.length - 1], GB], 0.02);
     const g = scr(c, GMID), rr = 0.034 * ppd * 1.15, ring = ramp(t, T.mohasere, T.mohasere + 0.75, IO);
     return (
       <>
-        <rect width={1080} height={1920} fill="#060a1c" opacity={0.25} />
         <Gorge c={c} ppd={ppd} k={0.45} />
         <RedDots c={c} ppd={ppd} t={t} t0={-10} r={9} />
         {[0, 1, 2, 3, 4].map((i) => { const p = scr(c, [CAMP[0] - 0.006 + (i % 3) * 0.006, CAMP[1] - 0.004 + Math.floor(i / 3) * 0.006]); return <rect key={i} x={p.x - 9} y={p.y - 9} width={18} height={18} rx={3} fill={COBALT} stroke="#0b1030" strokeWidth={3} />; })}
@@ -675,7 +676,7 @@ const SHOTS: Shot[] = [
   { t0: T.shayad, n: "تخت‌جمشید در آتش؛ ۳۳۰ پ.م", inK: 0.35, draw: (t, lt, u, f) => ink({ t, f, u, bg: BG6, b: [{ x: 540, y: 960, z: 1.0 }, { x: 540, y: 1000, z: 1.08 }], tint: "fire" },
     <></>,
     <>
-      {[[110, 700, 1.1], [330, 610, 1.0], [650, 560, 1.25], [990, 540, 1.2], [700, 1110, 1.0], [1000, 1080, 1.1], [960, 1660, 0.6]].map(([x, y, s], i) => <Flame key={i} x={x} y={y} t={t} s={s} k={0.75} id={`p${i}`} />)}
+      <FireGlow t={t} />
       <Smoke x={600} y={420} t={t} t0={T.shayad - 3} k={0.9} n={12} scale={2.4} dark />
     </>,
     () => <Embers t={t} n={46} />,
@@ -688,7 +689,7 @@ const SHOTS: Shot[] = [
         <Alexander ex={live(t < T.baha ? X.tired : { ...X.tired, brow: 0.5, look: [0.2, 0.5] }, t, 7)} tilt={sm(t, [[0, 2], [T.baha, 6]], 0.8)} armR={[10, -6, "relax"]} armL={[-10, 6, "relax"]} breath={breathe(t, 0.6)} wind={0.6} t={t} />
       </At>
     </>,
-    <>{[[110, 700, 1.1], [330, 610, 1.0], [650, 560, 1.25], [990, 540, 1.2], [1000, 1080, 1.1]].map(([x, y, s], i) => <Flame key={i} x={x} y={y} t={t} s={s} k={0.7} id={`q${i}`} />)}</>,
+    <FireGlow t={t} />,
     () => <Embers t={t} n={40} ash k={0.8} />) },
   /* 25 «و برای همیشه اسمشو تو تاریخ ایران جاودانه کرد» — sunrise on the cliff: Ariobarzan and Youtab; his name written in gold */
   { t0: T.va8, n: "طلوع روی صخره: آریوبرزن و یوتاب؛ اسم طلایی", draw: (t, lt, u, f) => ink({ t, f, u, bg: BG1, b: [{ x: 540, y: 960, z: 1.0 }, { x: 540, y: 945, z: 1.05 }], tint: "gold", bgFx: "sepia(0.28) saturate(1.25) hue-rotate(-6deg) brightness(1.06)" },
@@ -706,6 +707,19 @@ const SHOTS: Shot[] = [
 ];
 const SHOT_ENDS = SHOTS.map((s, i) => (SHOTS[i + 1] ? SHOTS[i + 1].t0 : TOTAL));
 
+/* the painted Persepolis fires breathe: warm glows flicker over them (QC: flame sprites floated like candles) */
+function FireGlow({ t }: { t: number }) {
+  const G = [[330, 520, 260], [660, 470, 300], [990, 470, 280], [110, 640, 220], [720, 1000, 240], [1000, 1000, 240], [480, 1180, 180]];
+  return (
+    <g>
+      <defs><radialGradient id="fglowP"><stop offset="0" stopColor="#FFB04A" stopOpacity={0.55} /><stop offset="0.5" stopColor="#FF7A1A" stopOpacity={0.22} /><stop offset="1" stopColor="#FF5A10" stopOpacity={0} /></radialGradient></defs>
+      {G.map(([x, y, r], i) => {
+        const fl = 0.55 + 0.25 * Math.sin(t * (5.3 + i) + i * 1.7) + 0.2 * Math.sin(t * (11.1 + i * 0.7) + i);
+        return <ellipse key={i} cx={x} cy={y} rx={r} ry={r * 0.8} fill="url(#fglowP)" opacity={0.45 + 0.4 * fl} />;
+      })}
+    </g>
+  );
+}
 /* spears closing in from both sides of the frame (held by soldiers off frame) */
 function Spears({ k }: { k: number }) {
   const L = [[1180, -8], [1330, 4], [1470, -3], [1590, 6]];
