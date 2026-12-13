@@ -716,7 +716,7 @@ const SHOTS: Shot[] = [
     () => (
       <>
         <GoldName t={t} k={1 - ramp(t, T.page, T.page + 0.4)} />
-        <FollowBtn k={ramp(t, T.page + 0.05, T.page + 0.45)} press={ramp(t, T.donbal + 0.55, T.donbal + 0.8)} y={1080} />
+        <FollowBtn k={ramp(t, T.page + 0.05, T.page + 0.45)} press={ramp(t, T.donbal + 0.55, T.donbal + 0.8)} y={520} />
       </>
     )) },
 ];
