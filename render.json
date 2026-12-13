@@ -1,7 +1,6 @@
 {
- "comp": "V74REEL-Silent",
- "audio": "public/v74/reel1-mix-norm.wav",
- "name": "v74-reel1",
- "at": "2026-12-12T15:44:44.630Z",
- "chunks": 4
+ "comp": "V75SHEET-Silent",
+ "audio": "public/v75/silence.wav",
+ "name": "v75-sheet",
+ "at": "2026-12-13T20:26:18.584Z"
 }
