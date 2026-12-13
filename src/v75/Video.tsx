@@ -216,21 +216,23 @@ const Rain: React.FC<{ t: number; t0: number; n?: number }> = ({ t, t0, n = 22 }
 
 /* ---------- map pieces ---------- */
 const rp = (c: MCam, lls: LL[], bend = 0.06) => arcPts(lls.map((l) => scr(c, l)), bend);
-const Route: React.FC<{ pts: P[]; u: number; w?: number; color?: string; dash?: boolean; head?: boolean; op?: number }> = ({ pts, u, w = 11, color = COBALT, dash, head = true, op = 1 }) => {
+// the army's route: a glowing gold light band with a bright comet head, as on the earlier Agarlogy maps (user, 2026-12-13)
+const Route: React.FC<{ pts: P[]; u: number; w?: number; dash?: boolean; head?: boolean; op?: number }> = ({ pts, u, w = 10, dash, head = true, op = 1 }) => {
   if (u <= 0.001 || op <= 0.001) return null;
-  const d = ptsD(pts, u), tip = along(pts, u), da = dash ? `${w * 1.5} ${w * 1.3}` : undefined;
+  const d = ptsD(pts, u), tip = along(pts, u), da = dash ? `${w * 1.7} ${w * 1.5}` : undefined;
+  const line = { fill: "none", strokeLinecap: "round", strokeLinejoin: "round", strokeDasharray: da } as const;
   return (
     <g opacity={op}>
-      <path d={d} fill="none" stroke="#0b1030" strokeWidth={w + 8} strokeLinecap="round" strokeLinejoin="round" opacity={0.6} strokeDasharray={da} />
-      <path d={d} fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={da} style={{ filter: `drop-shadow(0 0 7px ${color})` }} />
-      {head && (
-        <g transform={`translate(${tip.x} ${tip.y}) rotate(${(tip.ang * 180) / Math.PI})`}>
-          <path d={`M ${w * 2.3} 0 L ${-w * 1.2} ${-w * 1.9} L ${-w * 0.4} 0 L ${-w * 1.2} ${w * 1.9} Z`} fill={color} stroke="#0b1030" strokeWidth={3} />
-        </g>
-      )}
+      <path d={d} {...line} stroke="#F2B860" strokeWidth={w * 3.4} opacity={0.3} style={{ filter: "blur(8px)" }} />
+      <path d={d} {...line} stroke="#F2B860" strokeWidth={w} style={{ filter: "drop-shadow(0 0 8px #F2B860) drop-shadow(0 0 20px rgba(242,184,96,.85))" }} />
+      <path d={d} {...line} stroke="#FFF4D6" strokeWidth={w * 0.36} opacity={0.95} />
+      {head && <g transform={`translate(${tip.x} ${tip.y})`}><circle r={w * 2.8} fill="url(#rhead)" /><circle r={w * 0.8} fill="#FFF8E6" /></g>}
     </g>
   );
 };
+const RouteDefs = () => (
+  <defs><radialGradient id="rhead"><stop offset="0" stopColor="#FFF4D6" stopOpacity={0.95} /><stop offset="0.35" stopColor="#F2B860" stopOpacity={0.6} /><stop offset="1" stopColor="#F2B860" stopOpacity={0} /></radialGradient></defs>
+);
 const Pin: React.FC<{ p: P; k: number; color?: string; r?: number }> = ({ p, k, color = GOLD, r = 13 }) => (k <= 0.001 ? null : (
   <g opacity={k} transform={`translate(${p.x} ${p.y}) scale(${0.75 + 0.25 * k})`}>
     <circle r={r * 2.3} fill={color} opacity={0.2} />
@@ -280,7 +282,7 @@ const mapView = (t: number, keys: Key[], night: number, svg: (c: MCam, ppd: numb
   return (
     <AbsoluteFill>
       <MapLayer cam={c} next={nx} dim={0} night={night} />
-      <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>{svg(c, ppd)}</svg>
+      <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}><RouteDefs />{svg(c, ppd)}</svg>
       {html?.(c, ppd)}
     </AbsoluteFill>
   );
@@ -303,8 +305,13 @@ const SHOTS: Shot[] = [
   /* 1 «ایران فتح نمیشه، مگر از روی جنازه» — Ariobarzan on the cliff edge at dusk, sword up, the war cry */
   { t0: 0, n: "آریوبرزن روی لبه‌ی صخره، شمشیر بالا، فریاد", draw: (t, lt, u, f) => ink({ t, f, u, bg: BG1, b: [{ x: 540, y: 960, z: 1.0 }, { x: 548, y: 905, z: 1.08 }], tint: "dusk" },
     <>
-      <Shadow x={600} y={1745} w={250} />
-      <At x={600} y={1740} s={0.6}>
+      {/* the same men and Youtab as in shot 2, so nobody pops in on the cut */}
+      {[[90, 1600, 0.32, 0], [840, 1580, 0.32, 1], [990, 1610, 0.34, 2], [240, 1570, 0.3, 3]].map(([x, y, s, i]) => (
+        <At key={i} x={x} y={y} s={s}><PersianSoldier s={9201 + i * 30} t={t} raise={0} /></At>
+      ))}
+      <At x={340} y={1700} s={0.46}><Youtab ex={live({ ...X.resolve, look: [-0.8, 0.2] }, t, 5)} armL={AIM_L} propL={BOW_AIM(0.9)} armR={AIM_R} breath={breathe(t, 0.6)} wind={1} t={t} /></At>
+      <Shadow x={650} y={1745} w={250} />
+      <At x={650} y={1740} s={0.6}>
         <Ariobarzan ex={live(shout(t, 0), t, 3)} armR={smP(t, [[0, [126, 32, "hold"]], [0.25, [150, 20, "hold"]]], 0.8)} propR={SWORD(win(t, 1.0, 2.0, 0.35, 0.45))}
           armL={[-20, 20, "hold"]} propL={SPEAR} breath={breathe(t)} wind={1} t={t} sheathed={false} />
       </At>
@@ -474,7 +481,8 @@ const SHOTS: Shot[] = [
     const bs = fall > 0 ? lerp(1, 0.15, Math.pow(fall, 1.4)) : 1;
     const other = (h: P, tH: number, x0: number, s0: number, i: number) => {
       const q = cl((t - (tH - 0.75)) / 0.75);
-      return q > 0 && q < 1 ? <g key={i} transform={`translate(${lerp(x0, h.x, q)} ${lerp(1480, h.y, q * q)}) scale(${lerp(s0, 0.13, Math.pow(q, 1.4))})`}><Boulder s={9321 + i * 5} r={150} spin={q * 70} /></g> : null;
+      // the boulders stay where they land (QC: vanishing on impact read as a pop)
+      return q > 0 ? <g key={i} transform={`translate(${lerp(x0, h.x, q)} ${lerp(1480, h.y, q * q)}) scale(${lerp(s0, 0.13, Math.pow(q, 1.4))})`}><Boulder s={9321 + i * 5} r={150} spin={q * 70} /></g> : null;
     };
     return ink({ t, f, u, bg: BG2, b: [{ x: 540, y: 980, z: 1.04 }, { x: 540, y: 1000, z: 1.08 }], tint: "day" },
       <>
@@ -484,7 +492,7 @@ const SHOTS: Shot[] = [
         <Smoke dust once x={hit2.x} y={hit2.y} t={t} t0={t2} k={1} n={10} scale={0.6} />
         {other(hit1, t1, 1160, 0.9, 1)}
         {other(hit2, t2, 1200, 1.0, 2)}
-        {fall < 1 && <g transform={`translate(${bx} ${by}) scale(${bs})`}><Boulder s={9311} r={150} spin={push * 25 + fall * 60} /></g>}
+        {<g transform={`translate(${bx} ${by}) scale(${bs})`}><Boulder s={9311} r={150} spin={push * 25 + fall * 60} /></g>}
         <Shadow x={870} y={1665} w={190} />
         <At x={870} y={1660} s={0.42}>
           <Ariobarzan ex={live(X.strain, t, 3)} lean={sm(t, [[0, -4], [T.raha, -10], [T.raha + 0.7, -3]], 0.5)}
@@ -519,18 +527,19 @@ const SHOTS: Shot[] = [
           const fl = h.tf ? ramp(t, h.tf, h.tf + 0.6, IO) : 0;
           return (
             <g key={i}>
-              <At x={h.x} y={h.y} s={h.s} m={h.m ?? 1}><Hoplite s={9101 + i * 13} t={t} fall={fl} pike={fl < 0.3} /></At>
+              <At x={h.x} y={h.y} s={h.s} m={h.m ?? 1}><Hoplite s={9101 + i * 13} t={t} fall={fl} /></At>
               {h.tf && <Smoke dust once x={h.x} y={h.y} t={t} t0={h.tf + 0.4} k={1} n={8} scale={h.s * 3.2} />}
             </g>
           );
         })}
       </>, undefined,
-      () => <Rain t={t} t0={T.lezhion - 0.1} />,
-      () => <BloodSmear t={t} t0={T.khak} id="s13" />);
+      () => <Rain t={t} t0={T.lezhion - 0.1} />);
   } },
   /* 14 «اسکندر برای اولین بار تو عمرش» — close on Alexander: teeth set, then he looks away and down */
   { t0: T.eskandar4, n: "کلوزآپ اسکندر: خشم، بعد سر پایین و رو برمی‌گرداند", draw: (t, lt, u, f) => ink({ t, f, u, bg: BG3, b: [{ x: 540, y: 950, z: 1.1 }, { x: 540, y: 955, z: 1.12 }], c: [{ x: 560, y: 1060, z: 1.62 }, { x: 560, y: 1045, z: 1.7 }], tint: "day", blur: 3 },
     <>
+      {/* his men stay in the gorge behind him, soft like the set (QC: the phalanx vanished on the cut) */}
+      <g style={{ filter: "blur(2.5px)" }}><Ranks t={t} stop={0} /></g>
       <At x={560} y={1880} s={0.6}>
         <Alexander ex={live(t < T.avalin + 0.2 ? X.clench : { ...X.clench, brow: 0.7, look: [0.7, 0.4] }, t, 7)} tilt={sm(t, [[0, -4], [T.avalin + 0.2, 7]], 0.8)}
           armR={[14, -10, "relax"]} armL={[-14, 10, "relax"]} breath={breathe(t)} wind={0.5} t={t} />
@@ -621,7 +630,7 @@ const SHOTS: Shot[] = [
         <Route pts={sp} u={mu} w={10} />
         <Route pts={front} u={ramp(t, T.jelo - 0.15, T.jelo + 0.35, IO)} w={10} />
         <Route pts={back} u={ramp(t, T.aghab6 - 0.1, T.aghab6 + 0.35, IO)} w={10} />
-        {ring > 0 && <ellipse cx={g.x} cy={g.y} rx={rr} ry={rr * 0.78} fill="none" stroke={COBALT} strokeWidth={8} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - ring} transform={`rotate(-28 ${g.x} ${g.y})`} style={{ filter: `drop-shadow(0 0 9px ${COBALT})` }} />}
+        {ring > 0 && <ellipse cx={g.x} cy={g.y} rx={rr} ry={rr * 0.78} fill="none" stroke="#F2B860" strokeWidth={9} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - ring} transform={`rotate(-28 ${g.x} ${g.y})`} style={{ filter: "drop-shadow(0 0 8px #F2B860) drop-shadow(0 0 20px rgba(242,184,96,.85))" }} />}
         <circle cx={980} cy={180} r={300} fill="url(#moon)" />
         <defs><radialGradient id="moon"><stop offset="0" stopColor="#c8d6ff" stopOpacity={0.22} /><stop offset="1" stopColor="#c8d6ff" stopOpacity={0} /></radialGradient></defs>
       </>
@@ -655,6 +664,8 @@ const SHOTS: Shot[] = [
     return ink({ t, f, u, bg: BG5, b: [{ x: 540, y: 960, z: 1.04 }, { x: 540, y: 1000, z: 1.12 }], tint: "dawn" },
       <>
         <Spears k={1} />
+        <Shadow x={330} y={1802} w={150} />
+        <At x={330} y={1800} s={0.5}><Youtab ex={live({ ...X.resolve, look: [-0.8, 0.1] }, t, 5)} armL={AIM_L} propL={BOW_AIM(0.9)} armR={AIM_R} breath={breathe(t, 0.5)} wind={1} t={t} /></At>
         <Shadow x={570} y={lerp(1762, 1902, ch)} w={lerp(240, 290, ch)} />
         <At x={lerp(570, 545, ch)} y={lerp(1760, 1900, ch)} s={lerp(0.58, 0.7, ch)}>
           <Ariobarzan ex={live(t < T.ta6 ? X.resolve : shout(t, 6), t, 3)} sheathed={t < T.keshid}
@@ -662,14 +673,16 @@ const SHOTS: Shot[] = [
             propR={t >= T.keshid ? SWORD(win(t, T.keshid + 0.15, T.keshid + 0.9, 0.25, 0.35)) : undefined}
             armL={[-20, 20, "hold"]} propL={SPEAR} lean={sm(t, [[0, 0], [T.ta6, -4]], 0.6)} breath={breathe(t)} wind={1} t={t} />
         </At>
-      </>, undefined, undefined,
-      () => <BloodSmear t={t} t0={T.khun} id="s21" />);
+      </>);
   } },
   /* 22 «اما تسلیم نشد…» — still: blood on his cheek, the sword lowered, the torn banner behind; cut to black */
   { t0: T.amma6, n: "آرام: خون روی گونه، شمشیر پایین، درفش پاره؛ کات به سیاهی", outK: 0.4, draw: (t, lt, u, f) => ink({ t, f, u, bg: BG5, b: [{ x: 580, y: 930, z: 1.1 }, { x: 580, y: 925, z: 1.12 }], c: [{ x: 570, y: 1080, z: 1.36 }, { x: 570, y: 1060, z: 1.42 }], tint: "dawn", blur: 2 },
     <>
+      {/* same spears, Youtab and his own spear as in the two shots before (QC: they vanished on the cut); no blood (user) */}
+      <Spears k={1} />
+      <At x={330} y={1800} s={0.5}><Youtab ex={live({ ...X.resolve, look: [-0.8, 0.1] }, t, 5)} armL={AIM_L} propL={BOW_AIM(0.9)} armR={AIM_R} breath={breathe(t, 0.5)} wind={1} t={t} /></At>
       <At x={570} y={1760} s={0.58}>
-        <Ariobarzan ex={live({ ...X.calm, look: [0, 0.05] }, t, 3)} blood={1} armR={[18, -16, "hold"]} propR={SWORD(0)} armL={[-14, 10, "relax"]} sheathed={false} breath={breathe(t, 0.6)} wind={0.8} t={t} />
+        <Ariobarzan ex={live({ ...X.calm, look: [0, 0.05] }, t, 3)} armR={[18, -16, "hold"]} propR={SWORD(0)} armL={[-20, 20, "hold"]} propL={SPEAR} sheathed={false} breath={breathe(t, 0.6)} wind={0.8} t={t} />
       </At>
     </>) },
   /* 23 «شاید آریوبرزن نتونست جلوی سقوط تخت‌جمشید رو بگیره» — Persepolis burns, 330 BC */
@@ -696,8 +709,10 @@ const SHOTS: Shot[] = [
     <Duo t={t} />, undefined, undefined,
     () => <GoldName t={t} />) },
   /* 26 «پیجمو دنبال کن…» — the follow button over the same sunrise */
-  { t0: T.page, n: "دکمه‌ی دنبال کن", draw: (t, lt, u, f) => ink({ t, f, u, bg: BG1, b: [{ x: 540, y: 945, z: 1.05 }, { x: 540, y: 940, z: 1.06 }], tint: "gold", bgFx: "sepia(0.28) saturate(1.2) hue-rotate(-6deg) brightness(0.62)" },
-    <g opacity={0.55}><Duo t={t} /></g>, undefined, undefined,
+  { t0: T.page, n: "دکمه‌ی دنبال کن", draw: (t, lt, u, f) => ink({ t, f, u, bg: BG1, b: [{ x: 540, y: 945, z: 1.05 }, { x: 540, y: 940, z: 1.06 }], tint: "gold", bgFx: "sepia(0.28) saturate(1.25) hue-rotate(-6deg) brightness(1.06)" },
+    <Duo t={t} />, undefined,
+    // the scene darkens gently under the button (QC: a hard dim on the cut looked like the pair vanishing)
+    () => <rect width={1080} height={1920} fill="#0E0805" opacity={0.42 * ramp(t, T.page, T.page + 0.7, IO)} />,
     () => (
       <>
         <GoldName t={t} k={1 - ramp(t, T.page, T.page + 0.4)} />
