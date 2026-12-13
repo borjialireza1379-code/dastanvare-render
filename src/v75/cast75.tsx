@@ -61,7 +61,8 @@ const AR_NOSE: Pt[] = [[488, 410], [484, 462], [472, 516], [452, 566], [444, 596
 const AR_BEARD_OUT: Pt[] = [[344, 440], [338, 560], [348, 680], [366, 800], [378, 910], [420, 962], [500, 976], [580, 962], [622, 910], [634, 800], [652, 680], [662, 560], [656, 440]];
 const AR_BEARD_IN: Pt[] = [[632, 452], [622, 540], [600, 606], [556, 640], [500, 648], [444, 640], [400, 606], [378, 540], [368, 452]];
 // after the Yasuj statue: a tall, flat-topped Persian hat that flares a little, hair bunched at the nape, beard, long belted coat, spear
-const AR_CAP: Pt[] = [[356, 352], [352, 250], [348, 120], [344, -10], [338, -96], [420, -108], [500, -110], [580, -108], [662, -96], [656, -10], [652, 120], [648, 250], [644, 352], [570, 334], [500, 330], [430, 334]];
+// (a cream cap this tall read as a chef's hat on the first sheet: now dark crimson felt, a third lower)
+const AR_CAP: Pt[] = [[356, 352], [352, 250], [350, 120], [348, 20], [344, -26], [420, -36], [500, -38], [580, -36], [656, -26], [652, 20], [650, 120], [648, 250], [644, 352], [570, 334], [500, 330], [430, 334]];
 const AR_HAIR: Pt[] = [[358, 330], [318, 400], [298, 520], [302, 650], [330, 744], [376, 774], [362, 640], [352, 520], [360, 420]];
 export const AriobarzanHead: React.FC<{ ex: Ex; s?: number; blood?: number }> = ({ ex, s = 7500, blood = 0 }) => {
   const jaw = ex.jaw ?? 0, J = jawMap(jaw, 610, 40), fl = ex.flare ?? 0;
@@ -103,10 +104,10 @@ export const AriobarzanHead: React.FC<{ ex: Ex; s?: number; blood?: number }> = 
       {/* blood: three streaks over the left cheek (last stand) */}
       {blood > 0 && [0, 1, 2].map((i) => <Ink key={i} p={[[384 + i * 22, 520], [392 + i * 22, 520 + 60 * blood], [396 + i * 22, 540 + 100 * blood]]} w={9 - i * 2} s={s + 115 + i} c={K.red} taper={0.2} op={0.9} />)}
       {/* the fluted cream cap with a gold band and a gold rosette */}
-      <Part p={AR_CAP} c={K.cream} s={s + 121} w={5} />
-      <Fill p={[[570, 334], [644, 352], [648, 250], [652, 120], [656, -10], [662, -96], [600, -104], [604, -10], [606, 120], [606, 250]]} c={K.creamD} s={s + 123} />
-      <Ink p={[[340, -92], [420, -80], [500, -78], [580, -80], [660, -92]]} w={2.6} s={s + 124} c="#a8906c" />
-      {[396, 430, 465, 500, 535, 570, 604].map((x, i) => <Ink key={i} p={[[x + (x - 500) * 0.1, -70], [x + (x - 500) * 0.06, 110], [x + (x - 500) * 0.04, 292]]} w={2.2} s={s + 125 + i} c="#a8906c" />)}
+      <Part p={AR_CAP} c="#7a1e22" s={s + 121} w={5} />
+      <Fill p={[[570, 334], [644, 352], [648, 250], [650, 120], [652, 20], [656, -26], [600, -34], [604, 20], [606, 120], [606, 250]]} c="#521216" s={s + 123} />
+      <Ink p={[[346, -24], [420, -12], [500, -10], [580, -12], [654, -24]]} w={9} s={s + 124} c={K.gold} taper={0.05} />
+      {[396, 430, 465, 500, 535, 570, 604].map((x, i) => <Ink key={i} p={[[x + (x - 500) * 0.06, 4], [x + (x - 500) * 0.05, 150], [x + (x - 500) * 0.04, 292]]} w={2.4} s={s + 125 + i} c="#a8393a" />)}
       <SPart p={[[352, 296], [648, 296], [648, 352], [352, 352]]} c={K.gold} s={s + 135} w={4} />
       {[380, 420, 460, 540, 580, 620].map((x, i) => <circle key={i} cx={x} cy={324} r={6} fill={K.goldD} />)}
       <Medallion x={500} y={324} r={24} s={s + 141} />
@@ -166,13 +167,16 @@ export const YoutabHead: React.FC<{ ex: Ex; s?: number; braid?: number }> = ({ e
   return (
     <g>
       <Part p={YO_HAIR_BACK} c={K.black} s={s + 1} w={4} />
+      {[0, 1, 2, 3].map((i) => <Ink key={i} p={[[372 + i * 6, 420 + i * 80], [356 + i * 4, 560 + i * 50], [372 + i * 10, 760]]} w={2} s={s + 26 + i} c="#4a3a44" />)}
+      <Part p={[[458, 640], [542, 640], [550, 870], [450, 870]]} c={K.skin} s={s + 24} w={3.8} />
+      <Fill p={[[458, 640], [496, 640], [486, 740], [452, 870], [450, 870]]} c={K.skinD} s={s + 25} op={0.8} />
       <Part p={YO_EAR} c={K.skinD} s={s + 3} />
       <Part p={mir(YO_EAR)} c={K.skin} s={s + 5} />
       {[372, 628].map((x, i) => <g key={i}><circle cx={x} cy={566} r={9} fill={K.gold} /><circle cx={x} cy={590} r={6} fill={K.gold} /></g>)}
       <Fill p={J(YO_FACE)} c={K.skin} s={s + 7} />
       <Fill p={J([[404, 330], [388, 410], [386, 490], [396, 570], [418, 636], [436, 590], [426, 490], [430, 400], [440, 330]])} c={K.skinD} s={s + 9} />
       <Fill p={[[586, 480], [606, 474], [610, 520], [590, 528]]} c={K.skinL} s={s + 11} />
-      {[430, 570].map((x, i) => <ellipse key={i} cx={x} cy={566} rx={28} ry={14} fill={K.pink} opacity={0.6} />)}
+      {[430, 570].map((x, i) => <ellipse key={i} cx={x} cy={566} rx={26} ry={13} fill="#d8453e" opacity={0.3} />)}
       <Ink p={J(YO_FACE)} w={4.4} s={s + 13} closed />
       <Part p={YO_NOSE} c={K.skin} s={s + 15} w={3.6} />
       <Fill p={[[508, 440], [516, 520], [528, 552], [516, 556], [508, 520]]} c={K.skinD} s={s + 17} />
@@ -191,10 +195,10 @@ export const YoutabHead: React.FC<{ ex: Ex; s?: number; braid?: number }> = ({ e
       <Medallion x={500} y={318} r={17} s={s + 67} />
       {/* the long braid over her right shoulder */}
       {braid > 0 && Array.from({ length: 10 }, (_, i) => {
-        const cx = 628 + i * 5 + Math.sin(i * 0.9) * 6, cy = 660 + i * 58, rot = i % 2 ? 24 : -24;
+        const cx = 600 - i * 3 + Math.sin(i * 0.9) * 6, cy = 660 + i * 58, rot = i % 2 ? 24 : -24;
         return <g key={i} transform={`translate(${cx} ${cy}) rotate(${rot})`}><Part p={[[-30, 0], [-20, -30], [0, -40], [20, -30], [30, 0], [16, 30], [0, 38], [-16, 30]]} c={K.black} s={s + 70 + i} w={3} /><Ink p={[[-14, -8], [0, 6], [14, -8]]} w={1.8} s={s + 90 + i} c="#4a3a44" /></g>;
       })}
-      {braid > 0 && <><Part p={[[656, 1226], [690, 1226], [692, 1252], [654, 1252]]} c={K.gold} s={s + 101} w={3} /><Ink p={[[664, 1252], [660, 1300]]} w={6} s={s + 103} c={K.black} /><Ink p={[[680, 1252], [688, 1296]]} w={6} s={s + 104} c={K.black} /></>}
+      {braid > 0 && <><Part p={[[556, 1226], [590, 1226], [592, 1252], [554, 1252]]} c={K.gold} s={s + 101} w={3} /><Ink p={[[564, 1252], [560, 1300]]} w={6} s={s + 103} c={K.black} /><Ink p={[[580, 1252], [588, 1296]]} w={6} s={s + 104} c={K.black} /></>}
     </g>
   );
 };
@@ -307,6 +311,9 @@ export const Alexander: React.FC<AlP> = ({ ex, armL = [-12, 8, "relax"], armR = 
         const leg: Pt[] = [[384, 1440], [482, 1440], [474, 1700], [392, 1700]], g: Pt[] = [[382, 1630], [484, 1630], [474, 1830], [392, 1830]];
         return <g key={i}><SPart p={i ? mir(leg) : leg} c={i ? K.skin : K.skinD} s={8207 + i * 4} w={4} /><SPart p={i ? mir(g) : g} c={i ? C.bronze : C.bronzeD} s={8209 + i * 4} w={4} /></g>;
       })}
+      {/* the neck (the first sheet had none: the head floated) */}
+      <Part p={[[446, 640], [554, 640], [566, 900], [434, 900]]} c={K.skin} s={8217} w={4} />
+      <Fill p={[[446, 640], [490, 640], [480, 760], [436, 900], [434, 900]]} c={K.skinD} s={8219} op={0.8} />
       <g transform={`translate(500 1700) scale(${b} ${1 + breath * 0.005}) translate(-500 -1700)`}>
         <SPart p={[[330, 1270], [670, 1270], [690, 1470], [310, 1470]]} c={K.red} s={8221} w={4} />
         {/* pteruges: linen strips */}
@@ -395,6 +402,8 @@ export const Shepherd: React.FC<ShP> = ({ ex, armL = [-8, 10, "relax"], armR = [
         return <g key={i}><SPart p={i ? mir(leg) : leg} c={i ? K.cream : K.creamD} s={8615 + i * 3} w={3.8} />{[0, 1, 2, 3].map((k) => <Ink key={k} p={i ? mir([[412, 1590 + k * 60], [480, 1620 + k * 60]]) : [[412, 1590 + k * 60], [480, 1620 + k * 60]]} w={2} s={8621 + i * 4 + k} c={C.fleeceD} />)}</g>;
       })}
       <g transform={`rotate(${8 * hunch} 500 1540)`}>
+        <Part p={[[462, 690], [542, 690], [552, 890], [452, 890]]} c={K.skin} s={8627} w={3.8} />
+        <Ink p={[[484, 720], [480, 800], [470, 880]]} w={2} s={8629} c={K.fine} />
         <g transform={`translate(500 1700) scale(${b} ${1 + breath * 0.005}) translate(-500 -1700)`}>
           <SPart p={[[370, 860], [630, 860], [648, 1200], [668, 1560], [332, 1560], [352, 1200]]} c={C.tunic} s={8631} w={4.5} />
           {[420, 500, 580].map((x, i) => <Ink key={i} p={[[x, 1300], [x - 4, 1420], [x - 8, 1550]]} w={2.2} s={8633 + i} c={C.tunicD} />)}
