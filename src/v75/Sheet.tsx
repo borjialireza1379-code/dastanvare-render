@@ -3,7 +3,7 @@ import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame 
 import { K, FinishDefs, FinishTop } from "./ink70";
 import { GoldCoin } from "./cast";
 import type { Ex } from "./cast";
-import { Ariobarzan, AriobarzanHead, Youtab, YoutabHead, Alexander, AlexanderHead, Shepherd, ShepherdHead, Hoplite, PersianSoldier, Boulder, Arrow, Akinakes, Bow, Banner } from "./cast75";
+import { Ariobarzan, AriobarzanHead, Youtab, YoutabHead, Alexander, AlexanderHead, Shepherd, ShepherdHead, Hoplite, PersianSoldier, Boulder, Arrow, Akinakes, Bow, Banner, Spear } from "./cast75";
 
 // v75 cast design sheet (3 pages × 1 s): full bodies, expression heads, extras + props. Rendered on GitHub only.
 export const V75SHEET_FPS = 30, V75SHEET_FRAMES = 90;
@@ -39,8 +39,8 @@ export const V75SHEET: React.FC = () => {
   if (page === 0) {
     body = (
       <>
-        <At x={270} y={900} s={0.44}><Ariobarzan ex={X.anger} armR={[150, 20, "hold"]} propR={<Akinakes glint={1} />} breath={br} wind={1} t={t} sheathed={false} /></At>
-        <At x={810} y={900} s={0.44}><Youtab ex={X.resolve} armL={[-70, -10, "hold"]} propL={<Bow />} breath={br} wind={1} t={t} /></At>
+        <At x={270} y={900} s={0.42}><Ariobarzan ex={X.anger} armR={[150, 20, "hold"]} propR={<g transform="rotate(90)"><Akinakes glint={1} /></g>} armL={[-20, 20, "hold"]} propL={<g transform="rotate(-90)"><Spear /></g>} breath={br} wind={1} t={t} sheathed={false} /></At>
+        <At x={810} y={900} s={0.44}><Youtab ex={X.resolve} armL={[-70, -10, "hold"]} propL={<g transform="rotate(90)"><Bow /></g>} breath={br} wind={1} t={t} /></At>
         <At x={270} y={1840} s={0.4}><Alexander ex={X.smug} armR={[24, -70, "fist"]} breath={br} t={t} /></At>
         <At x={760} y={1840} s={0.42}><Shepherd ex={X.grin} breath={br} /></At>
       </>

@@ -5,10 +5,12 @@ import { Eye, Brow, Mouth, Arm } from "./cast";
 import type { Ex, ArmPose } from "./cast";
 
 // v75 «آریوبرزن و تنگه‌ی تکاب» (Agarlogy): the new cast in the v70/v71 hand-inked cel look (user's director prompt).
-// Four builds: ARIOBARZAN is huge (fluted cream Persian cap with a gold band, long square beard in rows of curls,
-// gold scale armour, crimson cloak); YOUTAB is tall and thin (black hair, gold diadem, long braid, bow and quiver);
-// ALEXANDER is short and compact (young, clean-shaven, upswept lion-mane hair, head tilted, cream linen armour,
-// cobalt cloak); the SHEPHERD is thin and hunched (felt cap, hooked nose, grey stubble, sheepskin vest, crook).
+// The user asked (2026-12-13) for the leads to look like their famous images. Four builds: ARIOBARZAN is huge, after
+// the Yasuj statue (tall flat-topped fluted cap, curls at the nape, long square beard, long belted crimson coat, spear,
+// akinakes); YOUTAB is tall and thin (no famous image: black hair, gold diadem, long braid, bow and quiver);
+// ALEXANDER is short and compact, after the Alexander Mosaic (dark tousled hair, sideburns, wide eyes, white cuirass
+// with red borders, red sash, Medusa head; head tilted as in his busts); the SHEPHERD is thin and hunched (felt cap,
+// hooked nose, grey stubble, sheepskin vest, crook).
 // Persians wear red/gold, Macedonians cobalt/bronze. Local box like v71/v73: face centre ≈ (500, 470), feet at 1890.
 
 const mir = (p: Pt[]): Pt[] => p.map(([x, y]) => [1000 - x, y] as Pt);
@@ -26,7 +28,7 @@ const jawMap = (jaw: number, y0: number, k = 40) => (p: Pt[]): Pt[] => p.map(([x
 
 export const C = {
   scale: "#6e4a2c", rockL: "#b8a58e", rock: "#8f7c68", rockD: "#5e4e44",
-  bronze: "#c99042", bronzeD: "#82581f", hair: "#b9803c", hairD: "#7a4c1e",
+  bronze: "#c99042", bronzeD: "#82581f", hair: "#4a2e1c", hairD: "#2a180e", hairL: "#7a5236",
   felt: "#7a5634", feltD: "#553a22", fleece: "#efe2c4", fleeceD: "#cdb894", wood: "#7a4e2c", woodD: "#4e2f1a",
   tunic: "#8a6a4a", tunicD: "#634a32", boot: "#5a3420", steel: "#c9ced8",
 };
@@ -47,7 +49,6 @@ const scalesD = (x0: number, x1: number, y0: number, y1: number, dx = 40, dy = 3
     for (let x = x0 + (r % 2) * dx * 0.5; x <= x1; x += dx) d += `M${x - 16},${y - 4}Q${x},${y + 20} ${x + 16},${y - 4}Q${x},${y + 8} ${x - 16},${y - 4}Z`;
   return d;
 };
-const AR_SCALES = scalesD(330, 670, 916, 1270);
 const boot = (x: number, d: number, c: string): Pt[] => [[x - 66, 1800], [x - 70, 1888], [x + d * 120, 1892], [x + d * 112, 1852], [x + 62, 1800]];
 const Boots: React.FC<{ xs?: [number, number]; c?: string; s: number }> = ({ xs = [420, 580], c = C.boot, s }) => (
   <>{xs.map((x, i) => <Part key={i} p={boot(x, i ? -1 : 1, c)} c={c} s={s + i * 3} w={4.5} />)}</>
@@ -59,7 +60,8 @@ const AR_EAR: Pt[] = [[346, 450], [312, 436], [298, 490], [306, 548], [334, 570]
 const AR_NOSE: Pt[] = [[488, 410], [484, 462], [472, 516], [452, 566], [444, 596], [466, 618], [500, 624], [534, 618], [556, 596], [544, 562], [524, 512], [514, 462], [510, 410]];
 const AR_BEARD_OUT: Pt[] = [[344, 440], [338, 560], [348, 680], [366, 800], [378, 910], [420, 962], [500, 976], [580, 962], [622, 910], [634, 800], [652, 680], [662, 560], [656, 440]];
 const AR_BEARD_IN: Pt[] = [[632, 452], [622, 540], [600, 606], [556, 640], [500, 648], [444, 640], [400, 606], [378, 540], [368, 452]];
-const AR_CAP: Pt[] = [[356, 352], [352, 250], [360, 150], [376, 66], [440, 46], [500, 42], [560, 46], [624, 66], [640, 150], [648, 250], [644, 352], [570, 334], [500, 330], [430, 334]];
+// after the Yasuj statue: a tall, flat-topped Persian hat that flares a little, hair bunched at the nape, beard, long belted coat, spear
+const AR_CAP: Pt[] = [[356, 352], [352, 250], [348, 120], [344, -10], [338, -96], [420, -108], [500, -110], [580, -108], [662, -96], [656, -10], [652, 120], [648, 250], [644, 352], [570, 334], [500, 330], [430, 334]];
 const AR_HAIR: Pt[] = [[358, 330], [318, 400], [298, 520], [302, 650], [330, 744], [376, 774], [362, 640], [352, 520], [360, 420]];
 export const AriobarzanHead: React.FC<{ ex: Ex; s?: number; blood?: number }> = ({ ex, s = 7500, blood = 0 }) => {
   const jaw = ex.jaw ?? 0, J = jawMap(jaw, 610, 40), fl = ex.flare ?? 0;
@@ -102,8 +104,9 @@ export const AriobarzanHead: React.FC<{ ex: Ex; s?: number; blood?: number }> = 
       {blood > 0 && [0, 1, 2].map((i) => <Ink key={i} p={[[384 + i * 22, 520], [392 + i * 22, 520 + 60 * blood], [396 + i * 22, 540 + 100 * blood]]} w={9 - i * 2} s={s + 115 + i} c={K.red} taper={0.2} op={0.9} />)}
       {/* the fluted cream cap with a gold band and a gold rosette */}
       <Part p={AR_CAP} c={K.cream} s={s + 121} w={5} />
-      <Fill p={[[570, 334], [644, 352], [648, 250], [640, 150], [624, 66], [584, 54], [600, 150], [606, 250]]} c={K.creamD} s={s + 123} />
-      {[404, 436, 468, 500, 532, 564, 596].map((x, i) => <Ink key={i} p={[[x + (x - 500) * 0.12, 74], [x + (x - 500) * 0.08, 200], [x + (x - 500) * 0.06, 300]]} w={2.2} s={s + 125 + i} c="#a8906c" />)}
+      <Fill p={[[570, 334], [644, 352], [648, 250], [652, 120], [656, -10], [662, -96], [600, -104], [604, -10], [606, 120], [606, 250]]} c={K.creamD} s={s + 123} />
+      <Ink p={[[340, -92], [420, -80], [500, -78], [580, -80], [660, -92]]} w={2.6} s={s + 124} c="#a8906c" />
+      {[396, 430, 465, 500, 535, 570, 604].map((x, i) => <Ink key={i} p={[[x + (x - 500) * 0.1, -70], [x + (x - 500) * 0.06, 110], [x + (x - 500) * 0.04, 292]]} w={2.2} s={s + 125 + i} c="#a8906c" />)}
       <SPart p={[[352, 296], [648, 296], [648, 352], [352, 352]]} c={K.gold} s={s + 135} w={4} />
       {[380, 420, 460, 540, 580, 620].map((x, i) => <circle key={i} cx={x} cy={324} r={6} fill={K.goldD} />)}
       <Medallion x={500} y={324} r={24} s={s + 141} />
@@ -127,14 +130,14 @@ export const Ariobarzan: React.FC<ArP> = ({ ex, armL = [-12, 8, "relax"], armR =
       <SPart p={mir([[330, 1500], [492, 1500], [478, 1830], [352, 1830]])} c={K.cobalt} s={7617} w={4.5} />
       {[0, 1].map((i) => <Ink key={i} p={[[i ? 560 : 420, 1560], [i ? 572 : 410, 1680], [i ? 566 : 414, 1790]]} w={2.4} s={7619 + i} c={K.fine} />)}
       <g transform={`translate(500 1700) scale(${b} ${1 + breath * 0.005}) translate(-500 -1700)`}>
-        {/* red tunic skirt */}
-        <SPart p={[[330, 1290], [670, 1290], [704, 1534], [296, 1534]]} c={K.red} s={7621} w={4.5} />
-        {[400, 470, 540, 610].map((x, i) => <Ink key={i} p={[[x, 1340], [x - 8, 1440], [x - 14, 1524]]} w={2.4} s={7623 + i} c={K.redD} />)}
-        <DashRow a={[300, 1518]} b={[700, 1518]} n={16} s={7628} c={K.gold} />
-        {/* gold scale armour */}
-        <Part p={[[296, 880], [704, 880], [694, 1080], [668, 1300], [332, 1300], [306, 1080]]} c={C.scale} s={7631} w={5} />
-        <path d={AR_SCALES} fill={K.gold} opacity={0.95} />
-        <Fill p={[[560, 890], [700, 884], [690, 1080], [664, 1296], [600, 1296], [620, 1080]]} c="#2a1408" s={7633} op={0.28} />
+        {/* the long crimson coat to the knees (as on the Yasuj statue), wrapped over, gold-edged */}
+        <SPart p={[[326, 1290], [674, 1290], [722, 1630], [278, 1630]]} c={K.red} s={7621} w={4.5} />
+        {[380, 450, 630, 680].map((x, i) => <Ink key={i} p={[[x, 1340], [x + (x - 500) * 0.06, 1480], [x + (x - 500) * 0.12, 1616]]} w={2.4} s={7623 + i} c={K.redD} />)}
+        <DashRow a={[284, 1612]} b={[716, 1612]} n={18} s={7628} c={K.gold} />
+        <Part p={[[296, 880], [704, 880], [694, 1080], [668, 1300], [332, 1300], [306, 1080]]} c={K.red} s={7631} w={5} />
+        <Fill p={[[590, 890], [700, 884], [690, 1080], [664, 1296], [610, 1296], [620, 1080]]} c={K.redD} s={7633} op={0.55} />
+        <Ink p={[[410, 884], [470, 1010], [540, 1170], [568, 1290], [566, 1460], [560, 1630]]} w={18} s={7634} c={K.gold} taper={0.02} />
+        <Ink p={[[410, 884], [470, 1010], [540, 1170], [568, 1290], [566, 1460], [560, 1630]]} w={3} s={7636} c={K.goldD} taper={0.02} />
         {/* belt + the akinakes in its gold scabbard on the right thigh */}
         <SPart p={[[322, 1278], [678, 1278], [678, 1328], [322, 1328]]} c={K.gold} s={7635} w={4} />
         <DashRow a={[330, 1303]} b={[670, 1303]} n={12} s={7637} c={K.goldD} />
@@ -234,8 +237,21 @@ export const Youtab: React.FC<YoP> = ({ ex, armL = [-10, 8, "relax"], armR = [10
 const AL_FACE: Pt[] = [[384, 340], [368, 420], [366, 500], [376, 580], [398, 646], [436, 700], [476, 728], [500, 732], [524, 728], [564, 700], [602, 646], [624, 580], [634, 500], [632, 420], [616, 340], [560, 316], [500, 310], [440, 316]];
 const AL_EAR: Pt[] = [[370, 450], [344, 440], [334, 492], [344, 540], [368, 552], [378, 538]];
 const AL_NOSE: Pt[] = [[494, 412], [492, 470], [486, 530], [474, 566], [486, 584], [500, 590], [514, 584], [526, 566], [514, 530], [508, 470], [506, 412]];
-const AL_HAIR_OUT: Pt[] = [[356, 500], [334, 400], [340, 300], [376, 214], [436, 166], [484, 178], [504, 216], [520, 156], [570, 132], [630, 160], [672, 230], [684, 330], [668, 430], [646, 506]];
-const AL_HAIR_IN: Pt[] = [[632, 420], [604, 356], [548, 326], [500, 336], [452, 326], [404, 352], [376, 420]];
+// after the Alexander Mosaic (Pompeii): dark-brown tousled hair swept back from the brow, sideburns, wide intense eyes,
+// white cuirass with red borders, a red sash and the Medusa head on the chest
+const AL_HAIR_OUT: Pt[] = [[352, 520], [328, 430], [332, 330], [364, 240], [420, 184], [480, 168], [522, 190], [566, 156], [632, 178], [678, 250], [692, 350], [682, 450], [658, 530]];
+const AL_HAIR_IN: Pt[] = [[640, 440], [616, 372], [560, 336], [500, 328], [446, 338], [400, 368], [372, 440]];
+const AL_BURN: Pt[] = [[372, 470], [366, 560], [380, 640], [408, 664], [404, 580], [396, 480]];
+const Gorgon: React.FC<{ x: number; y: number; r: number; s: number }> = ({ x, y, r, s }) => (
+  <g>
+    {Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return <Ink key={i} p={[[x + Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.7], [x + Math.cos(a + 0.2) * r * 1.05, y + Math.sin(a + 0.2) * r * 1.05], [x + Math.cos(a - 0.1) * r * 1.3, y + Math.sin(a - 0.1) * r * 1.3]]} w={6} s={s + i} c={K.redD} taper={0.3} />; })}
+    <circle cx={x} cy={y} r={r * 0.78} fill={K.skinL} />
+    <Fill p={Array.from({ length: 12 }, (_, i) => [x + Math.cos((i / 12) * Math.PI * 2) * r * 0.62, y - r * 0.18 + Math.sin((i / 12) * Math.PI * 2) * r * 0.36] as Pt)} c={C.hair} s={s + 20} />
+    <circle cx={x - r * 0.25} cy={y + r * 0.05} r={r * 0.09} fill={K.ink} /><circle cx={x + r * 0.25} cy={y + r * 0.05} r={r * 0.09} fill={K.ink} />
+    <Ink p={[[x - r * 0.2, y + r * 0.42], [x, y + r * 0.36], [x + r * 0.2, y + r * 0.42]]} w={2.4} s={s + 21} />
+    <Ink p={Array.from({ length: 17 }, (_, i) => [x + Math.cos((i / 16) * Math.PI * 2) * r * 0.8, y + Math.sin((i / 16) * Math.PI * 2) * r * 0.8] as Pt)} w={3.4} s={s + 22} closed />
+  </g>
+);
 export const AlexanderHead: React.FC<{ ex: Ex; s?: number }> = ({ ex, s = 8100 }) => {
   const J = jawMap(ex.jaw ?? 0, 600, 38), fl = ex.flare ?? 0;
   return (
@@ -259,15 +275,18 @@ export const AlexanderHead: React.FC<{ ex: Ex; s?: number }> = ({ ex, s = 8100 }
       <Eye cx={554} cy={478} ex={ex} s={s + 41} rx0={21} bags={0} lash={8} />
       <Brow cx={446} y={432} side={-1} ex={ex} s={s + 51} L={42} w={15} c={C.hairD} />
       <Brow cx={554} y={432} side={1} ex={ex} s={s + 53} L={42} w={15} c={C.hairD} />
-      {/* the upswept lion-mane hair (anastole) */}
-      <Fill p={[...barbs(AL_HAIR_OUT, 26, 14, s + 61), ...AL_HAIR_IN]} c={C.hair} s={s + 63} jit={0.8} />
-      <Fill p={[[560, 140], [630, 160], [672, 230], [684, 330], [668, 430], [646, 506], [632, 420], [640, 330], [610, 230]]} c={C.hairD} s={s + 65} op={0.7} />
-      <Ink p={[...barbs(AL_HAIR_OUT, 26, 14, s + 61), ...AL_HAIR_IN]} w={4} s={s + 67} closed />
-      {[[500, 320, 470, 200], [520, 318, 556, 160], [540, 324, 610, 200], [460, 322, 420, 220], [430, 336, 380, 280], [580, 330, 650, 270]].map(([a, b2, c2, d], i) => (
-        <Ink key={i} p={[[a, b2], [(a + c2) / 2 + (i % 2 ? 10 : -10), (b2 + d) / 2], [c2, d]]} w={2.6} s={s + 71 + i} c={C.hairD} taper={0.3} />
+      {/* sideburns down to the jaw, a shadow of stubble */}
+      {[AL_BURN, mir(AL_BURN)].map((b2, i) => <Fill key={i} p={J(b2)} c={C.hairD} s={s + 57 + i} jit={1} />)}
+      <Dots x={392} y={600} w={216} h={110} n={34} s={s + 59} r={1.8} c="#b0584a" />
+      {/* dark tousled hair swept back from the brow (Alexander Mosaic) */}
+      <Fill p={[...barbs(AL_HAIR_OUT, 32, 18, s + 61), ...AL_HAIR_IN]} c={C.hair} s={s + 63} jit={1.1} />
+      <Fill p={[[566, 156], [632, 178], [678, 250], [692, 350], [682, 450], [658, 530], [640, 440], [646, 340], [614, 240]]} c={C.hairD} s={s + 65} op={0.8} />
+      <Ink p={[...barbs(AL_HAIR_OUT, 32, 18, s + 61), ...AL_HAIR_IN]} w={4} s={s + 67} closed />
+      {[[500, 330, 470, 196], [524, 330, 566, 170], [548, 338, 628, 214], [464, 336, 412, 226], [430, 350, 364, 288], [584, 350, 670, 300], [410, 380, 346, 380], [600, 372, 676, 400]].map(([a, b2, c2, d], i) => (
+        <Ink key={i} p={[[a, b2], [(a + c2) / 2 + (i % 2 ? 14 : -14), (b2 + d) / 2 - 10], [c2, d]]} w={2.8} s={s + 71 + i} c={C.hairL} taper={0.3} />
       ))}
-      {/* side locks over the ears */}
-      {[0, 1].map((i) => <Part key={i} p={i ? mir([[364, 420], [330, 500], [336, 600], [370, 630], [384, 540], [380, 460]]) : [[364, 420], [330, 500], [336, 600], [370, 630], [384, 540], [380, 460]]} c={i ? C.hairD : C.hair} s={s + 81 + i} w={3.5} />)}
+      {/* wavy locks falling over the ears */}
+      {[0, 1].map((i) => { const L: Pt[] = [[362, 420], [318, 520], [326, 640], [366, 676], [386, 570], [384, 470]]; return <Part key={i} p={i ? mir(L) : L} c={i ? C.hairD : C.hair} s={s + 81 + i} w={3.5} />; })}
     </g>
   );
 };
@@ -292,21 +311,27 @@ export const Alexander: React.FC<AlP> = ({ ex, armL = [-12, 8, "relax"], armR = 
         <SPart p={[[330, 1270], [670, 1270], [690, 1470], [310, 1470]]} c={K.red} s={8221} w={4} />
         {/* pteruges: linen strips */}
         {Array.from({ length: 9 }, (_, i) => { const x = 330 + i * 38; return <SPart key={i} p={[[x, 1280], [x + 36, 1280], [x + 36 + (i - 4) * 2, 1440], [x + (i - 4) * 2, 1440]]} c={i % 2 ? K.creamD : K.cream} s={8223 + i} w={3} />; })}
-        {/* cream linen cuirass, gold borders, the Vergina sun on the chest */}
-        <SPart p={[[320, 870], [680, 870], [672, 1060], [662, 1290], [338, 1290], [328, 1060]]} c={K.cream} s={8241} w={4.8} />
-        <Fill p={[[580, 880], [676, 876], [668, 1060], [660, 1286], [600, 1286], [610, 1060]]} c={K.creamD} s={8243} op={0.7} />
-        <DashRow a={[340, 1260]} b={[660, 1260]} n={12} s={8245} c={K.gold} />
-        <Ink p={[[330, 1180], [500, 1196], [670, 1180]]} w={10} s={8247} c={K.gold} taper={0.05} />
-        <Star x={500} y={1040} r={70} s={8249} />
-        {/* the cloak pinned on the right shoulder with a gold brooch */}
-        <Part p={[[300, 860], [430, 876], [410, 1080], [340, 1180], [286, 1000]]} c={K.cobalt} s={8251} w={4} />
-        <Medallion x={644} y={884} r={24} s={8253} />
+        {/* the white cuirass of the Alexander Mosaic: red borders, a red sash, the Medusa head on the chest */}
+        <SPart p={[[320, 870], [680, 870], [672, 1060], [662, 1290], [338, 1290], [328, 1060]]} c="#ece4d4" s={8241} w={4.8} />
+        <Fill p={[[580, 880], [676, 876], [668, 1060], [660, 1286], [600, 1286], [610, 1060]]} c="#c9bfae" s={8243} op={0.8} />
+        <Ink p={[[330, 900], [420, 948], [500, 958], [580, 948], [670, 900]]} w={12} s={8244} c={K.red} taper={0.05} />
+        <Ink p={[[336, 1250], [500, 1264], [664, 1250]]} w={12} s={8245} c={K.red} taper={0.05} />
+        <Ink p={[[340, 1170], [500, 1186], [660, 1170]]} w={13} s={8247} c={K.red} taper={0.05} />
+        {[[480, 1186, -1], [520, 1186, 1]].map(([x, y, d], i) => <Ink key={i} p={[[x, y], [x + d * 30, y + 40], [x + d * 10, y + 80]]} w={8} s={8248 + i} c={K.red} taper={0.2} />)}
+        <Ink p={[[360, 892], [470, 1000], [580, 1110], [660, 1200]]} w={24} s={8250} c={K.redD} taper={0.02} />
+        {[0.12, 0.3, 0.48, 0.66, 0.84].map((u, i) => <circle key={i} cx={360 + 300 * u} cy={892 + 308 * u} r={5} fill={K.gold} />)}
+        <Gorgon x={452} y={1104} r={54} s={8253} />
       </g>
       <g transform={`rotate(${tilt} 500 800)`}><AlexanderHead ex={ex} /></g>
       <Arm sh={[318, 902]} pose={armL} c={K.skinD} skin={K.skinD} s={8301} l1={226} l2={206} w={94} prop={propL} />
       <Arm sh={[682, 902]} pose={armR} c={K.skin} s={8311} l1={226} l2={206} w={94} prop={propR} flip />
-      <Part p={flap} c={K.cream} s={8321} w={3.5} />
-      <Part p={mir(flap)} c={K.creamD} s={8323} w={3.5} />
+      {[flap, mir(flap)].map((p, i) => (
+        <g key={i}>
+          <Part p={p} c={i ? "#c9bfae" : "#ece4d4"} s={8321 + i * 4} w={3.5} />
+          <Ink p={i ? mir([[312, 940], [398, 920]]) : [[312, 940], [398, 920]]} w={9} s={8322 + i * 4} c={K.red} taper={0.1} />
+          <Ink p={i ? mir([[312, 900], [394, 884]]) : [[312, 900], [394, 884]]} w={2.4} s={8323 + i * 4} c="#9a8f80" />
+        </g>
+      ))}
     </g>
   );
 };
@@ -462,6 +487,18 @@ export const Akinakes: React.FC<{ s?: number; glint?: number }> = ({ s = 8701, g
     {glint > 0 && <g transform="translate(300 -4)" opacity={glint}><Fill p={[[0, -40], [8, -8], [40, 0], [8, 8], [0, 40], [-8, 8], [-40, 0], [-8, -8]]} c="#fff" s={s + 5} jit={0.2} /></g>}
   </g>
 );
+/* a spear held at the origin, point along +x (Ariobarzan's statue holds one) */
+export const Spear: React.FC<{ s?: number; len?: number }> = ({ s = 8731, len = 1500 }) => {
+  const a = -len * 0.35, b = len * 0.65;
+  return (
+    <g>
+      <Ink p={[[a, 0], [b, 0]]} w={14} s={s} c={C.wood} taper={0.02} />
+      <Fill p={[[b + 100, 0], [b - 4, -24], [b - 4, 24]]} c={C.steel} s={s + 1} />
+      <Part p={[[b - 18, -15], [b + 4, -15], [b + 4, 15], [b - 18, 15]]} c={K.gold} s={s + 2} w={2.5} />
+      <Fill p={[[a - 44, 0], [a, -13], [a, 13]]} c={K.gold} s={s + 3} />
+    </g>
+  );
+};
 /* a Persian recurve bow held at the grip (origin), limbs along ±y */
 export const Bow: React.FC<{ s?: number; draw?: number }> = ({ s = 8711, draw = 0 }) => (
   <g>
