@@ -1,6 +1,7 @@
 {
- "comp": "V75SHEET-Silent",
- "audio": "public/v75/silence.wav",
- "name": "v75-sheet",
- "at": "2026-12-13T20:38:12.046Z"
+ "comp": "V75-Silent",
+ "audio": "public/v75/mix-norm.wav",
+ "name": "v75-final",
+ "at": "2026-12-13T21:11:35.723Z",
+ "chunks": 8
 }
