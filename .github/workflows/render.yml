@@ -8,6 +8,10 @@ on:
     paths: [render.json]
   workflow_dispatch:
 
+# contents: write only for the optional commit_video step at the end
+permissions:
+  contents: write
+
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -106,3 +110,14 @@ jobs:
             out/final.mp4
             out/timing.txt
           retention-days: 14
+      - name: Commit the video to renders/ when render.json has "commit_video" true (a git pull then gets it)
+        run: |
+          if [ "$(node -p "require('./render.json').commit_video || false")" = "true" ]; then
+            mkdir -p renders
+            cp out/final.mp4 "renders/${{ needs.plan.outputs.name }}.mp4"
+            git config user.name "render-bot"
+            git config user.email "render-bot@users.noreply.github.com"
+            git add -f renders
+            git commit -m "video ${{ needs.plan.outputs.name }}" || exit 0
+            git pull --rebase -q && git push -q
+          fi
