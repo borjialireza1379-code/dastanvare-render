@@ -1,8 +1,8 @@
 {
- "comp": "V78-Silent",
- "audio": "public/v78/silent.wav",
- "name": "v78-final",
- "at": "2026-12-25T20:09:18.797Z",
+ "comp": "V77R-Silent",
+ "audio": "public/v77/silent.wav",
+ "name": "v77r",
+ "at": "2026-12-25T21:12:48.287Z",
  "gl": "swangle",
  "chunks": 20
 }
