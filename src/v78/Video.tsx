@@ -108,7 +108,7 @@ const tagPieces = (g: Tag, to: Pt, z: number, i: number, q: ReturnType<typeof ta
 };
 
 // ---------- the feeling spreads: torn sheets behind the hand ----------
-const heatPieces = (t: number, k: number, x: number, y: number): Piece[] => k <= 0.01 ? [] : [[520, "#fbe3d4", "#f7d5c1"], [418, "#efaa82", "#e99b70"], [318, "#e58350", "#dc7440"]].map(([r, a, b], i): Piece => {
+const heatPieces = (t: number, k: number, x: number, y: number): Piece[] => k <= 0.01 ? [] : [[520, "#fbdccf", "#f6cdbb"], [418, "#efaa82", "#e99b70"], [318, "#e58350", "#dc7440"]].map(([r, a, b], i): Piece => {
   const R = (r as number) * Math.min(1, k * (1 + 0.1 * i)) * (1 + 0.018 * Math.sin(t * 2.1 - i * 0.9)), n = 60;
   const poly = Array.from({ length: n }, (_, j): Pt => { const u = (j / n) * Math.PI * 2, w = 1 + 0.045 * Math.sin(u * 5 + i * 2 + t * 0.35) + 0.03 * Math.sin(u * 8 - i - t * 0.28); return [x + Math.cos(u) * R * w * 0.86, y + Math.sin(u) * R * w]; });
   return { poly, z: -28 + i * 5, col: a as string, col2: b as string, core: "#fdeadd", rag: 1.8, torn: 5, crumple: 2, facet: 90, seed: 200 + i * 3, at: { o: [x, y], a: 0, s: 1 } };
@@ -164,7 +164,7 @@ const decal = (t: number, bubs: Bub[], tags: ReturnType<typeof tagState>[], pane
     ICON[g.icon](c); c.restore();
   });
   // the wavy sheet covers everything printed behind it
-  c.save(); c.globalCompositeOperation = "destination-out"; c.fillRect(0, 1352 + panel, 1080, 1920); c.restore();
+  c.save(); c.globalCompositeOperation = "destination-out"; c.beginPath(); wavePieces(panel)[1].poly.forEach(([x, y]) => c.lineTo(x, y - 7)); c.closePath(); c.fill(); c.restore();
   c.textAlign = "left"; c.fillStyle = INK;
   const lines = (rows: string[], cy: number, size: number, lead: number, i0: number, draw: (w: string, x: number, y: number, n: number) => void) => {
     c.font = `640 ${size}px Fraunces78`; spaced(c, `${-size * 0.02}px`);
@@ -177,7 +177,7 @@ const decal = (t: number, bubs: Bub[], tags: ReturnType<typeof tagState>[], pane
   c.fillStyle = INK;
   for (const k of CAPS) {
     const s0 = W[k.i][0]; if (t < s0 - 0.14 || t > k.end) continue;
-    const out = 1 - io(t, k.end - 0.2, 0.2), cy = 1504 - (k.i === 106 ? 34 : 0);
+    const out = 1 - io(t, k.end - 0.2, 0.2), cy = 1504 - (k.i === 106 ? 46 : 0);
     lines(k.text.split("|"), cy, 84, 94, k.i, (w, x, y, n) => { const e = eo(t, W[n][0] - 0.12, 0.34); if (e <= 0) return; c.globalAlpha = Math.min(1, e * 1.5) * out; c.fillText(w, x, y + (1 - e) * 16); });
   }
   c.globalAlpha = 1;
@@ -209,7 +209,7 @@ export const drawAt = (c: C, t: number, S: number) => {
   if (t > E.here && t < E.hereOut + 1) { const a = eo(t, E.here, 1.5), b = io(t, E.hereOut, 0.9); near.push({ word: "Ich bin da.", w: 306, tone: 0, tail: -1, x: mix(1260, 866, a) + b * 420, y: 1006 + (1 - a) * 50 + 4 * Math.sin(t * 1.2) - b * 30, r: 0.03 + (1 - a) * 0.12, s: 0.84, z: 62 }); }
   if (t > E.land[0]) { const a = eo(t, E.land[0], E.land[1]); rest.push({ word: "Weil …", w: 270, tone: 0, tail: 1, x: 540 + (1 - a) * 90 + 2, y: mix(-150, 440, a) + nod + 2.5 * Math.sin(t * 0.9) * a, r: mix(0.16, -0.015, a), s: 1.34, z: 8 }); }
   const st = TAGS.map((_, i) => tagState(t, i));
-  const tags = TAGS.flatMap((g, i) => tagPieces(g, hand.pins[i], i === 4 ? 40 * s : mix(20, 88, curl[i]) * s, i, st[i]));
+  const tags = TAGS.flatMap((g, i) => tagPieces(g, hand.pins[i], i === 4 ? 40 * s : (mix(20, 88, curl[i]) + 62 * Math.sin(Math.PI * cl(curl[i]))) * s, i, st[i]));
   const lift = 1 - io(t, E.panelDown[0], E.panelDown[1]), panel = -536 * lift, still = lift <= 0;
   const layers: Layer[] = [
     { key: "room", pieces: roomPieces() },
@@ -228,7 +228,7 @@ const Stage: React.FC<{ t: number; ss?: number }> = ({ t, ss = 2 }) => {
   return (
     <AbsoluteFill style={{ background: K.g2 }}>
       <canvas ref={ref} width={1080} height={1920} style={{ position: "absolute", inset: 0 }} />
-      {l > 0 && <Img src={staticFile("v78/logo.svg")} style={{ position: "absolute", left: 420, width: 240, top: 1572, opacity: l, transform: `translateY(${(1 - l) * 12}px)` }} />}
+      {l > 0 && <Img src={staticFile("v78/logo.svg")} style={{ position: "absolute", left: 420, width: 240, top: 1574, opacity: l, transform: `translateY(${(1 - l) * 12}px)` }} />}
     </AbsoluteFill>
   );
 };
