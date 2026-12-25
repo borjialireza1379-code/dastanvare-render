@@ -1,0 +1,57 @@
+# v81 gray-box: 20 parallel parts, each renders its frames twice (with labels, clean) at final quality; the join only copies.
+name: v81
+on:
+  push:
+    branches: [v81]
+    paths: [render.json]
+permissions:
+  contents: write
+concurrency:
+  group: v81
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: true
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 5
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: Render
+        run: |
+          N=20; P=${{ matrix.part }}; T=$(node -p "require('./render.json').frames")
+          A=$(( P * T / N )); B=$(( (P + 1) * T / N - 1 )); mkdir -p out
+          npx remotion bundle src/index.ts --out-dir=b --log=error
+          for V in Labels Clean; do
+            S=$(date +%s)
+            npx remotion render b V81-$V out/$V-$(printf %03d $P).mp4 --frames=$A-$B --concurrency=100% --muted --codec=h264 --crf=23 --x264-preset=slow --pixel-format=yuv420p --gl=swangle --timeout=240000 --log=error
+            echo "$V part $P: $(( B - A + 1 )) frames in $(( $(date +%s) - S ))s" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: "part-${{ matrix.part }}", path: out/, retention-days: 1 }
+  join:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with: { pattern: part-*, path: out, merge-multiple: true }
+      - name: Join and commit
+        run: |
+          mkdir -p renders
+          for V in Labels Clean; do
+            ls out/$V-*.mp4 | sort | sed "s#out/#file '#; s/$/'/" > out/$V.txt
+            npx remotion ffmpeg -v error -y -f concat -safe 0 -i out/$V.txt -c copy -movflags +faststart renders/v81-$V.mp4
+          done
+          ls -la renders
+          git config user.name render-bot; git config user.email render-bot@users.noreply.github.com
+          git add -f renders; git commit -m "video v81"; git pull --rebase -q; git push -q
