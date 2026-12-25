@@ -27,6 +27,10 @@ const ei = (t: number, a: number, d: number) => lp(t, a, d) ** 2;
 const sm = (a: number, b: number, x: number) => { const k = cl((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 const cmix = (a: string, b: string, k: number) => "#" + [1, 3, 5].map((i) => Math.round(mix(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), k)).toString(16).padStart(2, "0")).join("");
 
+/** version B (user, 2026-12-25): words on a small sheet at the bottom, slimmer green frame, the jar higher and a little larger */
+let LOW = false;
+const BIG = 1.1, BASE_Y = 1285;
+
 // ---------- placing ----------
 type P4 = { x: number; y: number; s: number; a: number };
 /** moves, turns and scales finished pieces; their heights stay */
@@ -43,17 +47,17 @@ const put = (q: P4, list: Piece[]): Piece[] => {
 // ---------- camera: z, the point of the stage it looks at, and where that point stands on screen ----------
 type Cam = { z: number; fx: number; fy: number; sy: number };
 const camAt = (t: number): Cam => {
-  let c: Cam = { z: 1.62, fx: 508, fy: 1262, sy: 1150 };
+  let c: Cam = LOW ? { z: 1.45, fx: 508, fy: 1262, sy: 1187 } : { z: 1.62, fx: 508, fy: 1262, sy: 1150 };
   const to = (a: number, d: number, n: Partial<Cam>) => { const k = io(t, a, d), q = { ...c, ...n }; c = { z: mix(c.z, q.z, k), fx: mix(c.fx, q.fx, k), fy: mix(c.fy, q.fy, k), sy: mix(c.sy, q.sy, k) }; };
   to(E.openPull[0], E.openPull[1], { z: 1, fx: 540, fy: 1000, sy: 1000 });
   to(4.2, 11, { z: 1.035 });
-  to(18.75, 1.5, { z: 1.5, fx: 716, fy: 1010, sy: 1060 });
+  to(18.75, 1.5, LOW ? { z: 1.32, fx: 700, fy: 1010, sy: 937 } : { z: 1.5, fx: 716, fy: 1010, sy: 1060 });
   to(21.1, 2.3, { z: 1, fx: 540, fy: 1000, sy: 1000 });
   to(24, 4, { z: 1.03 }); to(31.3, 3, { z: 1.1, fx: 572 }); to(35.6, 2, { z: 1.0, fx: 540 });
   to(41.6, 1.9, { z: 1.1, fx: 580 }); to(43.6, 1.9, { z: 1, fx: 540 }); to(48.4, 5, { z: 1.03 });
   return c;
 };
-const stageOf = (c: Cam, d = 1): P4 => { const s = 1 + (c.z - 1) * d, m = (v: number, w: number) => mix(v, w, d); return { x: 540 - m(540, c.fx) * s, y: m(1000, c.sy) - m(1000, c.fy) * s, s, a: 0 }; };
+const stageOf = (c: Cam, d = 1): P4 => { const s = 1 + (c.z - 1) * d, m = (v: number, w: number) => mix(v, w, d); const q = { x: 540 - m(540, c.fx) * s, y: m(1000, c.sy) - m(1000, c.fy) * s, s, a: 0 }; return LOW ? { x: 540 + (q.x - 540) * BIG, y: BASE_Y + (q.y - 1520) * BIG, s: s * BIG, a: 0 } : q; };
 
 // ---------- stress: tears the frame, takes a little light ----------
 export const stressAt = (t: number) => {
@@ -64,9 +68,11 @@ export const stressAt = (t: number) => {
 /** the frame opens like a curtain and comes back: 0 there … 1 gone */
 const frameGone = (t: number, i: number) => Math.max(io(t, E.frameOut[0] + (2 - i) * 0.09, E.frameOut[1]) * (1 - io(t, E.frameIn[0] + i * 0.09, E.frameIn[1])), 1 - io(t, E.openFrame[0] + i * 0.12, E.openFrame[1]));
 const RINGS = [[ring(76, 100, 1004, 1700, 0.4), 26, "#bfd49b", "#b2c98b", "#e9f0d3", 84.1, 1, 96], [ring(48, 68, 1032, 1746, 0.75), 40, "#a2c36f", "#95b760", "#d8e6b8", 86.9, 0.9, 96], [ring(20, 34, 1060, 1794, 1.1), 54, "#8bae58", "#7ea04b", "#c8dca2", 88.4, 0.8, 1e5]] as [Pt[], number, string, string, string, number, number, number][];
-const framePieces = (t: number, k: number): Piece[] => RINGS.flatMap(([poly, z, col, col2, core, seed, f, cover], i): Piece[] => {
+const SLIM = [ring(54, 70, 1026, 1742, 0.4), ring(35, 47, 1045, 1780, 0.75), ring(15, 24, 1065, 1820, 1.1)];
+const framePieces = (t: number, k: number): Piece[] => RINGS.flatMap(([wide, z, col, col2, core, seed, f, cover], i): Piece[] => {
+  const poly = LOW ? SLIM[i] : wide;
   const g = frameGone(t, i), s = 1 + 0.4 * g; if (g > 0.995) return [];
-  return [{ poly, sdf: `ring${i}`, at: { o: [540 * (1 - s), 900 * (1 - s)], a: 0, s }, tear: 0.72 * k * f, cover: g > 0.001 ? 1e5 : cover, inv: true, z, col, col2, core: cmix(core, "#f8f8ec", 0.6 * k), rag: mix(1.1, 1.7, k), torn: mix(2.8, 3.6, k), crumple: 2.2, facet: 130, seed }];
+  return [{ poly, sdf: `ring${i}${LOW ? "b" : ""}`, at: { o: [540 * (1 - s), 900 * (1 - s)], a: 0, s }, tear: 0.72 * k * f, cover: g > 0.001 ? 1e5 : cover, inv: true, z, col, col2, core: cmix(core, "#f8f8ec", 0.6 * k), rag: mix(1.1, 1.7, k), torn: mix(2.8, 3.6, k), crumple: 2.2, facet: 130, seed }];
 });
 
 // ---------- promises ----------
@@ -134,17 +140,18 @@ const clockPieces = (t: number): Piece[] => {
 const JAR: Move = { x: JX, y: JY, a: 0 };
 /** the corner turns around its own middle, (190, -570) in jar space */
 const cornerAt = (x: number, y: number, a: number): Move => ({ x: x - (190 * Math.cos(a) + 570 * Math.sin(a)), y: y - (190 * Math.sin(a) - 570 * Math.cos(a)), a });
-const FIT: Pt = [JX + 190, JY - 570], LIE: Pt = [862, 1496];
+const FIT: Pt = [JX + 190, JY - 570], LIE: Pt = [862, 1496], LIE_LOW: Pt = [856, 1462];
 /** how far the corner still stands off: the apology does not change it, every kept promise does */
 const gapAt = (t: number) => { let g = 1; const land = (q: { morph: number; dur: number }) => q.morph + q.dur + FALL; g = mix(g, 0.56, io(t, land(E.small), 0.9)); g = mix(g, 0.24, io(t, land(E.again), 0.75)); return mix(g, 0, io(t, land(E.third) - 0.04, 0.55)); };
 const corner = (t: number): Move => {
+  const lie = LOW ? LIE_LOW : LIE;
   if (t < E.lift[0]) {
     const a = io(t, E.break, 0.26), T = E.cornerLand - E.break - 0.16, u = lp(t, E.break + 0.16, T), q = t - E.cornerLand, hop = q > 0 ? 16 * Math.sin(Math.PI * cl(q / 0.26)) : 0;
-    return cornerAt(mix(FIT[0], LIE[0], u * 0.85) + a * 22 * (1 - u) + (LIE[0] - FIT[0]) * 0.15 * eo(t, E.cornerLand - 0.05, 0.5), mix(FIT[1] - a * 10, LIE[1], u * u) - hop, 0.06 * a + 1.05 * u + 0.17 * eo(t, E.cornerLand, 0.4));
+    return cornerAt(mix(FIT[0], lie[0], u * 0.85) + a * 22 * (1 - u) + (lie[0] - FIT[0]) * 0.15 * eo(t, E.cornerLand - 0.05, 0.5), mix(FIT[1] - a * 10, lie[1], u * u) - hop, 0.06 * a + 1.05 * u + 0.17 * eo(t, E.cornerLand, 0.4));
   }
   const k = io(t, E.lift[0], E.lift[1]), g = gapAt(t), hover = 4 * Math.sin((t - E.lift[0]) * 1.7) * k * g;
   const to: Pt = [FIT[0] + 84 * g, FIT[1] - 40 * g + hover];
-  return cornerAt(mix(LIE[0], to[0], k) + 34 * Math.sin(Math.PI * k), mix(LIE[1], to[1], k), mix(1.28, 0.2 * g + 0.012 * Math.sin(t * 1.3) * g, k));
+  return cornerAt(mix(lie[0], to[0], k) + (LOW ? 0 : 34) * Math.sin(Math.PI * k), mix(lie[1], to[1], k), mix(1.28, 0.2 * g + 0.012 * Math.sin(t * 1.3) * g, k));
 };
 /** a dark line that runs along the break: p = how far, w = how wide */
 const CRACK: Pt[] = [[112, -602], [132, -584], [124, -548], [178, -512], [186, -470], [232, -452], [262, -444]];
@@ -159,7 +166,7 @@ const crackPiece = (p: number, w: number): Piece[] => {
 /** a lost marble: over the broken rim, down to the table, one low bounce, out of the picture to the right */
 const lostAt = (i: number, t: number): { m: Marble; z: number } | null => {
   const m = LOST[i], s = t - E.lost[i], x0 = JX + m.x, y0 = JY + m.y, ex = JX + 258, ey = JY - 498, A = 0.42; if (s <= 0) return null;
-  const vx = 250 + 22 * i, g = 2300, floor = 1604 + 26 * ((i * 2) % 3);
+  const vx = 250 + 22 * i, g = 2300, floor = (LOW ? 1556 : 1604) + (LOW ? 14 : 26) * ((i * 2) % 3);
   let x: number, y: number;
   if (s < A) { const u = s / A, k = u * u * (2 - u) * 1; x = mix(x0, ex, k); y = mix(y0, ey, u) - 26 * Math.sin(Math.PI * u) * (y0 > ey ? 1 : 0.2); }
   else {
@@ -171,7 +178,12 @@ const lostAt = (i: number, t: number): { m: Marble; z: number } | null => {
 };
 
 // ---------- the word sheet ----------
-const sheetPieces = (dy: number): Piece[] => { const at = { o: [0, dy] as Pt, a: 0, s: 1 }; return [
+const sheetPieces = (dy: number): Piece[] => {
+  if (LOW) return [
+    { poly: strip((x) => 1372 + 13 * Math.sin(x / 118 + 2.5), -20, 1100, 1940), z: 8, col: "#ecc6a8", col2: "#e4b897", core: "#fdf1e6", rag: 2.4, torn: 7, crumple: 2.2, facet: 120, seed: 80.2 },
+    { poly: strip((x) => 1408 + 15 * Math.sin(x / 132 + 0.3), -20, 1100, 1940), z: 18, col: "#fbf7f1", col2: "#f6f1e9", core: "#fffefb", rag: 2.4, torn: 8, crumple: 1.6, facet: 150, grain: 0.8, seed: 81.7 },
+  ];
+  const at = { o: [0, dy] as Pt, a: 0, s: 1 }; return [
   { poly: [[1100, -20], [-20, -20], ...strip((x) => dy + 490 + 20 * Math.sin(x / 122 + 2.2), -20, 1100, 0).slice(1, -1)], z: 2, at, col: "#ecc6a8", col2: "#e4b897", core: "#fdf1e6", rag: 2.4, torn: 7, crumple: 2.2, facet: 120, seed: 80.2 },
   { poly: [[1100, -20], [-20, -20], ...strip((x) => dy + 452 + 22 * Math.sin(x / 136 + 0.1), -20, 1100, 0).slice(1, -1)], z: 12, at, col: "#efeae3", col2: "#e8e2d9", core: "#fffefb", rag: 2.4, torn: 8, crumple: 1.6, facet: 150, grain: 0.8, seed: 81.7 },
 ]; };
@@ -208,7 +220,7 @@ const scene = (t: number) => {
   // the next promise: pale, close to the jar, and it does not become a marble
   if (t >= E.pale[0] && t < E.pale[1] + 1.2) {
     const a = eo(t, E.pale[0], 1.0), b = io(t, E.pale[1], 1.1), near = io(t, 25.1, 1.3);
-    inside.push(...bubble({ x: 560 + 7 * Math.sin(t * 1.5) + b * 60, y: mix(660, 700, near) + (1 - a) * 50 + 5 * Math.sin(t * 2.1) - b * 420, s: 0.92 * (0.4 + 0.6 * a), a: 0.035 * Math.sin(t * 1.7) + b * 0.1 }, TALK, prints, { pale: 1, draw: say(["„Versprochen …“"], 58, "#dcab8d") }));
+    inside.push(...bubble({ x: 560 + 7 * Math.sin(t * 1.5) + b * 60, y: mix(660, 700, near) + (1 - a) * 50 + 5 * Math.sin(t * 2.1) - b * (LOW ? 640 : 420), s: 0.92 * (0.4 + 0.6 * a), a: 0.035 * Math.sin(t * 1.7) + b * 0.1 }, TALK, prints, { pale: 1, draw: say(["„Versprochen …“"], 58, "#dcab8d") }));
   }
   // excuses fall away
   ([["Ja, aber …", 372, 640, -0.05, 208], ["Keine Zeit …", 716, 672, 0.045, 236]] as const).forEach(([w, x, y, r, half], i) => {
@@ -217,13 +229,13 @@ const scene = (t: number) => {
   });
   if (t >= E.sorry[0] && t < E.sorry[1] + 0.9) {
     const a = eo(t, E.sorry[0], 0.6), b = io(t, E.sorry[1], 0.8);
-    behind.push(...bubble({ x: 516 - b * 40, y: 676 + (1 - a) * 50 + 3 * Math.sin(t * 1.5) - b * 420, s: 0.4 + 0.6 * a, a: -0.015 }, { ...TALK, w: 288 }, prints, { draw: say(["„Es tut mir leid.“"], 60, INK, (i) => eo(t, W[76 + i][0] - 0.12, 0.3)), seed: 69.9 }));
+    behind.push(...bubble({ x: 516 - b * 40, y: 676 + (1 - a) * 50 + 3 * Math.sin(t * 1.5) - b * (LOW ? 640 : 420), s: 0.4 + 0.6 * a, a: -0.015 }, { ...TALK, w: 288 }, prints, { draw: say(["„Es tut mir leid.“"], 60, INK, (i) => eo(t, W[76 + i][0] - 0.12, 0.3)), seed: 69.9 }));
   }
   kept(E.small, NEW[0], 560, 700, 0.66, TALK, { draw: V, seed: 71.3 });
   kept(E.again, NEW[1], 570, 700, 0.66, TALK, { draw: V, seed: 73.3 });
   kept(E.third, NEW[2], 580, 700, 0.66, TALK, { draw: V, seed: 75.3 });
   // marble for marble, from above
-  [NEW[3], ...TOP].forEach((m, i) => { const T = 0.62, s = t - E.rain[i] + T; if (s > 0) inside.push(...marblePieces(fallTo(m, [JX + m.x * 0.9, 400], s, T), 44, 760 + i * 5.3)); });
+  [NEW[3], ...TOP].forEach((m, i) => { const T = LOW ? 0.76 : 0.62, s = t - E.rain[i] + T; if (s > 0) inside.push(...marblePieces(fallTo(m, [JX + m.x * 0.9, LOW ? 200 : 400], s, T), 44, 760 + i * 5.3)); });
   // the four that get lost
   LOST.forEach((m, i) => { if (t < E.lost[i]) { inside.push(...marblePieces({ ...m, x: JX + m.x, y: JY + m.y }, 44, 660 + i * 5.3)); return; } const q = t < 30 ? lostAt(i, t) : null; if (q) front.push(...marblePieces(q.m, q.z, 660 + i * 5.3)); });
   // the corner
@@ -233,9 +245,9 @@ const scene = (t: number) => {
   }
   if (t < E.break) front.push(...crackPiece(io(t, E.crack[0], E.crack[1]), 2.6)); else if (t >= E.whole) front.push(...crackPiece(1, 2.2 * (1 - io(t, E.whole, 0.9))));
   // the big promise: it comes, and it leaves nothing behind
-  if (t >= E.big[0] && t < E.big[1] + 1.2) { const a = eo(t, E.big[0], 0.9), b = ei(t, E.big[1], 1.05); front.push(...bubble({ x: 540 + b * 980, y: mix(420, 770, a) - 60 * b, s: 1.34, a: -0.015 + b * 0.16 }, TALK, prints, { draw: say(["„Für immer!“"], 74), z: mix(84, 16, sm(E.big[1] + 0.05, E.big[1] + 0.55, t)), seed: 77.7 })); }
+  if (t >= E.big[0] && t < E.big[1] + 1.2) { const a = eo(t, E.big[0], 0.9), b = ei(t, E.big[1], 1.05); front.push(...bubble({ x: 540 + b * 980, y: mix(LOW ? 210 : 420, 770, a) - 60 * b, s: 1.34, a: -0.015 + b * 0.16 }, TALK, prints, { draw: say(["„Für immer!“"], 74), z: mix(84, 16, sm(E.big[1] + 0.05, E.big[1] + 0.55, t)), seed: 77.7 })); }
 
-  const dy = 132 * io(t, E.sheetDown[0], E.sheetDown[1]), cam3 = (q: P4): [number, number, number] => [q.x, q.y, q.s], shine = jarFront("whole", JAR).filter((p) => p.veil), j = broken ? "jar" : "whole";
+  const dy = LOW ? 0 : 132 * io(t, E.sheetDown[0], E.sheetDown[1]), cam3 = (q: P4): [number, number, number] => [q.x, q.y, q.s], shine = jarFront("whole", JAR).filter((p) => p.veil), j = broken ? "jar" : "whole";
   const layers: Layer[] = [
     { key: "garden", pieces: gardenPieces(), cam: cam3(G) },
     { key: "table", pieces: [...tablePieces(), { poly: rect(-20, PLANKS[4], 1120, 300), z: -6, col: "#a87650", col2: "#9b6a46", core: "#ecd3bd", rag: 1.3, torn: 3.4, crumple: 1.6, facet: 150, seed: 49.1 }], cam: cam3(S) },
@@ -257,15 +269,16 @@ const CAPS: Cap[] = [
   { i: 64, text: "Was hilft?", end: 29.0 }, { i: 66, text: "Ehrlich sagen,|ohne Ausreden:", end: 31.56 }, { i: 70, text: "„Ich habe mein Versprechen|nicht gehalten.“", end: 35.75 }, { i: 80, text: "Dann ein kleines|Versprechen,", end: 37.54 }, { i: 84, text: "das wir|sicher schaffen.", end: 39.0 }, { i: 88, text: "Und es halten.", end: 40.26 }, { i: 91, text: "Jedes Mal.", end: 41.7 },
   { i: 93, text: "So wird das Glas|wieder ganz.", end: 43.76 }, { i: 99, text: "Murmel|für Murmel.", end: 45.7 }, { i: 102, text: "Vertrauen wächst|nicht durch große|Versprechen.", end: 48.6 }, { i: 108, text: "Sondern durch kleine,|die wir halten.", end: 99 },
 ];
+const CAPS_LOW = CAPS.map((k) => (k.i === 102 ? { ...k, text: "Vertrauen wächst nicht|durch große Versprechen." } : k));
 const spaced = (c: C, v: number) => { (c as unknown as { letterSpacing: string }).letterSpacing = `${v}px`; };
 /** printed flat on the finished picture, so the navy stays exactly the KiJu navy in every light (as in v78) */
 const words = (c: C, t: number, dy: number) => {
   c.save(); c.textBaseline = "middle"; c.textAlign = "left"; c.fillStyle = K.navy;
-  for (const k of CAPS) {
+  for (const k of LOW ? CAPS_LOW : CAPS) {
     if (t < (k.i ? W[k.i][0] - 0.14 : -1) || t > k.end) continue;
     const rows = k.text.split("|"), out = 1 - io(t, k.end - 0.2, 0.2), big = k.i ? 84 : 92, last = k.i === 108;
     c.font = `640 ${big}px Fraunces79`; spaced(c, -big * 0.02); const f = Math.min(1, 800 / Math.max(...rows.map((l) => c.measureText(l).width))), sz = big * f, lead = sz * 1.12; c.font = `640 ${sz}px Fraunces79`; spaced(c, -sz * 0.02);
-    let n = k.i; const cy = 302 + (last ? 0 : dy * 0.38);
+    let n = k.i; const cy = LOW ? (last ? 1518 : 1552) : 302 + (last ? 0 : dy * 0.38);
     rows.forEach((l, j) => { let x = 540 - c.measureText(l).width / 2; const y = cy + (j - (rows.length - 1) / 2) * lead; for (const w of l.split(" ")) { const e = k.i ? eo(t, W[n][0] - 0.12, 0.34) : 1; n++; if (e > 0) { c.globalAlpha = Math.min(1, e * 1.5) * out; c.fillText(w, x, y + (1 - e) * 16); } x += c.measureText(`${w} `).width; } });
   }
   c.restore();
@@ -287,32 +300,36 @@ const decal = (prints: Print[], S: P4) => {
   return p;
 };
 
-export const drawAt = (c: C, t: number, ss: number) => {
+export const drawAt = (c: C, t: number, ss: number, low = false) => {
+  LOW = low;
   const { layers, prints, S, dy, mood } = scene(t);
   c.globalAlpha = 1; c.drawImage(renderRelief(layers, decal(prints, S), 1080, 1920, ss, { mood }), 0, 0);
   words(c, t, dy);
 };
-const Stage: React.FC<{ t: number; ss?: number }> = ({ t, ss = 2 }) => {
+const Stage: React.FC<{ t: number; ss?: number; low?: boolean }> = ({ t, ss = 2, low = false }) => {
   const ref = useRef<HTMLCanvasElement>(null), ok = useReady(), l = io(t, E.logo, 0.8);
-  useLayoutEffect(() => { const c = ref.current?.getContext("2d"); if (c && ok) { const a = performance.now(); drawAt(c, t, ss); console.log(`relief ${t.toFixed(2)}: ${Math.round(performance.now() - a)} ms`); } }, [t, ok, ss]);
+  useLayoutEffect(() => { const c = ref.current?.getContext("2d"); if (c && ok) { const a = performance.now(); drawAt(c, t, ss, low); console.log(`relief ${t.toFixed(2)}: ${Math.round(performance.now() - a)} ms`); } }, [t, ok, ss, low]);
   return (
     <AbsoluteFill style={{ background: K.g2 }}>
       <canvas ref={ref} width={1080} height={1920} style={{ position: "absolute", inset: 0 }} />
-      {l > 0 && <Img src={staticFile("v79/logo.svg")} style={{ position: "absolute", left: 430, width: 220, top: 424, opacity: l, transform: `translateY(${(1 - l) * 12}px)` }} />}
+      {l > 0 && <Img src={staticFile("v79/logo.svg")} style={{ position: "absolute", left: low ? 440 : 430, width: low ? 200 : 220, top: low ? 1622 : 424, opacity: l, transform: `translateY(${(1 - l) * 12}px)` }} />}
     </AbsoluteFill>
   );
 };
 
 /** always silent: voice and mix stay on this PC (finish.ps1 joins them) */
 export const V79: React.FC<{ silent?: boolean }> = () => <Stage t={useCurrentFrame() / V79_FPS} />;
-export const V79Look: React.FC<{ at?: number; ss?: number }> = ({ at = 0, ss = 2 }) => <Freeze frame={0}><Stage t={at} ss={ss} /></Freeze>;
+/** version B: words at the bottom */
+export const V79B_FPS = V79_FPS, V79B_FRAMES = V79_FRAMES;
+export const V79B: React.FC<{ silent?: boolean }> = () => <Stage t={useCurrentFrame() / V79_FPS} low />;
+export const V79Look: React.FC<{ at?: number; ss?: number; low?: boolean }> = ({ at = 0, ss = 2, low }) => <Freeze frame={0}><Stage t={at} ss={ss} low={low} /></Freeze>;
 /** contact sheet for checks: 18 moments, 6 × 3 */
-export const V79Sheet: React.FC<{ at?: string }> = ({ at = "" }) => {
+export const V79Sheet: React.FC<{ at?: string; low?: boolean }> = ({ at = "", low }) => {
   const ref = useRef<HTMLCanvasElement>(null), ok = useReady();
   useLayoutEffect(() => {
     const c = ref.current?.getContext("2d"); if (!c || !ok) return;
     const one = document.createElement("canvas"); one.width = 1080; one.height = 1920; const o = one.getContext("2d")!;
-    String(at).split("_").filter(Boolean).forEach((v, i) => { drawAt(o, Number(v), 1); const x = (i % 6) * 360, y = Math.floor(i / 6) * 640; c.imageSmoothingQuality = "high"; c.drawImage(one, x, y, 360, 640); c.fillStyle = "#fff"; c.fillRect(x, y, 78, 28); c.fillStyle = "#000"; c.font = "22px sans-serif"; c.fillText(v, x + 6, y + 21); });
-  }, [ok, at]);
+    String(at).split("_").filter(Boolean).forEach((v, i) => { drawAt(o, Number(v), 1, low); const x = (i % 6) * 360, y = Math.floor(i / 6) * 640; c.imageSmoothingQuality = "high"; c.drawImage(one, x, y, 360, 640); c.fillStyle = "#fff"; c.fillRect(x, y, 78, 28); c.fillStyle = "#000"; c.font = "22px sans-serif"; c.fillText(v, x + 6, y + 21); });
+  }, [ok, at, low]);
   return <canvas ref={ref} width={2160} height={1920} />;
 };
