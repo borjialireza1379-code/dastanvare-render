@@ -96,6 +96,7 @@ void main(){
       d+=-rip*(21.*zig(w/47.,seed)+12.*zig(w/17.,seed+1.)+5.*zig(w/6.3,seed+2.)+.8*slit)*ls; } }
   else d=sdPoly(p);
   if(inv>.5) d=-d;
+  if(d>rag*ls*2.) discard; // further out than the raggedness can reach: skip the costly noise
   float e=(fbm(l/30.+s)-.5)*2.; float e2=vn(l/6.+s)-.5, e3=vn(l/2.4+s)-.5;
   d+=rag*ls*(e*1.25+e2*.6+e3*.16);
   if(d>0.) discard;
@@ -142,16 +143,20 @@ void main(){
   A=mix(mix(T(C,0,0),T(C,1,0),f.x),mix(T(C,0,1),T(C,1,1),f.x),f.y); if(A.a<.5) discard; A.a=1.;
   G=vec4(mix(mix(T(H,0,0).x,T(H,1,0).x,f.x),mix(T(H,0,1).x,T(H,1,1).x,f.x),f.y),0.,0.,1.);
 }`;
-/** outline of a frame, measured once: distance and way along it */
+/** outline of a frame, measured once: distance and way along it. Two steps, because a software renderer needs minutes for all points at every pixel:
+ *  near = 0 finds the nearest side on a coarse grid, near = 1 looks only at the sides around it */
 const FIELD = `#version 300 es
 precision highp float;
-in vec2 p; out vec4 O; uniform vec2 P[128]; uniform int N;
+in vec2 p; out vec4 O; uniform vec2 P[128]; uniform int N,near; uniform float way[128]; uniform highp sampler2D R; uniform vec2 res;
 void main(){
-  float d=1e9,s=1.,w=0.,at=0.;
+  if(near==1){ vec2 r=vec2(textureSize(R,0)); int c=int(texelFetch(R,clamp(ivec2(vec2(p.x,res.y-p.y)/res*r),ivec2(0),ivec2(r)-1),0).x+.5); float d=1e9,at=0.,s=1.;
+    for(int k=-3;k<=3;k++){ int i=(c+k+N)%N,j=i+1==N?0:i+1; vec2 e=P[j]-P[i],v=p-P[i]; float L=length(e),h=clamp(dot(v,e)/dot(e,e),0.,1.); vec2 b=v-e*h; float q=dot(b,b); if(q<d){ d=q; at=way[i]+h*L; s=e.x*v.y>e.y*v.x?-1.:1.; } }
+    O=vec4(s*sqrt(d),at,0.,1.); return; }
+  int best=0; float d=1e9,s=1.,w=0.,at=0.;
   for(int i=0;i<N;i++){ int j=i+1==N?0:i+1; vec2 e=P[j]-P[i],v=p-P[i]; float L=length(e),k=clamp(dot(v,e)/dot(e,e),0.,1.); vec2 b=v-e*k; float q=dot(b,b);
-    if(q<d){ d=q; at=w+k*L; } w+=L;
+    if(q<d){ d=q; at=w+k*L; best=i; } w+=L;
     bvec3 c=bvec3(p.y>=P[i].y,p.y<P[j].y,e.x*v.y>e.y*v.x); if(all(c)||all(not(c))) s=-s; }
-  O=vec4(s*sqrt(d),at,0.,1.);
+  O=vec4(float(best),at,0.,1.);
 }`;
 
 /** soft shadow and ambient occlusion, one value per picture pixel */
@@ -291,14 +296,16 @@ const init = (W: number, H: number, S: number) => {
 export const renderRelief = (layers: Layer[], decal: HTMLCanvasElement, W: number, H: number, S: number, L: Light = {}): HTMLCanvasElement => {
   const g = init(W, H, S);
   const tiles = (fn: () => void, w: number, h: number) => { const n = 6; g.enable(g.SCISSOR_TEST); for (let i = 0; i < n; i++) { g.scissor(0, Math.floor((h * i) / n), w, Math.ceil(h / n) + 1); fn(); g.flush(); } g.disable(g.SCISSOR_TEST); };
-  const bind = (n: number, t: WebGLTexture) => { g.activeTexture(g.TEXTURE0 + n); g.bindTexture(g.TEXTURE_2D, t); };
+  const bind = (n: number, t: WebGLTexture | null) => { g.activeTexture(g.TEXTURE0 + n); g.bindTexture(g.TEXTURE_2D, t); };
   const quad = () => g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
   const clear = () => { g.clearBufferfv(g.COLOR, 0, [-260, 0, 0, 1]); g.clearBufferfv(g.COLOR, 1, [1, 1, 1, 0]); };
   /** measure the frame outlines before anything is drawn */
   const measure = (list: Piece[]) => { for (const q of list) if (q.sdf && !fields.has(q.sdf)) {
-    const t = texture(g, g.RG32F, W * S, H * S, g.NEAREST), f = target(g, t), { p, u } = prog.field; g.useProgram(p); g.viewport(0, 0, W * S, H * S);
-    g.uniform2f(u("res"), W, H); g.uniform4f(u("box"), 0, 0, W, H); g.uniform2fv(u("P"), new Float32Array(q.poly.flat())); g.uniform1i(u("N"), q.poly.length); tiles(quad, W * S, H * S);
-    g.deleteFramebuffer(f); fields.set(q.sdf, t); } };
+    const cw = Math.round(W / 10), ch = Math.round(H / 10), r = texture(g, g.RG32F, cw, ch, g.NEAREST), rf = target(g, r), { p, u } = prog.field; g.useProgram(p); g.viewport(0, 0, cw, ch);
+    let w = 0; const way = q.poly.map((a, i) => { const b = q.poly[(i + 1) % q.poly.length], v = w; w += Math.hypot(b[0] - a[0], b[1] - a[1]); return v; });
+    g.uniform2f(u("res"), W, H); g.uniform4f(u("box"), 0, 0, W, H); g.uniform2fv(u("P"), new Float32Array(q.poly.flat())); g.uniform1fv(u("way"), new Float32Array(way)); g.uniform1i(u("N"), q.poly.length); g.uniform1i(u("R"), 5); g.uniform1i(u("near"), 0); quad();
+    const t = texture(g, g.RG32F, W * S, H * S, g.NEAREST), f = target(g, t); bind(5, r); g.uniform1i(u("near"), 1); g.viewport(0, 0, W * S, H * S); tiles(quad, W * S, H * S);
+    g.deleteFramebuffer(f); g.deleteFramebuffer(rf); bind(5, null); g.deleteTexture(r); fields.set(q.sdf, t); } };
   const pieces = (list: Piece[]) => {
     const { p, u } = prog.piece; g.useProgram(p); g.uniform2f(u("res"), W, H);
     for (const q of list) {
