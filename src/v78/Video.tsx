@@ -139,7 +139,7 @@ const CAPS: Cap[] = [
   { i: 104, text: "dann rede.", end: 45.48 },
   { i: 106, text: "Dieselbe Erklärung|kommt jetzt an.", end: 99 },
 ];
-const INK = "#182943";
+const INK = K.navy; // #273B57, the KiJu navy
 let print: HTMLCanvasElement | null = null;
 const spaced = (c: C, v: string) => { (c as unknown as { letterSpacing: string }).letterSpacing = v; };
 /** flat print of this moment: only pieces marked `print` show it */
@@ -165,6 +165,11 @@ const decal = (t: number, bubs: Bub[], tags: ReturnType<typeof tagState>[], pane
   });
   // the wavy sheet covers everything printed behind it
   c.save(); c.globalCompositeOperation = "destination-out"; c.beginPath(); wavePieces(panel)[1].poly.forEach(([x, y]) => c.lineTo(x, y - 7)); c.closePath(); c.fill(); c.restore();
+  return p;
+};
+/** question and subtitles: printed flat on the finished picture, so the navy stays exactly the KiJu navy in every light */
+const words = (c: C, t: number, panel: number, zoom: number) => {
+  c.save(); c.translate(540, 860); c.scale(zoom, zoom); c.translate(-540, -860); c.textBaseline = "middle";
   c.textAlign = "left"; c.fillStyle = INK;
   const lines = (rows: string[], cy: number, size: number, lead: number, i0: number, draw: (w: string, x: number, y: number, n: number) => void) => {
     c.font = `640 ${size}px Fraunces78`; spaced(c, `${-size * 0.02}px`);
@@ -173,15 +178,14 @@ const decal = (t: number, bubs: Bub[], tags: ReturnType<typeof tagState>[], pane
   };
   // the question stands there from the first frame; the spoken word is lit
   const q = 1 - io(t, E.panelDown[0] - 0.05, 0.45);
-  if (q > 0) lines(["Warum hilft", "Erklären im", "Wutanfall", "nicht?"], 1676 + panel, 148, 150, 0, (w, x, y, n) => { c.globalAlpha = q; c.fillStyle = n === 2 ? "#5b8528" : n === 4 ? "#cf5c1d" : INK; c.fillText(w, x, y); });
+  if (q > 0) lines(["Warum hilft", "Erklären im", "Wutanfall", "nicht?"], 1676 + panel, 148, 150, 0, (w, x, y, n) => { c.globalAlpha = q; c.fillStyle = n === 2 ? K.g5 : n === 4 ? "#dc5a1a" : INK; c.fillText(w, x, y); });
   c.fillStyle = INK;
   for (const k of CAPS) {
     const s0 = W[k.i][0]; if (t < s0 - 0.14 || t > k.end) continue;
     const out = 1 - io(t, k.end - 0.2, 0.2), cy = 1504 - (k.i === 106 ? 46 : 0);
     lines(k.text.split("|"), cy, 84, 94, k.i, (w, x, y, n) => { const e = eo(t, W[n][0] - 0.12, 0.34); if (e <= 0) return; c.globalAlpha = Math.min(1, e * 1.5) * out; c.fillText(w, x, y + (1 - e) * 16); });
   }
-  c.globalAlpha = 1;
-  return p;
+  c.restore();
 };
 
 // ---------- the moment ----------
@@ -219,6 +223,7 @@ export const drawAt = (c: C, t: number, S: number) => {
   ];
   const zoom = 1 + 0.022 * io(t, 6, 10) + 0.034 * io(t, E.stress[0], 5.5) - 0.044 * io(t, E.ease[0], 6);
   c.drawImage(renderRelief(layers, decal(t, [...pile, ...fall, ...rest, ...near], st, panel), 1080, 1920, S, { lamp: [x - 20 * s, y - 185 * s, 235 * s * (1 + 0.35 * over), glow], mood: 0.75 * stress, cam: [540, 860, zoom] }), 0, 0);
+  words(c, t, panel, zoom);
 };
 
 const Stage: React.FC<{ t: number; ss?: number }> = ({ t, ss = 2 }) => {

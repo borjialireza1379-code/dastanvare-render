@@ -162,6 +162,8 @@ void main(){
   float up=.72+.28*n.z-.10*n.y;
   // light that comes back from the lit paper around
   vec3 co=al*(ambC*mix(vec3(1.),vec3(.98,.80,.74),mood)*(1.-.22*mood*far)*aoC*up+keyC*shC*nl*gob+vec3(.10,.055,.035)*aoC*(1.-sh));
+  // dark print is the KiJu navy: this light value leaves the lens pass as #273B57
+  co=mix(co,vec3(.01805,.04074,.0874),dec.a*.94*smoothstep(.12,.04,dot(lin(dec.rgb/max(dec.a,.001)),vec3(.33))));
   // a soft glow that comes out of one spot of the picture and lights the paper around it
   float ld=length(p-lamp.xy)/lamp.z; co+=al*lampC*lamp.w*exp(-ld*ld*2.2)*aoC*smoothstep(-100.,-10.,h);
   O=vec4(co,h);

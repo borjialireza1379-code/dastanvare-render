@@ -14,7 +14,8 @@ export const K = {
 };
 
 const FACES: [string, string, FontFaceDescriptors][] = [
-  ["Fraunces78", "v78/fonts/Fraunces.ttf", { weight: "100 900" }],
+  // fixed cut of Fraunces (SOFT 100, WONK 0, opsz 144, wght 640), the same setting as reel 1: a canvas cannot set these axes itself
+  ["Fraunces78", "v78/fonts/Fraunces-Soft640.ttf", { weight: "640" }],
 ];
 let fontsP: Promise<unknown> | null = null;
 export const loadFonts = () =>
