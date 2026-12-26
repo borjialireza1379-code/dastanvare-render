@@ -30,7 +30,7 @@ jobs:
           npx remotion bundle src/index.ts --out-dir=b --log=error
           for V in Labels Clean; do
             S=$(date +%s)
-            npx remotion render b V81-$V out/$V-$(printf %03d $P).mp4 --frames=$A-$B --concurrency=100% --muted --codec=h264 --crf=23 --x264-preset=slow --pixel-format=yuv420p --gl=swangle --timeout=240000 --log=error
+            npx remotion render b V81-$V out/$V-$(printf %03d $P).mp4 --frames=$A-$B --concurrency=100% --muted --codec=h264 --crf=$([ $V = Labels ] && echo 27 || echo 23) --x264-preset=slow --pixel-format=yuv420p --gl=swangle --timeout=240000 --log=error
             echo "$V part $P: $(( B - A + 1 )) frames in $(( $(date +%s) - S ))s" | tee -a "$GITHUB_STEP_SUMMARY"
           done
       - uses: actions/upload-artifact@v4

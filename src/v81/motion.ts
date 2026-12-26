@@ -1,6 +1,6 @@
 // Per-frame acting for both mannequins, computed once: mouth, gestures, gaze, nods. Smooth, no springs, deterministic.
 import { ENV, PHRASES } from "./data";
-import { FPS, FRAMES, INTRO, SHOTS, shotAt, V3 } from "./shots";
+import { FPS, FRAMES, INTRO, shotAt, V3 } from "./shots";
 
 export type Who = "A" | "S";
 // one hand: wrist (body-local, +z = where the person faces, +x = their left), finger direction, back-of-hand direction, curl
@@ -54,11 +54,6 @@ const build = (who: Who): Act => {
       for (let f = Math.round((t0 + INTRO) * FPS); f < Math.round((t1 + INTRO) * FPS); f++) if (f >= 0 && f < FRAMES) name[f] = pose;
     }
   });
-  // the hand inserts always show a gesture, a new one about every 1.6 s
-  const seq = ["low", "open", "count", "frame", "low", "right"];
-  SHOTS.filter((s) => s.setup === `${who}5`).forEach((s, i) => {
-    for (let f = s.from - 8; f < s.to + 8; f++) if (f >= 0 && f < FRAMES) name[f] = seq[(i + Math.floor(Math.max(0, f - s.from) / 40)) % seq.length];
-  });
   for (let f = 0; f < FRAMES; f++) raw.set(name[f] === "rest" ? rest : flat(POSES[name[f]]), f * DIM);
   for (const [a, z] of mine) for (let f = Math.round((a + INTRO) * FPS); f <= Math.round((z + INTRO) * FPS); f++) if (f < FRAMES) {
     talk0[f] = 1;
@@ -75,6 +70,6 @@ const build = (who: Who): Act => {
 
 let cache: Record<Who, Act> | null = null;
 export const acting = () => (cache ??= { A: build("A"), S: build("S") });
-// people face the listener only in the frontal shots and the first/last wide
-export const looksAtCamera = (who: Who, f: number) => { const s = shotAt(f).setup; return s === "T1" || s === `${who}3`; };
+// a person looks into the lens only in the shots marked for it (greeting, summary, goodbye), otherwise at the partner
+export const looksAtCamera = (who: Who, f: number) => { const s = shotAt(f); return s.lens && (s.setup === "T1" || s.setup[0] === who); };
 export { DIM };
