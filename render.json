@@ -1,0 +1,9 @@
+{
+    "comp":  "V88-Silent",
+    "audio":  "public/v88/mix-norm.wav",
+    "name":  "v88-final",
+    "at":  "2026-12-27T22:31:26.6601281Z",
+    "gl":  "swangle",
+    "chunks":  20,
+    "commit_video":  true
+}
