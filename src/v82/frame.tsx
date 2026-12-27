@@ -211,7 +211,6 @@ const Garden: React.FC<{ t: number }> = ({ t }) => {
         <Pl lit><At x={860}><Queen f={{ ...live(t, 3), look: [mad > 0.4 ? -0.7 : 0.5, 0], wide: 0.8 * (1 - R(t, T.birun, T.l8e)), brow: 0.9, smile: 0.7 * R(t, T.birun, T.l8e), open: 0.2 * (1 - mad) }} /></At>
           <At x={320}><Henry f={{ ...live(t, 5), look: [lerp(0, 0.6, mad), 0], frown: mad, smile: -0.5 * mad, open: yell, tilt: lerp(0, 3, mad) }} hR={[lerp(95, 420, mad), lerp(-520, -900 + 18 * Math.sin(t * 13), mad)]} kR={mad > 0.3 ? "flat" : "fist"} hL={[-190, -520]} bob={4 * Math.sin(t * 3)} /></At>
           <g transform="translate(0 240)"><Scold t={t} /></g></Pl>
-        <Pl off={-0.45} blur={14}><Hedge x0={-600} x1={300} y={1980} h={300} seed={2} roses /><Hedge x0={860} x1={1700} y={1960} h={260} seed={6} roses /></Pl>
       </Stage>
       {fly > 0 && fly <= 1 && <g transform={`translate(${lerp(800, 540, fly)} ${lerp(700, 960, fly)}) rotate(${lerp(-300, 0, fly)}) scale(${lerp(0.12, 2.1, fly)})`}><Warrant t={t} /></g>}
     </g>
