@@ -1,7 +1,8 @@
 {
- "comp": "V82-Silent",
- "audio": "public/v82/mix-norm.wav",
- "name": "v82-final",
- "at": "2026-12-27T14:47:31.500Z",
- "chunks": 16
+ "comp": "V85-Silent",
+ "audio": "public/v85/mix-norm.wav",
+ "name": "v85-final",
+ "at": "2026-12-27T19:07:59.338Z",
+ "chunks": 16,
+ "commit_video": true
 }
