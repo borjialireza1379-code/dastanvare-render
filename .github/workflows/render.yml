@@ -65,7 +65,7 @@ jobs:
           echo "part $P/$N: frames $A-$B of $TOTAL · cores: $(nproc)"
           mkdir -p out
           START=$(date +%s)
-          npx remotion render src/index.ts "$COMP" out/part-$(printf %03d $P).mp4 --frames=$A-$B --concurrency=100% --log=error --timeout=240000 ${GL:+--gl=$GL}
+          npx remotion render src/index.ts "$COMP" out/part-$(printf %03d $P).mp4 --frames=$A-$B --concurrency=1 --log=error --timeout=900000 ${GL:+--gl=$GL}
           SECS=$(( $(date +%s) - START ))
           FR=$(( B - A + 1 ))
           echo "part $P: $FR frames in ${SECS}s on $(nproc) cores ($(node -p "($FR/$SECS).toFixed(2)") frames/s)" | tee out/timing-$(printf %03d $P).txt

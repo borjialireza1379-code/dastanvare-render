@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { COL, CAM, PRINTS, Print } from "./plan";
 import { rng, skeleton } from "./hand";
 import { SHEET } from "./times";
+import { matte } from "./matte";
 import { Baker, PRINT_BOX, paperRelief, printTexture, splashTexture, woodColour } from "./paint";
 import { props } from "./props";
 
@@ -15,7 +16,7 @@ export type Textures = { line1: THREE.Texture; line2: THREE.Texture; card: THREE
 
 export function makeScene(canvas: HTMLCanvasElement, W: number, H: number, tex: Textures) {
   const gl = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
-  gl.setPixelRatio(1); gl.setSize(W, H, false); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.toneMapping = THREE.NoToneMapping; gl.outputColorSpace = THREE.LinearSRGBColorSpace;
+  gl.setPixelRatio(1); gl.setSize(W, H, false); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.BasicShadowMap; gl.toneMapping = THREE.NoToneMapping; gl.outputColorSpace = THREE.LinearSRGBColorSpace;
   const scene = new THREE.Scene(), bake = new Baker(gl);
   scene.background = new THREE.Color("#8a6a48");
 
@@ -40,18 +41,18 @@ export function makeScene(canvas: HTMLCanvasElement, W: number, H: number, tex: 
 
   // table + paper
   const flat = (w: number, h: number, mat: THREE.Material, z = 0, x = 0, y = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); return m; };
-  const wood = woodColour(bake, 1400, 2136); flat(190, 290, new THREE.MeshStandardMaterial({ map: wood, roughness: 0.62 }), -0.5);
+  const wood = woodColour(bake, 1400, 2136); flat(190, 290, matte({ map: wood }, "wood"), -0.5);
   const grain = paperRelief(bake, 768);
-  const relief = (m: THREE.Material, scale: string, k: number) => { m.onBeforeCompile = (s) => {
+  const relief = (scale: string, k: number) => (s: Parameters<THREE.Material["onBeforeCompile"]>[0]) => {
     s.uniforms.uG = { value: grain };
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vPg;").replace("#include <begin_vertex>", `#include <begin_vertex>\nvPg=position.xy*${scale};`);
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vPg;uniform sampler2D uG;")
       .replace("#include <color_fragment>", "#include <color_fragment>\nvec4 pg=texture2D(uG,vPg);diffuseColor.rgb*=.955+.075*pg.b;")
-      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\nnormal=normalize(normal-mat3(viewMatrix)*vec3((pg.rg-.5)*${k.toFixed(2)},0.));`); }; };
+      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\nnormal=normalize(normal-mat3(viewMatrix)*vec3((pg.rg-.5)*${k.toFixed(2)},0.));`); };
   const [PW, PH] = SHEET, sheet = new THREE.PlaneGeometry(PW, PH, 60, 80), sp = sheet.attributes.position;
   for (let i = 0; i < sp.count; i++) { const x = (sp.getX(i) / PW) * 2, y = (sp.getY(i) / PH) * 2; const c = (a: number, b: number) => Math.max(0, a * x + b * y - 1.72) ** 1.5; sp.setZ(i, c(1, -1) * 17 + c(-1, -1) * 8 + c(1, 1) * 5 + 0.12 * Math.sin(x * 3 + y * 2.3) ** 2); }
   sheet.computeVertexNormals();
-  const paperMat = new THREE.MeshStandardMaterial({ color: "#FBF6EC", roughness: 0.93, side: THREE.DoubleSide }); relief(paperMat, "0.021", 0.75);
+  const paperMat = matte({ color: "#FBF6EC", side: THREE.DoubleSide }, "paper", relief("0.021", 0.75));
   const paper = new THREE.Mesh(sheet, paperMat); paper.position.set(0, 0, 0.02); paper.receiveShadow = paper.castShadow = true; scene.add(paper);
 
   // paint on paper
@@ -61,7 +62,7 @@ export function makeScene(canvas: HTMLCanvasElement, W: number, H: number, tex: 
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vPu;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPu=uv;");
       s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vPu;uniform sampler2D uT;uniform vec2 uR;uniform float uWet;uniform float uGrow;")
         .replace("#include <color_fragment>", `#include <color_fragment>\nvec4 pt=texture2D(uT,vPu);float th=pt.b/max(pt.a,.05);diffuseColor.a*=smoothstep(.12,.6,pt.a)*mix(.86,1.,smoothstep(.1,.35,th));diffuseColor.rgb*=mix(1.12,.80,smoothstep(.2,.95,th));
-          vec2 hp=(vPu-.5)*${PRINT_BOX.s.toFixed(3)}+vec2(${PRINT_BOX.x.toFixed(3)},${PRINT_BOX.y.toFixed(3)}-.30);float far=length(hp*vec2(1.06,1.))/.80+(pt.b-.4)*.10;float open=uGrow*1.16;diffuseColor.a*=smoothstep(open,open-.045,far);float front=smoothstep(open-.17,open-.03,far)*(1.-uGrow);diffuseColor.rgb*=1.-.16*front;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),.10*smoothstep(.34,.12,th));`)
+          vec2 hp=(vPu-.5)*${PRINT_BOX.s.toFixed(3)}+vec2(${PRINT_BOX.x.toFixed(3)},${PRINT_BOX.y.toFixed(3)}-.30);float far=length(hp*vec2(1.06,1.))/.80+(pt.b-.4)*.10;float open=uGrow*1.16;diffuseColor.a*=smoothstep(open,open-.045,far);float front=smoothstep(open-.17,open-.03,far)*(1.-uGrow);diffuseColor.rgb*=1.-.16*front;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),.10*smoothstep(.34,.12,th));if(diffuseColor.a<.004)discard;`)
         .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor=mix(.5,.2,uWet);")
         .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nvec2 gr=(pt.rg-.5)*2.;gr=vec2(gr.x*uR.x-gr.y*uR.y,gr.x*uR.y+gr.y*uR.x);vec3 pn=mat3(viewMatrix)*vec3(-gr*1.05,0.);normal=normalize(normal+pn);")
         .replace("#include <clearcoat_normal_fragment_maps>", "#include <clearcoat_normal_fragment_maps>\nclearcoatNormal=normalize(clearcoatNormal+pn);"); };
@@ -127,7 +128,7 @@ export function makeScene(canvas: HTMLCanvasElement, W: number, H: number, tex: 
 
   const R2 = (i: number): [number, number] => [(0.5 + i * 0.7548776662466927) % 1, (0.5 + i * 0.5698402909980532) % 1];
   return {
-    gl,
+    gl, scene,
     draw(frame: number, fps: number, N = 16, only?: { cam?: number[] }) {
       gl.setRenderTarget(sum); gl.setClearColor(0, 1); gl.clear();
       for (let i = 0; i < N; i++) {

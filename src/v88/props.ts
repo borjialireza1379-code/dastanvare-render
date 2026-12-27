@@ -8,6 +8,7 @@ import type { Textures } from "./scene";
 type PaintMat = (map: THREE.Texture, col: string, rot: number) => { m: THREE.MeshPhysicalMaterial; u: { uWet: { value: number } } };
 const clamp = (x: number) => Math.max(0, Math.min(1, x)), ease = (x: number) => 1 - (1 - clamp(x)) ** 4, sm = (x: number) => { x = clamp(x); return x * x * (3 - 2 * x); };
 import { CARD, LAST, TEXT1, TEXT2 } from "./times";
+import { matte } from "./matte";
 
 export function props(scene: THREE.Scene, bake: Baker, paintMat: PaintMat, tex: Textures, splash: (b: Baker, seed: number, size?: number) => THREE.Texture) {
   const r = rng(88), add = (g: THREE.BufferGeometry, m: THREE.Material, p?: THREE.Object3D) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; (p ?? scene).add(o); return o; };
@@ -64,9 +65,9 @@ export function props(scene: THREE.Scene, bake: Baker, paintMat: PaintMat, tex: 
 
   // last sheet with the logo
   const [cw, ch, cy] = LAST, cg = new THREE.PlaneGeometry(cw, ch, 40, 50), cp = cg.attributes.position; for (let q = 0; q < cp.count; q++) { const x = cp.getX(q) / cw * 2, y = cp.getY(q) / ch * 2; cp.setZ(q, 5 * Math.max(0, x - y - 1.72) ** 1.5 * 2 + 4 * Math.max(0, y - x - 1.76) ** 1.5 * 2); } cg.computeVertexNormals();
-  const card = new THREE.Group(), cardM = new THREE.MeshStandardMaterial({ map: tex.card, roughness: 0.9, side: THREE.DoubleSide }), face = add(cg, cardM, card);
+  const card = new THREE.Group(), cardM = matte({ map: tex.card, side: THREE.DoubleSide }, "card", (s) => { s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb=pow(diffuseColor.rgb,mix(vec3(1.5,1.68,1.14),vec3(1.4,1.3,1.1),step(diffuseColor.g,.42)));"); }), face = add(cg, cardM, card);
   // the tone curve lifts mid tones, so the logo colours go in deeper and come out as the brand colours
-  cardM.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb=pow(diffuseColor.rgb,mix(vec3(1.5,1.68,1.14),vec3(1.4,1.3,1.1),step(diffuseColor.g,.42)));"); }; face.position.z = 0.9; scene.add(card);
+  face.position.z = 0.9; scene.add(card);
 
   // paper confetti for the finished number: falls slowly, lands around it
   const N = 12, bits = Array.from({ length: N }, (_, q) => { let x = 0, y = 0; do { x = (r() - 0.5) * 104; y = (r() - 0.5) * 186; } while (Math.abs(y) < 78 || Math.abs(x) > 24); return { x, y, t: 10.05 + r() * 1.1, T: 1.35 + r() * 0.7, s: q % 3 ? 0.8 + r() * 0.6 : 1.5 + r() * 0.8, star: q % 3 === 0, w: r() * 6.28, k: 2 + r() * 3, o: null as unknown as THREE.Mesh, c: ["#FFC02E", "#EC9318", "#8CC63F"][q % 3] }; });

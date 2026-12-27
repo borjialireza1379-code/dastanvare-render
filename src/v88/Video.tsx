@@ -9,11 +9,12 @@ export const V88_FPS = FPS, V88_FRAMES = FRAMES;
 
 export const V88: React.FC<{ samples?: number; silent?: boolean }> = ({ samples = 16 }) => {
   const frame = useCurrentFrame(), { width: W, height: H } = useVideoConfig(), ref = useRef<HTMLCanvasElement>(null);
-  const [world, setWorld] = useState<ReturnType<typeof makeScene> | null>(null), [handle] = useState(() => delayRender("v88 scene", { timeoutInMilliseconds: 280000 }));
+  const [world, setWorld] = useState<ReturnType<typeof makeScene> | null>(null), [handle] = useState(() => delayRender("v88 scene", { timeoutInMilliseconds: 880000 }));
   useEffect(() => { loadTextures((f) => staticFile(`v88/${f}`)).then((tex) => { if (ref.current) setWorld(makeScene(ref.current, W, H, tex)); }).catch(cancelRender); }, [W, H]);
   useLayoutEffect(() => {
     if (!world) return;
-    world.draw(frame, FPS, samples);
+    const t = frame / FPS, fast = (t > 9.9 && t < 12.1) || (t > 13.6 && t < 15.1) || (t > 15.7 && t < 16.4);
+    world.draw(frame, FPS, fast ? samples : Math.ceil(samples * 0.75)); // more in-between pictures while the camera or the strip moves fast
     const g = world.gl.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); // waits until the picture is really finished
     continueRender(handle);
   }, [frame, world, samples, handle]);
