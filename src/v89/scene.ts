@@ -66,8 +66,8 @@ const digitGeo = (c: string) => {
   const h = raw.boundingBox!.max.y - raw.boundingBox!.min.y;
   const g = new THREE.ExtrudeGeometry(shapes, { depth: 0.2 * h, bevelEnabled: true, bevelThickness: 0.055 * h, bevelSize: 0.032 * h, bevelSegments: 6, curveSegments: 18 });
   g.computeBoundingBox();
-  const bb = g.boundingBox!, sx = 0.625 / (bb.max.x - bb.min.x), sy = 1.02 / (bb.max.y - bb.min.y);
-  g.translate(-(bb.max.x + bb.min.x) / 2, -bb.min.y, -(bb.max.z + bb.min.z) / 2); g.scale(sx, sy, 0.34 / (bb.max.z - bb.min.z)); g.translate(0, -0.02, 0);
+  const bb = g.boundingBox!, sx = M.DIGIT_W / (bb.max.x - bb.min.x), sy = (1.02 * M.DIGIT_H) / (bb.max.y - bb.min.y);
+  g.translate(-(bb.max.x + bb.min.x) / 2, -bb.min.y, -(bb.max.z + bb.min.z) / 2); g.scale(sx, sy, M.DIGIT_D / (bb.max.z - bb.min.z)); g.translate(0, -0.02, 0);
   g.computeVertexNormals();
   return g;
 };
@@ -140,8 +140,8 @@ export const makeWorld = (canvas: HTMLCanvasElement, W: number, H: number, look:
   const C = PAL[look], lam = (c: string, o: THREE.MeshLambertMaterialParameters = {}) => new THREE.MeshLambertMaterial({ color: C[c], ...o });
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   gl.setPixelRatio(1); gl.setSize(W, H, false); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.toneMapping = THREE.NoToneMapping;
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(C.sky); sc.fog = new THREE.Fog(C.sky, 14.5, 36);
-  const cam = new THREE.PerspectiveCamera(34, W / H, 0.5, 80); cam.position.set(0.08, 1.94, 13.7); cam.lookAt(0.08, 2.36, 0);
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(C.sky); sc.fog = new THREE.Fog(C.sky, 14.9, 36.4);
+  const cam = new THREE.PerspectiveCamera(34, W / H, 0.5, 80); cam.position.set(0.04, 1.94, 14.1); cam.lookAt(0.04, 2.36, 0);
   sc.add(new THREE.HemisphereLight("#ffffff", look === "gray" ? "#a5a5a5" : "#b9adb8", 1.5));
   const sun = new THREE.DirectionalLight(look === "gray" ? "#ffffff" : "#ffe2b8", 1.75); sun.position.set(6.5, 8.5, 5.5); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 5; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
   Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 10, bottom: -6, near: 1, far: 34 }); sc.add(sun);
@@ -166,7 +166,7 @@ export const makeWorld = (canvas: HTMLCanvasElement, W: number, H: number, look:
     const g = new THREE.Group(), cg = new THREE.Group(), cx = (xs[0] + xs[1]) / 2, r = rand(chars.charCodeAt(1) * 7 + 3);
     [...chars].forEach((c, i) => {
       mesh(g, digitGeo(c), dm, [xs[i] - cx, 0, 0]);
-      if (cap) for (const [dx, w, dy] of [[-0.1, 0.12, -0.01], [0.02, 0.15, 0.008], [0.13, 0.1, -0.02]]) mesh(cg, new THREE.SphereGeometry(1, 16, 10), caps, [xs[i] - cx + dx + (r() - 0.5) * 0.02, 0.995 + dy, 0], [w, 0.045, 0.15]);
+      if (cap) for (const [dx, w, dy] of [[-0.1, 0.12, -0.01], [0.02, 0.15, 0.008], [0.13, 0.1, -0.02]]) mesh(cg, new THREE.SphereGeometry(1, 16, 10), caps, [xs[i] - cx + dx + (r() - 0.5) * 0.02, M.DIGIT_H - 0.005 + dy, 0], [w, 0.045, 0.15]);
     });
     g.add(cg); g.position.x = cx; sc.add(g);
     return { g, cg };

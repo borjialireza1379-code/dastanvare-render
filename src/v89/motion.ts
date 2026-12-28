@@ -1,5 +1,5 @@
 // v89: KiJu New Year reel, gray-box. All timing and acting lives here (pure maths, no imports, so Node can check it too).
-// Units: 1 = height of a digit. KIKO is 2.0 high without the leaves. +x = screen right, +z = towards the camera. Angles in degrees.
+// Units: KIKO is 2.0 high, a digit DIGIT_H. KIKO is 2.0 high without the leaves. +x = screen right, +z = towards the camera. Angles in degrees.
 export type P3 = [number, number, number];
 export const FPS = 30, DUR = 10, FRAMES = FPS * DUR;
 
@@ -18,11 +18,12 @@ const sin = (d: number) => Math.sin((d * Math.PI) / 180), cos = (d: number) => M
 export const LAND = 1.3; // KIKO touches the 26
 export const HITS = [2.1, 2.85, 3.6, 4.4]; // four stomps
 export const AIR = [0.4, 0.4, 0.4, 0.46], HOP = [0.42, 0.46, 0.5, 0.66];
-export const LEVEL = [0, -0.22, -0.5, -0.8, -1.24]; // height of the 26 after each stomp
+export const DIGIT_H = 1.16, DIGIT_W = 0.675, DIGIT_D = 0.36;
+export const LEVEL = [0, -0.25, -0.58, -0.93, -1.44]; // height of the 26 after each stomp
 export const WALK0 = 4.9, WALK1 = 5.8, REACH = 6.2, PULLED = 6.6, DROP0 = 6.45, DROP1 = 7.35, LOOSE = 7.55, FALLEN = 8.42, TURN0 = 8.25, TURN1 = 8.85; // LOOSE → FALLEN: the rope comes loose above the frame and falls onto the snow
 
 // ---------------------------------------------------------------- numbers
-export const PITCH = 0.68, X0 = -1.69;
+export const PITCH = 0.735, X0 = -1.8425;
 export const DX = [0, 1, 2, 3].map((i) => X0 + i * PITCH), PAIR = (DX[2] + DX[3]) / 2;
 export const y26 = (t: number) => {
   let y = -0.025 * bump(t, LAND, LAND + 0.07, LAND + 0.3);
@@ -56,10 +57,10 @@ const row = (x: number, a: number, b: number) => ss(a - 0.18, a + 0.05, x) * (1 
 let PRINTS: { t: number; x: number; z: number }[] = [];
 export const snowMove = (x: number, z: number, t: number) => {
   if (Math.abs(x) > 3 || Math.abs(z) > 1.8) return 0;
-  const near = Math.exp(-((z / 0.3) ** 2)), all = DX[0] - 0.31, mid = PAIR - 0.66, end = PAIR + 0.66;
+  const near = Math.exp(-((z / 0.3) ** 2)), all = DX[0] - 0.335, mid = PAIR - 0.7, end = PAIR + 0.7;
   let k = 0;
   HITS.forEach((h, i) => { k += ss(h, h + 0.12, t) * [0.14, 0.2, 0.26, 0.4][i]; });
-  const fill = ss(DROP1, DROP1 + 0.12, t), e = Math.hypot((x - PAIR) / 0.8, z / 0.36);
+  const fill = ss(DROP1, DROP1 + 0.12, t), e = Math.hypot((x - PAIR) / 0.84, z / 0.37);
   const open = 1 - ss(0.7, 0.95, x); // no snow rim on KIKO's side, he stands there with both feet
   let y = 0.055 * near * (row(x, all, mid - 0.04) + row(x, mid, end) * (1 - k)); // snow piled against the digits
   y += k * (-0.1 * (1 - ss(0.7, 1.08, e)) * (1 - 0.55 * fill) + 0.075 * open * Math.exp(-(((e - 1.28) / 0.2) ** 2))); // trench and rim left by the 26
@@ -82,9 +83,9 @@ export const hold = (t: number): [number, number] => [
 export const rootXZ = (t: number): [number, number] => { const h = hold(t), a = arcYaw(t); return [h[0] - R(t) * sin(a), h[1] - R(t) * cos(a)]; };
 export const bodyYaw = (t: number) => (t < TURN0 ? arcYaw(t) : key(t, [[TURN0, YAW_B], [TURN1, -14]]));
 
-const stand = (t: number) => Math.max(1 + y26(t) - 0.02, snowBase(PAIR, 0) + snowMove(PAIR, 0, t) - 0.03);
+const stand = (t: number) => Math.max(DIGIT_H + y26(t) - 0.02, snowBase(PAIR, 0) + snowMove(PAIR, 0, t) - 0.03);
 const feetY = (t: number) => {
-  if (t < LAND) return stand(LAND) + 3.9 * (1 - t / LAND) ** 1.5;
+  if (t < LAND) return stand(LAND) + 3.84 * (1 - t / LAND) ** 1.5;
   const a = airOf(t);
   if (a) return lerp(stand(HITS[a.i] - AIR[a.i]), stand(HITS[a.i]), a.u) + 4 * HOP[a.i] * a.u * (1 - a.u);
   return stand(t);
@@ -103,7 +104,7 @@ PRINTS = STEPS.map((s) => ({ t: s.t0 + s.d, x: s.x, z: s.z }));
 export const foot = (f: 0 | 1, t: number): P3 => {
   const side = f ? 1 : -1;
   const before = (q: number): P3 => {
-    const r = rootXZ(q), spread = key(q, [[0.65, 0.44], [1.2, 0.68], [4.4, 0.68], [4.75, 0.6]]), dangle = 1 - ss(0.8, 1.25, q);
+    const r = rootXZ(q), spread = key(q, [[0.65, 0.44], [1.2, PITCH], [4.4, PITCH], [4.75, 0.6]]), dangle = 1 - ss(0.8, 1.25, q);
     return [r[0] + (side * spread) / 2, feetY(q) + dangle * (f ? 0.05 : 0) + 0.03 * dangle * Math.sin(q * 9 + f * 2), r[1] + dangle * 0.1 * Math.sin(q * 7 + f * 2.4)];
   };
   if (t < WALK0) return before(t);
@@ -158,12 +159,12 @@ export const eyes = (t: number) => {
 };
 // mouth stays closed all the time: half width (degrees on the head) and smile (degrees the corners rise)
 export const mouth = (t: number) => ({
-  w: key(t, [[0, 9], [4.5, 9], [5, 11], [REACH, 8], [6.8, 8], [7.5, 9], [TURN0 + 0.1, 9], [TURN1 + 0.05, 18]]),
-  c: key(t, [[0, 4], [LAND, 4], [1.7, 1], [4.4, 2], [4.9, 6], [WALK1, 4], [REACH, 0], [6.8, 0], [7.5, 2], [TURN0 + 0.1, 2], [TURN1 + 0.05, 11]]),
+  w: key(t, [[0, 14], [LAND, 15], [4.5, 15], [5, 16], [REACH, 13], [6.8, 13], [7.5, 15], [TURN0 + 0.1, 15], [TURN1 + 0.05, 18]]),
+  c: key(t, [[0, 8], [LAND, 9], [4.4, 9], [4.9, 10], [WALK1, 9], [REACH, 7], [6.8, 7], [7.5, 9], [TURN0 + 0.1, 9], [TURN1 + 0.05, 11]]),
 });
 export const brow = (t: number) => ({
-  up: key(t, [[0, 0.3], [LAND, 0], [4.5, 0], [REACH, 0.5], [PULLED, -0.4], [6.9, 0.8], [7.35, 0.2], [7.55, 0.3], [7.75, 1], [8.35, 0.6], [TURN1, 0.5]]),
-  angry: key(t, [[LAND, 0], [1.6, 1], [4.4, 1], [4.8, 0], [REACH, 0], [PULLED, 1.1], [6.9, 0]]),
+  up: key(t, [[0, 0.5], [LAND, 0.4], [4.5, 0.4], [REACH, 0.6], [PULLED, 0.2], [6.9, 0.8], [7.35, 0.2], [7.55, 0.3], [7.75, 1], [8.35, 0.6], [TURN1, 0.5]]),
+  angry: key(t, [[REACH, 0], [PULLED, 0.25], [6.9, 0]]),
 });
 
 // ---------------------------------------------------------------- hands. On the number 1 is the upper hand; while walking around the rope they change places,
@@ -178,7 +179,7 @@ export const hand = (f: 0 | 1, t: number): P3 => {
   if (t < LOOSE) return on;
   const r = rootXZ(t), open = ss(LOOSE, LOOSE + 0.28, t), turn = ss(TURN0, TURN0 + (f ? 0.6 : 0.35), t), down = ss(TURN0 + (f ? 0 : 0.12), TURN1 + 0.1, t); // hand 0 first swings to the front, clear of the 7, then sinks
   const ang = lerp(lerp(YAW_B, f ? 34 : -95, open), f ? a + 74 : -58, turn), far = lerp(lerp(R(t) - GRIP, f ? 0.93 : 0.85, open), f ? 0.728 : 0.76, turn);
-  return [r[0] + far * sin(ang), y + lerp(lerp(on[1] - y, f ? 1 : 1.32, open), 0.43 * squash(t), down), r[1] + far * cos(ang)];
+  return [r[0] + far * sin(ang), y + lerp(lerp(on[1] - y, f ? 1 : 1.42, ss(LOOSE, LOOSE + (f ? 0.28 : 0.15), t)), 0.43 * squash(t), down), r[1] + far * cos(ang)];
 };
 export const grip = (_f: 0 | 1, t: number) => 1 - ss(LOOSE, LOOSE + 0.12, t);
 
@@ -261,7 +262,7 @@ export const leaves = (frame: number) => { // [droop, sway] in radians
 // ---------------------------------------------------------------- snow bursts
 export type Burst = { t: number; x: number; w: number; y: number; z: number; n: number; v: number; puff: number };
 export const BURSTS: Burst[] = [
-  { t: LAND, x: PAIR, w: 0.6, y: 1, z: 0.05, n: 40, v: 0.8, puff: 0 },
+  { t: LAND, x: PAIR, w: 0.65, y: DIGIT_H, z: 0.05, n: 40, v: 0.8, puff: 0 },
   { t: HITS[0], x: PAIR, w: 0.72, y: 0.02, z: 0.1, n: 90, v: 1.5, puff: 0.7 },
   { t: HITS[1], x: PAIR, w: 0.74, y: 0.02, z: 0.1, n: 110, v: 1.7, puff: 0.8 },
   { t: HITS[2], x: PAIR, w: 0.76, y: 0.02, z: 0.1, n: 130, v: 1.9, puff: 0.9 },
