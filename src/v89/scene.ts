@@ -179,9 +179,12 @@ export const makeWorld = (canvas: HTMLCanvasElement, W: number, H: number, look:
   for (let i = -1; i < 3; i++) { x2.beginPath(); x2.moveTo(i * 32 - 32, 80); x2.lineTo(i * 32 + 48, -16); x2.stroke(); }
   const tex = new THREE.CanvasTexture(cv); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const rope = mesh(sc, new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({ map: tex })), knot = mesh(sc, new THREE.SphereGeometry(1, 16, 12), lam("rope2"), [0, 0, 0], [0.062, 0.062, 0.062]);
-  rope.frustumCulled = false; rope.castShadow = false; // no dark line across KIKO's face
+  const shade = mesh(sc, new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); shade.frustumCulled = false; // invisible copy of the rope on the snow, only for its shadow
+  const knot2 = mesh(sc, new THREE.SphereGeometry(1, 16, 12), lam("rope2"), [0, 0, 0], [0.056, 0.056, 0.056]); // upper end, seen once the rope falls
+  rope.frustumCulled = false; rope.castShadow = false; // the hanging part: no dark line across KIKO's face
   const ropeGeo = (pts: THREE.Vector3[]) => {
-    const cu = new THREE.CatmullRomCurve3(pts), len = cu.getLength(), g = new THREE.TubeGeometry(cu, 260, M.ROPE_R, 10), uv = g.attributes.uv;
+    const cu = new THREE.CatmullRomCurve3(pts); cu.arcLengthDivisions = 700;
+    const len = cu.getLength(), g = new THREE.TubeGeometry(cu, 420, M.ROPE_R, 10), uv = g.attributes.uv;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * len * 7, uv.getY(i) * 2);
     return g;
   };
@@ -274,7 +277,8 @@ export const makeWorld = (canvas: HTMLCanvasElement, W: number, H: number, look:
 
     // rope
     const end = M.ropePath(t).map(V);
-    rope.geometry.dispose(); rope.geometry = ropeGeo(end); knot.position.copy(end[0]);
+    rope.geometry.dispose(); rope.geometry = ropeGeo(end); knot.position.copy(end[0]); knot2.position.copy(end[end.length - 1]);
+    shade.geometry.dispose(); shade.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(M.ropeLaid(t).map(V)), 300, M.ROPE_R, 6);
 
     // bursts
     let k = 0;

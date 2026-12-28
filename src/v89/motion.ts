@@ -19,7 +19,7 @@ export const LAND = 1.3; // KIKO touches the 26
 export const HITS = [2.1, 2.85, 3.6, 4.4]; // four stomps
 export const AIR = [0.4, 0.4, 0.4, 0.46], HOP = [0.42, 0.46, 0.5, 0.66];
 export const LEVEL = [0, -0.22, -0.5, -0.8, -1.24]; // height of the 26 after each stomp
-export const WALK0 = 4.9, WALK1 = 5.8, REACH = 6.2, PULLED = 6.6, DROP0 = 6.45, DROP1 = 7.35, TURN0 = 7.85, TURN1 = 8.45;
+export const WALK0 = 4.9, WALK1 = 5.8, REACH = 6.2, PULLED = 6.6, DROP0 = 6.45, DROP1 = 7.35, LOOSE = 7.55, FALLEN = 8.42, TURN0 = 8.25, TURN1 = 8.85; // LOOSE → FALLEN: the rope comes loose above the frame and falls onto the snow
 
 // ---------------------------------------------------------------- numbers
 export const PITCH = 0.68, X0 = -1.69;
@@ -142,55 +142,98 @@ export const roll = (t: number) => {
 
 // ---------------------------------------------------------------- KIKO: head and face
 export const head = (t: number) => ({
-  yaw: key(t, [[0, 26], [4.7, 26], [5.3, 6], [WALK1, -22], [REACH, -18], [7.35, -30], [TURN0, -28], [TURN1, 0]]), // in the world
-  pitch: key(t, [[0, 14], [LAND, 15], [4.5, 15], [5.2, 2], [WALK1, -4], [REACH, -17], [6.7, -15], [6.95, -13], [7.35, 9], [TURN0, 7], [TURN1, 0]]),
-  roll: key(t, [[0, 5], [4.6, 5], [5.3, 0], [8.3, 0], [8.9, -6]]),
+  yaw: key(t, [[0, 26], [4.7, 26], [5.3, 6], [WALK1, -22], [REACH, -18], [7.35, -30], [TURN0, -32], [TURN1, 0]]), // in the world
+  pitch: key(t, [[0, 14], [LAND, 15], [4.5, 15], [5.2, 2], [WALK1, -4], [REACH, -17], [6.7, -15], [6.95, -13], [7.35, 9], [7.52, 8], [7.8, -11], [8.32, 11], [TURN1, 0]]),
+  roll: key(t, [[0, 5], [4.6, 5], [5.3, 0], [TURN0 + 0.4, 0], [TURN1 + 0.4, -6]]),
 });
 export const eyes = (t: number) => {
   let open = 1;
   for (const h of HITS) open = Math.min(open, 1 - 0.75 * bump(t, h - 0.08, h + 0.03, h + 0.22));
-  open = Math.min(open, 1 - 0.45 * bump(t, REACH, PULLED, 6.85), 1 - 0.95 * bump(t, DROP1 - 0.06, DROP1 + 0.04, DROP1 + 0.4), 1 - 0.97 * bump(t, 9.02, 9.09, 9.18), 1 - 0.97 * bump(t, 0.72, 0.79, 0.88));
+  open = Math.min(open, 1 - 0.45 * bump(t, REACH, PULLED, 6.85), 1 - 0.95 * bump(t, DROP1 - 0.06, DROP1 + 0.04, DROP1 + 0.32), 1 - 0.97 * bump(t, 9.36, 9.43, 9.52), 1 - 0.97 * bump(t, 0.72, 0.79, 0.88));
   return {
     open,
-    x: key(t, [[0, 0.15], [4.6, 0.15], [5.2, 0.4], [WALK1, -0.3], [7.35, -0.5], [TURN0, -0.5], [8.2, 0]]),
-    y: key(t, [[0, -0.7], [4.5, -0.7], [5.2, 0], [REACH, 0.8], [6.9, 0.8], [7.35, -0.5], [TURN0, -0.4], [8.2, 0]]),
+    x: key(t, [[0, 0.15], [4.6, 0.15], [5.2, 0.4], [WALK1, -0.3], [7.35, -0.5], [TURN0, -0.5], [TURN0 + 0.35, 0]]),
+    y: key(t, [[0, -0.7], [4.5, -0.7], [5.2, 0], [REACH, 0.8], [6.9, 0.8], [7.35, -0.5], [7.54, -0.4], [7.74, 0.85], [8.34, -0.8], [TURN0 + 0.4, 0]]),
   };
 };
 // mouth stays closed all the time: half width (degrees on the head) and smile (degrees the corners rise)
 export const mouth = (t: number) => ({
-  w: key(t, [[0, 9], [4.5, 9], [5, 11], [REACH, 8], [6.8, 8], [7.5, 9], [8, 14], [8.5, 18]]),
-  c: key(t, [[0, 4], [LAND, 4], [1.7, 1], [4.4, 2], [4.9, 6], [WALK1, 4], [REACH, 0], [6.8, 0], [7.5, 2], [8, 7], [8.5, 11]]),
+  w: key(t, [[0, 9], [4.5, 9], [5, 11], [REACH, 8], [6.8, 8], [7.5, 9], [TURN0 + 0.1, 9], [TURN1 + 0.05, 18]]),
+  c: key(t, [[0, 4], [LAND, 4], [1.7, 1], [4.4, 2], [4.9, 6], [WALK1, 4], [REACH, 0], [6.8, 0], [7.5, 2], [TURN0 + 0.1, 2], [TURN1 + 0.05, 11]]),
 });
 export const brow = (t: number) => ({
-  up: key(t, [[0, 0.3], [LAND, 0], [4.5, 0], [REACH, 0.5], [PULLED, -0.4], [6.9, 0.8], [7.35, 0.2], [TURN1, 0.5]]),
+  up: key(t, [[0, 0.3], [LAND, 0], [4.5, 0], [REACH, 0.5], [PULLED, -0.4], [6.9, 0.8], [7.35, 0.2], [7.55, 0.3], [7.75, 1], [8.35, 0.6], [TURN1, 0.5]]),
   angry: key(t, [[LAND, 0], [1.6, 1], [4.4, 1], [4.8, 0], [REACH, 0], [PULLED, 1.1], [6.9, 0]]),
 });
 
 // ---------------------------------------------------------------- hands. On the number 1 is the upper hand; while walking around the rope they change places,
-// so the arm behind the face goes up and the face stays free. 0 stays on the rope to the end.
-const upper = (t: number) => key(t, [[0, 1.3], [WALK0, 1.3], [WALK1, 1.24], [REACH, 1.62], [PULLED, 0.84], [6.8, 0.84], [7.2, 1.16], [TURN0, 1.16], [TURN1, 1.08]]);
-const lower = (t: number) => upper(t) - key(t, [[0, 0.33], [REACH, 0.33], [PULLED, 0.29], [7.2, 0.33], [TURN1, 0.24]]);
+// so the arm behind the face goes up and the face stays free. When the rope comes loose both hands open wide, then sink to the sides during the turn.
+// Free hands move on an arc around the body axis, so they never cut through the belly.
+const upper = (t: number) => key(t, [[0, 1.3], [WALK0, 1.3], [WALK1, 1.24], [REACH, 1.62], [PULLED, 0.84], [6.8, 0.84], [7.2, 1.16]]);
+const lower = (t: number) => upper(t) - key(t, [[0, 0.33], [REACH, 0.33], [PULLED, 0.29], [7.2, 0.33]]);
 const GRIP = 0.055;
 export const hand = (f: 0 | 1, t: number): P3 => {
   const h = hold(t), a = bodyYaw(t), y = rootY(t), w = ss(5.3, 5.75, t), away = f ? 0 : 0.16 * Math.sin(Math.PI * w);
   const on: P3 = [h[0] - GRIP * sin(a) - away * cos(a), y + lerp(f ? upper(t) : lower(t), f ? lower(t) : upper(t), w), h[1] - GRIP * cos(a) + away * sin(a)];
-  if (!f) return on;
-  const free = ss(TURN0 + 0.02, TURN1 + 0.1, t), r = rootXZ(t), lx = 0.7, lz = 0.2, arc = Math.sin(Math.PI * free) * 0.12;
-  const rest: P3 = [r[0] + lx * cos(a) + lz * sin(a), y + 0.43 * squash(t), r[1] - lx * sin(a) + lz * cos(a) + arc];
-  return [lerp(on[0], rest[0], free), lerp(on[1], rest[1], free), lerp(on[2], rest[2], free)];
+  if (t < LOOSE) return on;
+  const r = rootXZ(t), open = ss(LOOSE, LOOSE + 0.28, t), turn = ss(TURN0, TURN0 + (f ? 0.6 : 0.35), t), down = ss(TURN0 + (f ? 0 : 0.12), TURN1 + 0.1, t); // hand 0 first swings to the front, clear of the 7, then sinks
+  const ang = lerp(lerp(YAW_B, f ? 34 : -95, open), f ? a + 74 : -58, turn), far = lerp(lerp(R(t) - GRIP, f ? 0.93 : 0.85, open), f ? 0.728 : 0.76, turn);
+  return [r[0] + far * sin(ang), y + lerp(lerp(on[1] - y, f ? 1 : 1.32, open), 0.43 * squash(t), down), r[1] + far * cos(ang)];
 };
-export const grip = (f: 0 | 1, t: number) => (f ? 1 - ss(TURN0 + 0.02, TURN0 + 0.2, t) : 1);
+export const grip = (_f: 0 | 1, t: number) => 1 - ss(LOOSE, LOOSE + 0.12, t);
 
 // ---------------------------------------------------------------- rope: hangs still from above the frame down to the snow, KIKO slides on it
 export const ROPE_R = 0.042;
 export const payout = (t: number) => 0.78 * ss(REACH + 0.03, PULLED, t); // how much rope the pull brings down
 const shake = (t: number) => { let v = 0; for (const h of [LAND, ...HITS, PULLED + 0.05]) if (t > h) v += 0.035 * Math.sin((t - h) * 19) * Math.exp(-(t - h) * 6); return v; };
+const ROPE_TOP = 7.4, HOLD: [number, number] = [0.74, 0.42]; // the upper end, out of frame
+const tailOn = (gx: number, gz: number, len: number, t: number) => { // the piece that lies on the snow, from the loose end to the hanging rope
+  const n = 14, out: P3[] = [];
+  let x = gx, z = gz;
+  for (let i = 1; i <= n; i++) { const s = (i / n) * len, th = 1.5 - 1.35 * s; x += (Math.cos(th) * len) / n; z += (Math.sin(th) * len) / n; out.push([x, snowH(x, z, t) + ROPE_R * 0.7, z]); }
+  return out.reverse();
+};
+// The fallen rope: loops laid one after the other. Every new point rests on the snow or on the rope below it, so nothing cuts through anything.
+let pileCache: { tail: P3[]; p: P3[]; s: number[]; len: number } | null = null;
+const pile = () => {
+  if (pileCache) return pileCache;
+  const T = 9.9, tail = tailOn(HOLD[0], HOLD[1], 0.5 + payout(T), T), y0 = snowH(HOLD[0], HOLD[1], T) + ROPE_R, len = ROPE_TOP - y0, C = [0.83, 0.82], p: P3[] = [[HOLD[0], y0, HOLD[1]]], s = [0];
+  let ph = Math.atan2((HOLD[1] - C[1]) / 0.9, HOLD[0] - C[0]), q = 0;
+  while (q < len) {
+    const r = key(q, [[0, Math.hypot(HOLD[0] - C[0], (HOLD[1] - C[1]) / 0.9)], [0.8, 0.31], [2.9, 0.2], [4.6, 0.37], [6.2, 0.26], [6.8, 0.34], [7.4, 0.56]]), k = p[p.length - 1], wob = ss(0, 0.8, q) * 0.05;
+    ph += 0.045 / r;
+    const x = C[0] + r * Math.cos(ph) + wob * Math.sin(q * 1.3), z = C[1] + 0.9 * r * Math.sin(ph) + wob * Math.cos(q * 1.7);
+    let y = snowH(x, z, T) + ROPE_R * 0.7;
+    const under = (o: P3) => { const d = Math.hypot(o[0] - x, o[2] - z); if (d < 2 * ROPE_R) y = Math.max(y, o[1] + Math.sqrt(4 * ROPE_R * ROPE_R - d * d) * 0.92); };
+    tail.forEach((o, i) => { under(o); if (i) under([(o[0] + tail[i - 1][0]) / 2, (o[1] + tail[i - 1][1]) / 2, (o[2] + tail[i - 1][2]) / 2]); });
+    for (let i = 0; i < p.length - 6; i++) under(p[i]);
+    q += Math.hypot(x - k[0], z - k[2]); p.push([x, y, z]); s.push(q);
+  }
+  for (let n = 0; n < 12; n++) for (let i = 1; i < p.length - 1; i++) p[i][1] = Math.max(p[i][1], (p[i - 1][1] + p[i + 1][1]) / 2 - 0.0015); // a rope bridges the gaps, it does not follow every step
+  return (pileCache = { tail, p, s, len: q });
+};
+const fallen = (t: number) => { const u = clamp((t - LOOSE) / (FALLEN - LOOSE)); return pile().len * u * u; }; // free fall: this much rope has reached the snow
+export const ropeLaid = (t: number): P3[] => { // only what lies on the snow (casts the shadow)
+  if (t < LOOSE) { const h = hold(t - 0.12); return [...tailOn(h[0], h[1], 0.5 + payout(t), t), [h[0], snowH(h[0], h[1], t) + ROPE_R, h[1]]]; }
+  const { tail, p, s } = pile(), c = fallen(t), out: P3[] = [...tail];
+  let i = 0;
+  for (; i < p.length && s[i] <= c; i++) out.push(p[i]);
+  if (i < p.length && c - s[i - 1] > 0.015) { const u = (c - s[i - 1]) / (s[i] - s[i - 1]); out.push([lerp(p[i - 1][0], p[i][0], u), lerp(p[i - 1][1], p[i][1], u), lerp(p[i - 1][2], p[i][2], u)]); }
+  return out;
+};
+const falling = (t: number): P3[] => {
+  const out = ropeLaid(t), b = out[out.length - 1], left = pile().len - fallen(t), d = t - LOOSE, n = Math.ceil(left / 0.22), drift = ss(0, 0.6, d);
+  for (let i = 1; i <= n && left > 0.03; i++) {
+    const k = (i / n) * left, y = b[1] + k, near = ss(0, 0.9, k), wave = 0.075 * ss(0, 0.45, d) * ss(0.2, 1.4, k);
+    out.push([lerp(b[0], lerp(HOLD[0], 0.66, ss(1.2, 9, y)) - 0.05 * drift, near) + wave * (Math.sin(y * 2 + d * 8) - 0.6 * near), y, lerp(b[2], HOLD[1] + 0.2 * drift, near) + wave * Math.cos(y * 1.6 + d * 6)]);
+  }
+  return out;
+};
 export const ropePath = (t: number): P3[] => { // from the loose end on the snow up to the top
+  if (t >= LOOSE) return falling(t);
   const h = hold(t), q = t - 0.12, g: [number, number] = [key(q, [[WALK0, 0.68], [WALK1, 0.74]]), key(q, [[WALK0, 0.4], [WALK1, 0.42]])];
-  const hs = [hand(0, t)[1], grip(1, t) > 0.5 ? hand(1, t)[1] : hand(0, t)[1] - 0.2], hi = Math.max(...hs), lo = Math.min(...hs), len = 0.5 + payout(t), n = 14, tail: P3[] = [];
-  let x = g[0], z = g[1];
-  for (let i = 1; i <= n; i++) { const s = (i / n) * len, th = 1.5 - 1.35 * s; x += (Math.cos(th) * len) / n; z += (Math.sin(th) * len) / n; tail.push([x, snowH(x, z, t) + ROPE_R * 0.7, z]); }
-  const y0 = snowH(g[0], g[1], t) + ROPE_R, out: P3[] = tail.reverse();
+  const hs = [hand(0, t)[1], grip(1, t) > 0.5 ? hand(1, t)[1] : hand(0, t)[1] - 0.2], hi = Math.max(...hs), lo = Math.min(...hs);
+  const y0 = snowH(g[0], g[1], t) + ROPE_R, out: P3[] = tailOn(g[0], g[1], 0.5 + payout(t), t);
   out.push([g[0], y0 + 0.07, g[1] + 0.005]);
   const mid = Math.max(0, Math.floor((lo - y0 - 0.25) / 0.25));
   for (let i = 0; i <= mid; i++) { const u = mid ? i / (mid + 1) : 0, k = ss(0, 1, u); out.push([lerp(g[0], h[0], k) + shake(t) * 0.5 * Math.sin(Math.PI * u), lerp(y0 + 0.25, lo, u), lerp(g[1], h[1], k)]); }
@@ -224,5 +267,7 @@ export const BURSTS: Burst[] = [
   { t: HITS[2], x: PAIR, w: 0.76, y: 0.02, z: 0.1, n: 130, v: 1.9, puff: 0.9 },
   { t: HITS[3], x: PAIR, w: 0.8, y: 0, z: 0.1, n: 190, v: 2.3, puff: 1.15 },
   { t: DROP1, x: PAIR, w: 0.8, y: 0, z: 0.1, n: 230, v: 2.6, puff: 1.3 },
+  { t: LOOSE + 0.45, x: 0.84, w: 0.34, y: 0.03, z: 0.85, n: 30, v: 0.8, puff: 0 },
+  { t: FALLEN - 0.03, x: 0.84, w: 0.42, y: 0.03, z: 0.85, n: 60, v: 1.1, puff: 0 },
 ];
-export const SHOTS: [number, string][] = [[0, "slides down on the rope"], [LAND, "stands on the 26"], [HITS[0], "stomp 1"], [HITS[1], "stomp 2"], [HITS[2], "stomp 3"], [HITS[3], "stomp 4, 26 is gone"], [WALK0, "walks around the rope"], [WALK1, "reaches up"], [REACH, "pulls"], [DROP1, "27 lands"], [TURN0, "turns to the camera"], [TURN1, "smiles, holds still"]];
+export const SHOTS: [number, string][] = [[0, "slides down on the rope"], [LAND, "stands on the 26"], [HITS[0], "stomp 1"], [HITS[1], "stomp 2"], [HITS[2], "stomp 3"], [HITS[3], "stomp 4, 26 is gone"], [WALK0, "walks around the rope"], [WALK1, "reaches up"], [REACH, "pulls"], [DROP1, "27 lands"], [LOOSE, "rope comes loose, both hands open"], [FALLEN, "rope lies in loops on the snow"], [TURN0, "turns to the camera"], [TURN1, "smiles, holds still"]];
