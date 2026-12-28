@@ -74,7 +74,8 @@ const Lick: React.FC<{ t: number; a: number; b: number; hit: number; warm?: bool
   return (
     <Stage cam={cam(t, [[a, 555, FY - 890, 2.35], [hit, 540, FY - 882, 2.9], [b, 540, FY - 895, 3.25]], sm)} light={{ x: 0.14, y: 0.74, key: warm ? "#FFC46A" : "#FFC98A", rim: "#9DBBF2", shade: "#06061a", pool: [0.5, 0.5, 0.42], amb: 0.95, k: 1.1, fl: fl(t) }}>
       <PWall off={1.2} blur={7} dado={0} c="#4A2E20" /><Pool />
-      <Pl lit><At x={540} sh={0}><You f={{ blink: 0.3 * (1 - w), look: [0, lerp(0.85, 0.1, w)], wide: w, brow: lerp(0.2, 1, w), open: Math.max(0.42 * out, 0.1 * w), smile: -0.15 * w, tilt: 3 * (1 - w) }} hL={[-86, y + 40]} kL="fist" hR={[72, y + 34]} kR="grip" pR={<g transform="translate(-74 -34)"><Salt s={0.92} r={-8 + 6 * near} gem={0.75 * (1 - w)} spark={pulse(t, hit - 0.04, hit + 0.5)} t={t} /></g>} />
+      <Pl lit><At x={540} sh={0}><You f={{ blink: 0.3 * (1 - w), look: [0, lerp(0.85, 0.1, w)], wide: w, brow: lerp(0.2, 1, w), open: Math.max(0.42 * out, 0.1 * w), smile: -0.15 * w, tilt: 3 * (1 - w) }} hL={[-86, y + 40]} kL="fist" hR={[72, y + 34]} kR="grip" />
+        <g transform={`translate(-2 ${y})`}><Salt s={0.92} r={-8 + 6 * near} gem={0.75 * (1 - w)} spark={pulse(t, hit - 0.04, hit + 0.5)} t={t} /></g>
         <g transform={`translate(0 -966) rotate(${3 * (1 - w)} 0 60)`}><Tongue k={out} /></g></At></Pl>
       {Array.from({ length: 14 }, (_, i) => { const q = t - hit - rnd(i) * 0.12; return q < 0 ? null : <rect key={i} x={560 + (rnd(i + 2) - 0.5) * 760 * Math.min(1, q * 2)} y={1010 + (rnd(i + 5) - 0.75) * 340 * Math.min(1, q * 2) + 700 * q * q} width={12} height={11} fill="#fff" opacity={cl(1 - q)} transform={`rotate(${i * 30} 540 1000)`} />; })}
     </Stage>
@@ -98,10 +99,11 @@ const Glint: React.FC<{ t: number }> = ({ t }) => {
 const Gem2: React.FC<{ t: number }> = ({ t }) => {
   const a = T.fekr - 0.04, up = R(t, a, a + 0.3), to = R(t, T.va1, T.zadi - 0.02), out = R(t, T.va1 + 0.12, T.zadi) * (1 - R(t, T.zadi + 0.2, T.zadi + 0.42)), th = R(t, T.zadi + 0.25, T.chie);
   const hx = lerp(lerp(230, 168, up), 76, to), hy = lerp(lerp(-640, -884, up), -768, to);
+  const gem = <g transform={`translate(${lerp(66, -70, to)} ${lerp(-30, -40, to)})`}><Salt s={0.92} r={t * 20} gem={1 - 0.7 * to} spark={(0.4 + 0.6 * pulse(t, T.javaher - 0.1, T.javaher + 0.6)) * (1 - to)} t={t} /></g>;
   return (
     <Stage cam={cam(t, [[a, 600, FY - 880, 1.75], [T.javaher + 0.25, 600, FY - 905, 2.05], [T.zadi, 548, FY - 885, 2.75], [T.l2, 545, FY - 900, 2.95]], sm)} light={{ ...NIGHT(t, 0.88), amb: 0.9 }}>
       <Vault t={t} night={1} gate={1240} />
-      <Pl lit><At x={540} sh={0}>{[-1].map((s) => <g key={s} transform={`translate(${s * 122} -780) rotate(${-s * 72})`}><Sack /></g>)}<You f={{ blink: 0.12 * to, look: [lerp(lerp(0.9, 0.95, up), kf(t, [[T.zadi, 0], [T.chie, -0.7], [T.chie + 0.3, 0]]), to), lerp(lerp(0.5, -0.25, up), kf(t, [[T.zadi, 0.8], [T.chie, -0.6]]), to)], wide: lerp(0.7, 0.35, to), brow: 0.9, smile: lerp(0.9, -0.1, th), open: Math.max(0.4 * out, 0.16 * up * (1 - to)), tilt: lerp(-5, 3, to) - 6 * th }} hL={[-116, -748]} kL="fist" hR={[hx, hy]} kR="grip" pR={<g transform={`translate(${lerp(66, -70, to)} ${lerp(-30, -40, to)})`}><Salt s={0.92} r={t * 20} gem={1 - 0.7 * to} spark={(0.4 + 0.6 * pulse(t, T.javaher - 0.1, T.javaher + 0.6)) * (1 - to)} t={t} /></g>} />
+      <Pl lit><At x={540} sh={0}>{[-1].map((s) => <g key={s} transform={`translate(${s * 122} -780) rotate(${-s * 72})`}><Sack /></g>)}<You f={{ blink: 0.12 * to, look: [lerp(lerp(0.9, 0.95, up), kf(t, [[T.zadi, 0], [T.chie, -0.7], [T.chie + 0.3, 0]]), to), lerp(lerp(0.5, -0.25, up), kf(t, [[T.zadi, 0.8], [T.chie, -0.6]]), to)], wide: lerp(0.7, 0.35, to), brow: 0.9, smile: lerp(0.9, -0.1, th), open: Math.max(0.4 * out, 0.16 * up * (1 - to)), tilt: lerp(-5, 3, to) - 6 * th }} hL={[-116, -748]} kL="fist" hR={[hx, hy]} kR="grip" pR={to > 0.35 ? null : gem} />{to > 0.35 && <g transform={`translate(${hx} ${hy})`}>{gem}</g>}
         <g transform={`translate(0 -966) rotate(${lerp(-5, 3, to) - 6 * th} 0 60)`}><Tongue k={out} /></g></At></Pl>
     </Stage>
   );
@@ -415,7 +417,7 @@ export const CHUNKS: Chunk[] = (() => {
 const Captions: React.FC<{ t: number }> = ({ t }) => {
   const c = CHUNKS.find((x) => t >= x.s - 0.05 && t < x.e);
   if (!c || (t > T.yaghub - 0.06 && t < T.l15 - 0.06)) return null; // his name is on the gold plate
-  const k = R(t, c.s - 0.05, c.s + 0.08), n = c.words.reduce((q, x) => q + bare(x.w).length + 1, -1), size = n > 17 ? Math.round((84 * 17) / n) : 84;
+  const k = c.s < 0.1 ? 1 : R(t, c.s - 0.05, c.s + 0.08), n = c.words.reduce((q, x) => q + bare(x.w).length + 1, -1), size = n > 17 ? Math.round((84 * 17) / n) : 84;
   return (
     <div dir="rtl" style={{ position: "absolute", left: 30, right: 30, top: 1398, textAlign: "center", fontFamily: "Vazirmatn", fontWeight: 900, fontSize: size, lineHeight: 1.4, whiteSpace: "nowrap", transform: `scale(${lerp(0.94, 1, k)})`, opacity: k }}>
       {c.words.map((w, j) => { const on = t >= w.s - 0.03 && (j === c.words.length - 1 || t < c.words[j + 1].s - 0.03); return <React.Fragment key={j}>{j > 0 && " "}<span style={{ color: on ? "#FFD23F" : "#fff", textShadow: "0 0 22px rgba(0,0,0,.75), 0 5px 0 #140903, 4px 0 0 #140903, -4px 0 0 #140903, 0 -4px 0 #140903, 3px 3px 0 #140903, -3px 3px 0 #140903, 3px -3px 0 #140903, -3px -3px 0 #140903" }}>{w.w.replace(/[«»!؛:]/g, "").replace(/[،.…]+$/, "")}</span></React.Fragment>; })}
