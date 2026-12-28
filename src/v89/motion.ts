@@ -60,9 +60,10 @@ export const snowMove = (x: number, z: number, t: number) => {
   let k = 0;
   HITS.forEach((h, i) => { k += ss(h, h + 0.12, t) * [0.14, 0.2, 0.26, 0.4][i]; });
   const fill = ss(DROP1, DROP1 + 0.12, t), e = Math.hypot((x - PAIR) / 0.8, z / 0.36);
+  const open = 1 - ss(0.7, 0.95, x); // no snow rim on KIKO's side, he stands there with both feet
   let y = 0.055 * near * (row(x, all, mid - 0.04) + row(x, mid, end) * (1 - k)); // snow piled against the digits
-  y += k * (-0.1 * (1 - ss(0.7, 1.08, e)) * (1 - 0.55 * fill) + 0.075 * Math.exp(-(((e - 1.28) / 0.2) ** 2))); // trench and rim left by the 26
-  y += fill * 0.05 * Math.exp(-(((e - 1.4) / 0.25) ** 2));
+  y += k * (-0.1 * (1 - ss(0.7, 1.08, e)) * (1 - 0.55 * fill) + 0.075 * open * Math.exp(-(((e - 1.28) / 0.2) ** 2))); // trench and rim left by the 26
+  y += fill * 0.05 * open * Math.exp(-(((e - 1.4) / 0.25) ** 2));
   let dent = 0;
   for (const p of PRINTS) if (t > p.t) dent = Math.max(dent, 0.05 * ss(p.t, p.t + 0.06, t) * Math.exp(-((x - p.x) ** 2 + (z - p.z) ** 2) / 0.021));
   return y - dent;
@@ -117,7 +118,7 @@ export const foot = (f: 0 | 1, t: number): P3 => {
 export const rootY = (t: number) => {
   if (t < WALK0) return feetY(t);
   const a = foot(0, t), b = foot(1, t), low = Math.min(a[1], b[1]), bob = t < WALK1 + 0.15 ? 0.035 * Math.abs(Math.sin(((t - WALK0) / 0.15) * Math.PI)) : 0;
-  return lerp(feetY(WALK0), low + 0.02 + bob, ss(WALK0, WALK0 + 0.2, t));
+  return lerp(feetY(WALK0), low + 0.08 + bob, ss(WALK0, WALK0 + 0.2, t));
 };
 
 export const squash = (t: number) => {

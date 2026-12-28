@@ -75,7 +75,8 @@ const digitGeo = (c: string) => {
 // ---------------------------------------------------------------- forest
 const spruce = (sc: THREE.Scene, x: number, z: number, h: number, seed: number, m: { tree: THREE.Material; trunk: THREE.Material; cap: THREE.Material }) => {
   const r = rand(seed), y0 = M.snowBase(x, z) - 0.1, tiers = 14, per = 12, n = tiers * per;
-  mesh(sc, new THREE.CylinderGeometry(0.03 * h * 0.25, 0.022 * h, h, 10), m.trunk, [x, y0 + h / 2, z]);
+  mesh(sc, new THREE.CylinderGeometry(0.03 * h * 0.2, 0.022 * h, h * 0.88, 10), m.trunk, [x, y0 + h * 0.44, z]);
+  mesh(sc, new THREE.ConeGeometry(0.02 * h, 0.15 * h, 9), m.tree, [x, y0 + h * 0.955, z]); mesh(sc, new THREE.ConeGeometry(0.013 * h, 0.07 * h, 9), m.cap, [x, y0 + h * 1.0, z]);
   const cone = new THREE.ConeGeometry(1, 1, 7, 3); cone.rotateZ(-Math.PI / 2); cone.translate(0.5, 0, 0); // base at the trunk, tip outwards
   const p = cone.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) - 0.55 * p.getX(i) ** 2); cone.computeVertexNormals();
   const br = new THREE.InstancedMesh(cone, m.tree, n), sn = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), m.cap, n * 2), T = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, "YZX");
@@ -97,7 +98,10 @@ const spruce = (sc: THREE.Scene, x: number, z: number, h: number, seed: number, 
 const sign = (sc: THREE.Scene, look: Look, m: { board: THREE.Material; post: THREE.Material; cap: THREE.Material }) => {
   const g = new THREE.Group(), w = 1.44, h = 0.8, y = 1.8;
   g.position.set(-1.55, M.snowBase(-1.55, -1.15) - 0.05, -1.15); g.rotation.y = 0.1; sc.add(g);
-  for (const s of [-1, 1]) mesh(g, new RoundedBoxGeometry(0.11, 2.42, 0.1, 3, 0.025), m.post, [s * (w / 2 - 0.2), 1.21, -0.07]);
+  for (const s of [-1, 1]) { // post below and above the board, nothing behind it (the software renderer on GitHub lets edges shine through)
+    const low = y - h / 2 - 0.03, x = s * (w / 2 - 0.2);
+    mesh(g, new RoundedBoxGeometry(0.11, low, 0.1, 3, 0.025), m.post, [x, low / 2, -0.02]); mesh(g, new RoundedBoxGeometry(0.11, 0.2, 0.1, 3, 0.025), m.post, [x, y + h / 2 + 0.12, -0.05]);
+  }
   mesh(g, new RoundedBoxGeometry(w + 0.12, h + 0.12, 0.07, 3, 0.03), m.post, [0, y, 0]);
   mesh(g, new RoundedBoxGeometry(w, h, 0.05, 3, 0.015), m.board, [0, y, 0.025]).receiveShadow = false; // the logo stays clean, no shadows on it
   const k = (w - 0.18) / LOGO_BOX[0], l = new THREE.Group(); l.scale.set(k, -k, k); l.position.set(-(LOGO_BOX[0] * k) / 2, y + (LOGO_BOX[1] * k) / 2, 0.0505); g.add(l);
