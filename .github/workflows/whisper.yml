@@ -31,7 +31,7 @@ jobs:
           m = WhisperModel("medium", device="cpu", compute_type="int8", cpu_threads=os.cpu_count())
           for f in sorted(glob.glob("py/whisper/*.ogg")):
               out = f[:-4] + ".words.json"
-              if os.path.exists(out) and os.path.getmtime(out) > os.path.getmtime(f):
+              if os.path.exists(out):  # done before; delete the .words.json to redo it
                   continue
               segs, info = m.transcribe(f, language="fa", word_timestamps=True, vad_filter=False, beam_size=5)
               words = []
