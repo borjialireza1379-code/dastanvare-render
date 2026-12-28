@@ -27,7 +27,7 @@ jobs:
         run: |
           N=20; P=${{ matrix.part }}; T=$(node -p "require('./render.json').frames")
           A=$(( P * T / N )); B=$(( (P + 1) * T / N - 1 )); mkdir -p out
-          npx remotion bundle src/index.ts --out-dir=b --log=error
+          npx remotion bundle src/v89/entry.tsx --out-dir=b --log=error
           O="--gl=swangle --timeout=600000 --log=error"
           for V in gray color; do
             S=$(date +%s)
