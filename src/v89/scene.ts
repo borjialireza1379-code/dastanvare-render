@@ -10,8 +10,9 @@ import * as M from "./motion";
 export type Look = "gray" | "color";
 const PAL: Record<Look, Record<string, string>> = {
   gray: { sky: "#d2d2d2", snow: "#f2f2f2", digit: "#5c5c5c", tree: "#808080", trunk: "#5c5c5c", cap: "#c9c9c9", rope: "#3c3c3c", rope2: "#7a7a7a", kiko: "#dadada", scarf: "#5a5a5a", leafA: "#808080", leafB: "#e4e4e4", white: "#fbfbfb", iris: "#2b2b2b", brow: "#3a3a3a", blush: "#8c8c8c", board: "#e6e6e6", post: "#6e6e6e" },
-  color: { sky: "#f0dcc4", snow: "#f3f1f4", digit: "#eab23c", tree: "#48604f", trunk: "#4a382c", cap: "#e6e9ef", rope: "#9a7446", rope2: "#d0ab77", kiko: "#a6cf6e", scarf: "#4d419a", leafA: "#4f9140", leafB: "#ea9c3c", white: "#ffffff", iris: "#5a2f1c", brow: "#5b3521", blush: "#ee8f88", board: "#f1e4cb", post: "#8a6442" },
+  color: { sky: "#f0dcc4", snow: "#f3f1f4", digit: "#eab23c", tree: "#48604f", trunk: "#4a382c", cap: "#e6e9ef", rope: "#9a7446", rope2: "#d0ab77", kiko: "#a6cf6e", scarf: "#4d419a", leafA: "#4f9140", leafB: "#ea9c3c", white: "#ffffff", iris: "#5a2f1c", brow: "#5b3521", blush: "#ee8f88", board: "#fffaf0", post: "#8a6442" },
 };
+const BOARD_GLOW = "#6b655c"; // keeps the sign light, so the green logo stands out as on white
 const V = (a: number[]) => new THREE.Vector3(a[0], a[1], a[2]);
 const rad = THREE.MathUtils.degToRad;
 const rand = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -73,7 +74,7 @@ const digitGeo = (c: string) => {
 };
 
 // ---------------------------------------------------------------- forest
-const spruce = (sc: THREE.Scene, x: number, z: number, h: number, seed: number, m: { tree: THREE.Material; trunk: THREE.Material; cap: THREE.Material }) => {
+const spruce = (sc: THREE.Object3D, x: number, z: number, h: number, seed: number, m: { tree: THREE.Material; trunk: THREE.Material; cap: THREE.Material }) => {
   const r = rand(seed), y0 = M.snowBase(x, z) - 0.1, tiers = 14, per = 12, n = tiers * per;
   mesh(sc, new THREE.CylinderGeometry(0.03 * h * 0.2, 0.022 * h, h * 0.88, 10), m.trunk, [x, y0 + h * 0.44, z]);
   mesh(sc, new THREE.ConeGeometry(0.02 * h, 0.15 * h, 9), m.tree, [x, y0 + h * 0.955, z]); mesh(sc, new THREE.ConeGeometry(0.013 * h, 0.07 * h, 9), m.cap, [x, y0 + h * 1.0, z]);
@@ -96,8 +97,8 @@ const spruce = (sc: THREE.Scene, x: number, z: number, h: number, seed: number, 
 
 // ---------------------------------------------------------------- wooden sign with the KiJu Home logo, behind the 20
 const sign = (sc: THREE.Scene, look: Look, m: { board: THREE.Material; post: THREE.Material; cap: THREE.Material }) => {
-  const g = new THREE.Group(), w = 1.44, h = 0.8, y = 1.8;
-  g.position.set(-1.55, M.snowBase(-1.55, -1.15) - 0.05, -1.15); g.rotation.y = 0.1; sc.add(g);
+  const g = new THREE.Group(), w = 1.56, h = 0.87, y = 2.06, X = -1.42;
+  g.position.set(X, M.snowBase(X, -1.15) - 0.05, -1.15); g.rotation.y = 0.1; sc.add(g);
   for (const s of [-1, 1]) { // post below and above the board, nothing behind it (the software renderer on GitHub lets edges shine through)
     const low = y - h / 2 - 0.03, x = s * (w / 2 - 0.2);
     mesh(g, new RoundedBoxGeometry(0.11, low, 0.1, 3, 0.025), m.post, [x, low / 2, -0.02]); mesh(g, new RoundedBoxGeometry(0.11, 0.2, 0.1, 3, 0.025), m.post, [x, y + h / 2 + 0.12, -0.05]);
@@ -105,12 +106,14 @@ const sign = (sc: THREE.Scene, look: Look, m: { board: THREE.Material; post: THR
   mesh(g, new RoundedBoxGeometry(w + 0.12, h + 0.12, 0.07, 3, 0.03), m.post, [0, y, 0]);
   mesh(g, new RoundedBoxGeometry(w, h, 0.05, 3, 0.015), m.board, [0, y, 0.025]).receiveShadow = false; // the logo stays clean, no shadows on it
   const k = (w - 0.18) / LOGO_BOX[0], l = new THREE.Group(); l.scale.set(k, -k, k); l.position.set(-(LOGO_BOX[0] * k) / 2, y + (LOGO_BOX[1] * k) / 2, 0.0505); g.add(l);
+  const deco: THREE.Object3D[] = [l]; // logo and snow: left out in the layout picture
   new SVGLoader().parse(LOGO).paths.forEach((p, i) => {
-    const c = p.color.clone(), lum = c.getHSL({ h: 0, s: 0, l: 0 }), gray = p.color.r > 0.95 && p.color.b > 0.95 ? "#e6e6e6" : lum.h < 0.15 ? "#8a8a8a" : "#5c5c5c", paint = new THREE.MeshLambertMaterial({ color: look === "gray" ? gray : c.r > 0.95 && c.b > 0.95 ? "#f1e4cb" : c, side: THREE.DoubleSide });
+    const c = p.color.clone(), lum = c.getHSL({ h: 0, s: 0, l: 0 }), gray = p.color.r > 0.95 && p.color.b > 0.95 ? "#e6e6e6" : lum.h < 0.15 ? "#8a8a8a" : "#5c5c5c", paint = new THREE.MeshLambertMaterial({ color: look === "gray" ? gray : c.r > 0.95 && c.b > 0.95 ? PAL.color.board : c, emissive: look === "color" && c.r > 0.95 && c.b > 0.95 ? BOARD_GLOW : "#000000", side: THREE.DoubleSide });
     for (const s of SVGLoader.createShapes(p)) { const o = mesh(l, new THREE.ExtrudeGeometry(s, { depth: 5, bevelEnabled: false, curveSegments: 8 }), paint, [0, 0, i * 0.12], [1, 1, 1], false); o.receiveShadow = false; }
   });
-  for (const [x, sx, sy] of [[-0.5, 0.36, 0.06], [-0.05, 0.42, 0.075], [0.45, 0.38, 0.06]]) mesh(g, new THREE.SphereGeometry(1, 20, 12), m.cap, [x, y + h / 2 + 0.065, 0], [sx, sy, 0.085]);
+  for (const [x, sx, sy] of [[-0.5, 0.36, 0.06], [-0.05, 0.42, 0.075], [0.45, 0.38, 0.06]]) deco.push(mesh(g, new THREE.SphereGeometry(1, 20, 12), m.cap, [x * 1.08, y + h / 2 + 0.065, 0], [sx * 1.08, sy, 0.085]));
   mesh(g, new THREE.SphereGeometry(1, 24, 12), m.cap, [0, 0, 0.02], [0.95, 0.12, 0.3]);
+  return deco;
 };
 
 // ---------------------------------------------------------------- KIKO parts
@@ -136,21 +139,22 @@ const leafGeo = (len: number, w: number) => {
 const tube = (pts: THREE.Vector3[], r: number, seg = 20) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), seg, r, 8);
 const round = (pts: THREE.Vector3[], r: number, seg = 20) => mergeGeometries([tube(pts, r, seg), ...[pts[0], pts[pts.length - 1]].map((p) => new THREE.SphereGeometry(r, 10, 8).translate(p.x, p.y, p.z))].map((g) => g.toNonIndexed()))!;
 
-export const makeWorld = (canvas: HTMLCanvasElement, W: number, H: number, look: Look) => {
+export const makeWorld = (canvas: HTMLCanvasElement, W: number, H: number, look: Look, plate = false) => {
   const C = PAL[look], lam = (c: string, o: THREE.MeshLambertMaterialParameters = {}) => new THREE.MeshLambertMaterial({ color: C[c], ...o });
-  const gl = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  const gl = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true });
   gl.setPixelRatio(1); gl.setSize(W, H, false); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.toneMapping = THREE.NoToneMapping;
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(C.sky); sc.fog = new THREE.Fog(C.sky, 14.9, 36.4);
-  const cam = new THREE.PerspectiveCamera(34, W / H, 0.5, 80); cam.position.set(0.04, 1.94, 14.1); cam.lookAt(0.04, 2.36, 0);
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(C.sky); sc.fog = new THREE.Fog(C.sky, 16.1, 37.6);
+  const cam = new THREE.PerspectiveCamera(34, M.PLATE[0] / M.PLATE[1], 0.5, 80); cam.position.set(0.04, 2, 15.32); cam.lookAt(0.04, 2.57, 0);
   sc.add(new THREE.HemisphereLight("#ffffff", look === "gray" ? "#a5a5a5" : "#b9adb8", 1.5));
   const sun = new THREE.DirectionalLight(look === "gray" ? "#ffffff" : "#ffe2b8", 1.75); sun.position.set(6.5, 8.5, 5.5); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 5; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
   Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 10, bottom: -6, near: 1, far: 34 }); sc.add(sun);
 
   // forest
+  const forest = new THREE.Group(); sc.add(forest);
   const tm = { tree: lam("tree"), trunk: lam("trunk"), cap: lam("cap") };
-  ([[-3, -4, 9.8, 11], [3.1, -3.9, 9.5, 29], [-1.55, -8.5, 8, 5], [1.35, -8.2, 7.8, 17], [-4.1, -7, 9, 41], [4.2, -7.4, 9, 43], [-0.4, -13, 8.2, 61], [-3, -13.5, 9, 71], [2.7, -13.2, 8.8, 73], [0.9, -17, 9, 83], [-1.8, -18, 9.4, 89], [4.8, -15, 9.6, 97], [-5.2, -14.5, 9.6, 101]] as number[][]).forEach(([x, z, h, s]) => spruce(sc, x, z, h, s, tm));
+  ([[-3, -4, 9.8, 11], [3.1, -3.9, 9.5, 29], [-1.55, -8.5, 8, 5], [1.35, -8.2, 7.8, 17], [-4.1, -7, 9, 41], [4.2, -7.4, 9, 43], [-0.4, -13, 8.2, 61], [-3, -13.5, 9, 71], [2.7, -13.2, 8.8, 73], [0.9, -17, 9, 83], [-1.8, -18, 9.4, 89], [4.8, -15, 9.6, 97], [-5.2, -14.5, 9.6, 101]] as number[][]).forEach(([x, z, h, s]) => spruce(forest, x, z, h, s, tm));
 
-  sign(sc, look, { board: lam("board"), post: lam("post"), cap: lam("cap") });
+  const deco = sign(sc, look, { board: lam("board", look === "color" ? { emissive: BOARD_GLOW } : {}), post: lam("post"), cap: lam("cap") });
 
   // snow: a grid that is fine near the numbers
   const NX = 220, NZ = 170, warp = (u: number, a: number, k: number) => Math.sign(u) * (Math.abs(u) * a * k + Math.abs(u) ** 3 * a * (1 - k)), gp: number[] = [], gi: number[] = [];
@@ -158,7 +162,7 @@ export const makeWorld = (canvas: HTMLCanvasElement, W: number, H: number, look:
   for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const q = j * (NX + 1) + i; gi.push(q, q + NX + 1, q + 1, q + 1, q + NX + 1, q + NX + 2); }
   const ground = new THREE.BufferGeometry(); ground.setAttribute("position", new THREE.Float32BufferAttribute(gp, 3)); ground.setIndex(gi);
   const base = Float32Array.from(gp), live: number[] = [];
-  for (let k = 0; k < base.length; k += 3) if (Math.abs(base[k]) < 3 && Math.abs(base[k + 2]) < 1.8) live.push(k);
+  for (let k = 0; k < base.length; k += 3) if (Math.abs(base[k]) < 3.2 && Math.abs(base[k + 2]) < 1.8) live.push(k);
   mesh(sc, ground, lam("snow"), [0, 0, 0], [1, 1, 1], false);
 
   // numbers
@@ -166,7 +170,7 @@ export const makeWorld = (canvas: HTMLCanvasElement, W: number, H: number, look:
     const g = new THREE.Group(), cg = new THREE.Group(), cx = (xs[0] + xs[1]) / 2, r = rand(chars.charCodeAt(1) * 7 + 3);
     [...chars].forEach((c, i) => {
       mesh(g, digitGeo(c), dm, [xs[i] - cx, 0, 0]);
-      if (cap) for (const [dx, w, dy] of [[-0.1, 0.12, -0.01], [0.02, 0.15, 0.008], [0.13, 0.1, -0.02]]) mesh(cg, new THREE.SphereGeometry(1, 16, 10), caps, [xs[i] - cx + dx + (r() - 0.5) * 0.02, M.DIGIT_H - 0.005 + dy, 0], [w, 0.045, 0.15]);
+      if (cap) for (const [dx, w, dy] of [[-0.12, 0.145, -0.01], [0.024, 0.18, 0.008], [0.156, 0.12, -0.02]]) mesh(cg, new THREE.SphereGeometry(1, 16, 10), caps, [xs[i] - cx + dx + (r() - 0.5) * 0.02, M.DIGIT_H - 0.005 + dy, 0], [w, 0.045, 0.15]);
     });
     g.add(cg); g.position.x = cx; sc.add(g);
     return { g, cg };
@@ -202,11 +206,11 @@ export const makeWorld = (canvas: HTMLCanvasElement, W: number, H: number, look:
   mesh(tail, new RoundedBoxGeometry(0.29, 0.46, 0.09, 4, 0.04), K.scarf, [0, -0.19, 0.04]); mesh(tail, new RoundedBoxGeometry(0.31, 0.26, 0.13, 4, 0.055), K.scarf, [0, -0.06, 0.035]);
 
   const eye = [-1, 1].map((s) => {
-    const g = new THREE.Group(), ball = new THREE.Group(), pupil = new THREE.Group(); face(g, s * 26, 2, 0.985); skull.add(g); g.add(ball); ball.add(pupil);
-    mesh(ball, new THREE.SphereGeometry(1, 28, 20), K.white, [0, 0, 0], [0.135, 0.14, 0.05], false);
-    mesh(pupil, new THREE.SphereGeometry(1, 24, 16), K.iris, [0, 0, 0.034], [0.095, 0.1, 0.028], false); mesh(pupil, new THREE.SphereGeometry(1, 12, 10), K.white, [0.032, 0.038, 0.058], [0.026, 0.026, 0.01], false);
-    const shut = mesh(skull, round([-1, -0.5, 0, 0.5, 1].map((u) => onHead(s * 26 + u * 9.5, 1 + 5 * (1 - u * u), 1.012)), 0.02), K.brow, [0, 0, 0], [1, 1, 1], false);
-    const blush = mesh(skull, new THREE.SphereGeometry(1, 20, 14), K.blush, [0, 0, 0], [0.09, 0.066, 0.02], false); face(blush, s * 44, -17, 0.995);
+    const g = new THREE.Group(), ball = new THREE.Group(), pupil = new THREE.Group(); face(g, s * 24.5, 2, 0.985); skull.add(g); g.add(ball); ball.add(pupil);
+    mesh(ball, new THREE.SphereGeometry(1, 28, 20), K.white, [0, 0, 0], [0.127, 0.135, 0.05], false);
+    mesh(pupil, new THREE.SphereGeometry(1, 24, 16), K.iris, [0, 0, 0.034], [0.09, 0.096, 0.028], false); mesh(pupil, new THREE.SphereGeometry(1, 12, 10), K.white, [0.032, 0.038, 0.058], [0.026, 0.026, 0.01], false);
+    const shut = mesh(skull, round([-1, -0.5, 0, 0.5, 1].map((u) => onHead(s * 24.5 + u * 9.5, 1 + 5 * (1 - u * u), 1.012)), 0.02), K.brow, [0, 0, 0], [1, 1, 1], false);
+    const blush = mesh(skull, new THREE.SphereGeometry(1, 20, 14), K.blush, [0, 0, 0], [0.09, 0.066, 0.02], false); face(blush, s * 41.5, -16, 0.995);
     const bg = new THREE.Group(); skull.add(bg); mesh(bg, round([-1, 0, 1].map((u) => new THREE.Vector3(u * 0.075, 0.022 * (1 - u * u), 0)), 0.021, 12), K.brow, [0, 0, 0], [1, 1, 1], false);
     return { ball, pupil, shut, bg, s };
   });
@@ -230,6 +234,7 @@ export const makeWorld = (canvas: HTMLCanvasElement, W: number, H: number, look:
   const T = new THREE.Matrix4(), Q0 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
   const draw = (frame: number) => {
     const t = frame / M.FPS;
+    if (!plate) { const v = M.view(t); cam.setViewOffset(M.PLATE[0], M.PLATE[1], v.x, v.y, v.w, v.h); }
     // snow
     const gpos = ground.attributes.position as THREE.BufferAttribute;
     for (const k of live) gpos.array[k + 1] = base[k + 1] + M.snowMove(base[k], base[k + 2], t);
@@ -252,7 +257,7 @@ export const makeWorld = (canvas: HTMLCanvasElement, W: number, H: number, look:
     for (const q of eye) {
       const closed = e.open < 0.28;
       q.ball.visible = !closed; q.shut.visible = closed; q.ball.scale.y = Math.max(0.3, e.open); q.pupil.position.set(e.x * 0.034, e.y * 0.034, 0); q.pupil.scale.y = 1 / Math.max(0.55, e.open) ** 0.5;
-      face(q.bg, q.s * (23 - b.angry * 2), 24 + b.up * 5 - b.angry * 4, 1.0); q.bg.rotateZ(q.s * (b.angry * 0.42 - 0.12));
+      face(q.bg, q.s * (24.5 - b.angry * 2), 24 + b.up * 5 - b.angry * 4, 1.0); q.bg.rotateZ(q.s * (b.angry * 0.42 - 0.12));
     }
     lips.geometry.dispose(); lips.geometry = round([-1, -0.66, -0.33, 0, 0.33, 0.66, 1].map((u) => onHead(u * m.w, -15.5 + m.c * (u * u - 0.55), 1.008)), 0.021);
     root.updateMatrixWorld(true);
@@ -296,9 +301,9 @@ export const makeWorld = (canvas: HTMLCanvasElement, W: number, H: number, look:
     for (const { s, b: bu, r } of sprites) {
       const d = t - bu.t, on = d > 0 && d < 0.8; s.visible = on; if (!on) continue;
       const q = 1 - Math.exp(-d * 5), x = (r[0] * 2 - 1), size = bu.puff * (0.35 + 0.75 * q) * (0.6 + r[1] * 0.5);
-      s.position.set(Math.min(bu.x + x * (bu.w + 0.45 * q * bu.puff), bu.t === M.DROP1 ? 0.45 : 9), bu.y + 0.02 + q * (0.08 + 0.26 * r[2]) * bu.puff, bu.z + 0.6 + 0.3 * r[3]); s.scale.set(size, size * 0.8, 1); (s.material as THREE.SpriteMaterial).opacity = 0.6 * (1 - M.ss(0.08, 0.8, d)) * M.ss(0, 0.05, d);
+      s.position.set(Math.min(bu.x + x * (bu.w + 0.45 * q * bu.puff), bu.t === M.DROP1 ? M.EDGE - 0.25 : 9), bu.y + 0.02 + q * (0.08 + 0.26 * r[2]) * bu.puff, bu.z + 0.6 + 0.3 * r[3]); s.scale.set(size, size * 0.8, 1); (s.material as THREE.SpriteMaterial).opacity = 0.6 * (1 - M.ss(0.08, 0.8, d)) * M.ss(0, 0.05, d);
     }
     gl.render(sc, cam);
   };
-  return { draw, sc, cam, gl, parts: { root, n20, n26, n27 } };
+  return { draw, sc, cam, gl, parts: { root, n20, n26, n27, forest, rope, knot, ground, deco: [...deco, n20.cg, n26.cg], kiko: [root, ...arms.flatMap((a) => [a.limb.mesh, a.palm, a.thumb.mesh]), ...legs.flatMap((l) => [l.limb.mesh, l.shoe])] as THREE.Object3D[] } };
 };
