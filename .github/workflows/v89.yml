@@ -1,0 +1,61 @@
+# v89 gray-box: 20 parallel parts, each renders its frames twice (gray, color) at final quality; the join only copies.
+name: v89
+on:
+  push:
+    branches: [v89]
+    paths: [render.json]
+permissions:
+  contents: write
+concurrency:
+  group: v89
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: true
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 5
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: Render
+        run: |
+          N=20; P=${{ matrix.part }}; T=$(node -p "require('./render.json').frames")
+          A=$(( P * T / N )); B=$(( (P + 1) * T / N - 1 )); mkdir -p out
+          npx remotion bundle src/index.ts --out-dir=b --log=error
+          O="--gl=swangle --timeout=600000 --log=error"
+          for V in gray color; do
+            S=$(date +%s)
+            npx remotion render b V89 out/$V-$(printf %03d $P).mp4 --props="{\"look\":\"$V\",\"times\":[]}" --frames=$A-$B --concurrency=1 --muted --codec=h264 --crf=16 --x264-preset=slow --pixel-format=yuv420p --jpeg-quality=95 $O
+            if [ $P = 0 ]; then npx remotion still b V89 out/$V-start.png --props="{\"look\":\"$V\",\"times\":[]}" --frame=0 $O; fi
+            if [ $P = 19 ]; then npx remotion still b V89 out/$V-end.png --props="{\"look\":\"$V\",\"times\":[]}" --frame=$(( T - 1 )) $O; fi
+            echo "$V part $P: $(( B - A + 1 )) frames in $(( $(date +%s) - S ))s" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: "part-${{ matrix.part }}", path: out/, retention-days: 1 }
+  join:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with: { pattern: part-*, path: out, merge-multiple: true }
+      - name: Join and commit
+        run: |
+          mkdir -p renders
+          for V in gray color; do
+            ls out/$V-*.mp4 | sort | sed "s#out/#file '#; s/$/'/" > out/$V.txt
+            npx remotion ffmpeg -v error -y -f concat -safe 0 -i out/$V.txt -c copy -movflags +faststart renders/v89-$V.mp4
+          done
+          cp out/*.png renders/
+          ls -la renders
+          git config user.name render-bot; git config user.email render-bot@users.noreply.github.com
+          git add -f renders; git commit -m "video v89"; git pull --rebase -q; git push -q
