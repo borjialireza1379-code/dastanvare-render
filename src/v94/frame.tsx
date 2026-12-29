@@ -284,8 +284,8 @@ const BedIn: React.FC<S> = ({ t }) => {
 const FeetS: React.FC<S> = ({ t }) => <Feet t={t} cam={cam(t, [[T.l9, 540, 960, 1.0], [HIM0, 540, 930, 1.07]], lin)} />;
 const HimS: React.FC<S> = ({ t }) => <Him t={t} cam={cam(t, [[HIM0, 520, 950, 1.0], [T.l10, 510, 930, 1.05]], lin)} look={kf(t, [[HIM0 + 0.12, -0.85], [HIM0 + 0.24, 0.85], [HIM0 + 0.44, 0.85], [HIM0 + 0.56, -0.85]])} />;
 const AboveS: React.FC<S> = ({ t }) => <Above t={t} cam={{ ...cam(t, [[T.l10, 540, 960, 1.12], [REP0, 540, 960, 1.0]], lin), r: kf(t, [[T.l10, -1.5], [REP0, 1]]) }} />;
-const Rep0: React.FC<S> = () => <Report k={0} sand={0.82} candle={95} night />;
-const Rep1: React.FC<S> = () => <Report k={1} sand={1} candle={40} night />;
+const Rep0: React.FC<S> = ({ t }) => <Report t={t} cam={cam(t, [[REP0, 540, 960, 1.0], [NIGHT0, 540, 985, 1.06]], lin)} k={0} sand={lerp(0.8, 0.86, R(t, REP0, NIGHT0, lin))} candle={95} night />;
+const Rep1: React.FC<S> = ({ t }) => <Report t={t} cam={cam(t, [[REP1, 540, 985, 1.04], [T.ezdevaj + 0.1, 520, 1010, 1.12]], lin)} k={1} ink={R(t, REP1 + 0.02, REP1 + 0.5, lin)} away={R(t, REP1 + 0.5, REP1 + 0.85)} seal={R(t, REP1 + 0.66, REP1 + 0.8, outC)} sand={1} candle={40} night />;
 const NightBed: React.FC<S> = ({ t }) => {
   const up = R(t, T.boland - 0.06, T.boland + 0.42, outC), hid = t > T.boland + 0.12, z = cam(t, [[NIGHT0, 520, 960, 1.0], [T.boland - 0.1, 516, 930, 1.05], [T.boland + 0.5, 500, 840, 1.24], [HER0, 500, 825, 1.3]]);
   return (
