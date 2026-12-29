@@ -7,7 +7,7 @@ import { Face, Hand, type F } from "./puppet";
 // v94: the people and props outside the bed. Origins: Finery and Kid = centre of the head, Lady = feet at (0,0) (head at -930).
 export const COAT = "#5A2338";
 /* the marquis dressed for Paris: velvet coat, gold braid, lace cravat, plumed hat */
-export const Finery: React.FC<{ f: F; top?: "hat" | "hair"; sweat?: number; legs?: boolean; front?: React.ReactNode } & ArmsP> = ({ f, top = "hat", sweat, legs, front, ...arms }) => (
+export const Finery: React.FC<{ f: F; top?: "hat" | "hair"; plume?: number; sweat?: number; legs?: boolean; front?: React.ReactNode } & ArmsP> = ({ f, top = "hat", plume, sweat, legs, front, ...arms }) => (
   <g>
     {legs && [-1, 1].map((s) => <g key={s}><Vol d={`M${s * 14},740 L${s * 128},740 C${s * 130},840 ${s * 116},900 ${s * 104},930 L${s * 26},930 C${s * 18},880 ${s * 12},800 ${s * 14},740 Z`} c="#3B2A3A" pat="weave" po={0.6} dp={7} /><Vol d={`M${s * 30},930 L${s * 100},930 C${s * 104},980 ${s * 92},1030 ${s * 88},1062 L${s * 44},1062 C${s * 38},1020 ${s * 28},970 ${s * 30},930 Z`} c="#E6DCC6" dp={5} /><path d={`M${s * 26},934 H${s * 106}`} stroke="url(#goldG)" strokeWidth={13} /><Vol d={`M${s * 40},1050 L${s * 94},1050 C${s * 124},1062 ${s * 142},1084 ${s * 138},1100 L${s * 34},1100 Z`} c={C.black} dp={4} /></g>)}
     <Vol d="M-72,130 C-170,140 -226,186 -232,280 C-214,420 -206,520 -228,790 C-120,826 120,826 228,790 C206,520 214,420 232,280 C226,186 170,140 72,130 Z" c={COAT} pat="damask" po={0.13} dp={14}>
@@ -16,7 +16,7 @@ export const Finery: React.FC<{ f: F; top?: "hat" | "hair"; sweat?: number; legs
     <Vol d="M-44,200 L44,200 C30,400 32,600 52,812 L-52,812 C-32,600 -30,400 -44,200 Z" c="#B98A46" pat="brocade" po={0.5} dp={7}>{[300, 380, 460, 540, 620, 700].map((y) => <circle key={y} cx={0} cy={y} r={8} fill="#F1CE83" stroke="#5a3a12" strokeWidth={2} />)}</Vol>
     <Vol d="M-92,120 C-40,150 40,150 92,120 L104,176 C70,196 50,196 34,190 L48,318 C20,336 -20,336 -48,318 L-34,190 C-50,196 -70,196 -104,176 Z" c="#F6EFDF" pat="weave" po={0.3} dp={7}>{[-26, -9, 9, 26].map((x) => <path key={x} d={`M${x * 0.6},180 C${x},230 ${x * 1.2},280 ${x * 1.3},330`} stroke="#a99a78" strokeWidth={4} fill="none" />)}</Vol>
     <g fill="#F6EFDF" stroke="#8f7f5e" strokeWidth={1.6}>{[-36, -18, 0, 18, 36].map((x) => <circle key={x} cx={x} cy={324 - Math.abs(x) * 0.14} r={10} />)}</g>
-    <MarquisHead f={f} top={top} sweat={sweat} />
+    <MarquisHead f={f} top={top} plume={plume} sweat={sweat} />
     {front}
     <Arms c={COAT} {...arms} />
   </g>

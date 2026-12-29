@@ -12,7 +12,21 @@ const mir = (p: P2[]): P2[] => p.map(([x, y]) => [-x, y]);
 /* long wavy strands, mirrored left and right */
 const Strands: React.FC<{ x: number[]; y0: number; y1: number; c: string }> = ({ x, y0, y1, c }) => <g fill="none" strokeLinecap="round">{x.map((q, i) => [-1, 1].map((s) => { const h = (y1 - y0) / 4; return <path key={`${q}${s}`} d={`M${s * q * 0.8},${y0} q${s * 16},${h * 0.5} ${s * q * 0.08},${h} t${s * q * 0.06},${h} t${s * q * 0.04},${h} t0,${h}`} stroke={i % 2 ? shade(c, 0.24) : shade(c, -0.45)} strokeWidth={i % 2 ? 3 : 4.5} opacity={0.75} />; }))}</g>;
 /* ---------- the marquis: long chestnut hair, thin moustache, linen nightcap ---------- */
-export const MarquisHead: React.FC<{ f: F; sweat?: number; top?: "cap" | "hat" | "hair" }> = ({ f, sweat = 0, top = "cap" }) => {
+/* the ostrich feather of his hat, the running gag of the film: k = 1 stands proud, k = 0 hangs down beside his cheek; origin = where it is pinned */
+export const Plume: React.FC<{ k: number; L?: number }> = ({ k, L = 200 }) => {
+  const N = 40, tilt = 0.1 + 0.42 * (1 - k), bend = 0.55 + 2.05 * (1 - k), P: [number, number, number][] = [[0, 0, tilt]];
+  for (let i = 1; i <= N; i++) { const th = tilt + bend * (1 - Math.pow(1 - i / N, 1.8)), [x, y] = P[i - 1]; P.push([x + (L / N) * Math.sin(th), y - (L / N) * Math.cos(th), th]); }
+  const w = (q: number) => 40 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.05 + q * 0.95)), 0.7), side = (s: number) => P.map(([x, y, th], i) => [x + s * w(i / N) * Math.cos(th), y + s * w(i / N) * Math.sin(th)]);
+  const d = "M" + [...side(-1), ...side(1).reverse()].map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" L") + " Z", tone = ["", "", ""];
+  for (let i = 2; i <= N; i++) for (const s of [-1, 1]) { const [x, y, th] = P[i], l = w(i / N) * (1.04 + 0.16 * Math.sin(i * 2.7 + s)), a = th + s * 0.95; tone[(i + (s > 0 ? 1 : 0)) % 3] += `M${x.toFixed(1)},${y.toFixed(1)} q${(l * 0.62 * Math.sin(a)).toFixed(1)},${(-l * 0.62 * Math.cos(a)).toFixed(1)} ${(l * 1.12 * Math.sin(a + s * 0.3)).toFixed(1)},${(-l * 1.12 * Math.cos(a + s * 0.3)).toFixed(1)}`; }
+  return (
+    <g strokeLinecap="round" fill="none">
+      <path d={d} fill="#CDBB95" stroke="#6b5430" strokeWidth={3} strokeLinejoin="round" />{["#F6EDD8", "#D9C9A4", "#EADFC6"].map((c, i) => <path key={c} d={tone[i]} stroke={c} strokeWidth={5} />)}
+      <path d={"M" + P.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" L")} stroke="#9A7C48" strokeWidth={5} /><circle r={13} fill="url(#goldG)" stroke="#5a3a12" strokeWidth={3} />
+    </g>
+  );
+};
+export const MarquisHead: React.FC<{ f: F; sweat?: number; top?: "cap" | "hat" | "hair"; plume?: number }> = ({ f, sweat = 0, top = "cap", plume = 1 }) => {
   const lock: P2[] = [[-108, -40], [-126, 50], [-132, 140]];
   return (
     <g transform={`rotate(${f.tilt ?? 0} 0 100)`}>
@@ -23,7 +37,7 @@ export const MarquisHead: React.FC<{ f: F; sweat?: number; top?: "cap" | "hat" |
       <Face f={f} skin={C.skin} ex={38} ey={-14} ew={23} eh={12.5} iris="#5a4630" brow={shade(HAIR, -0.2)} bw={8} my={74} mw={21} lip="#B0584B" nose={46} nw={13}
         mous={<g><path d="M-3,52 C-16,48 -34,52 -46,46 C-40,62 -18,62 -3,58 Z M3,52 C16,48 34,52 46,46 C40,62 18,62 3,58 Z" fill={HAIR} stroke={shade(HAIR, -0.4)} strokeWidth={1.4} /><path d="M-7,98 Q0,94 7,98 L3,116 Q0,120 -3,116 Z" fill={HAIR} /></g>} />
       {top !== "cap" && <Vol d="M0,-104 C-58,-112 -96,-74 -104,24 C-122,20 -130,-20 -122,-70 C-110,-140 -50,-160 0,-138 C50,-160 110,-140 122,-70 C130,-20 122,20 104,24 C96,-74 58,-112 0,-104 Z" c={HAIR} dp={7} line={2}><path d="M-6,-130 C-60,-126 -100,-80 -112,0 M6,-130 C60,-126 100,-80 112,0 M-4,-118 C-50,-116 -86,-78 -100,-20 M4,-118 C50,-116 86,-78 100,-20" stroke={shade(HAIR, 0.22)} strokeWidth={3.4} fill="none" /></Vol>}
-      {top === "hat" && <g transform="rotate(-5)"><Vol d="M-96,-92 C-100,-190 -60,-214 0,-212 C60,-214 100,-190 96,-92 Z" c="#3A2620" pat="weave" po={0.8} dp={9} /><path d="M-97,-104 C-40,-90 40,-90 97,-104" stroke="url(#goldG)" strokeWidth={17} fill="none" /><Vol d="M-206,-84 C-170,-126 170,-130 206,-92 C170,-54 -160,-46 -206,-84 Z" c="#3A2620" pat="weave" po={0.8} dp={7} /><Tufts pts={[[88, -128], [20, -200], [-70, -226], [-160, -196], [-214, -120]]} w={30} c="#EADFC6" n={150} len={46} dir={[-0.5, 0.8]} seed={5} sw={4} /></g>}
+      {top === "hat" && <g transform="rotate(-5)"><Vol d="M-96,-92 C-100,-190 -60,-214 0,-212 C60,-214 100,-190 96,-92 Z" c="#3A2620" pat="weave" po={0.8} dp={9} /><path d="M-97,-104 C-40,-90 40,-90 97,-104" stroke="url(#goldG)" strokeWidth={17} fill="none" /><Vol d="M-206,-84 C-170,-126 170,-130 206,-92 C170,-54 -160,-46 -206,-84 Z" c="#3A2620" pat="weave" po={0.8} dp={7} /><g transform="translate(74 -116)"><Plume k={plume} /></g></g>}
       {top === "cap" && <><Vol d="M-104,-56 C-122,-150 -74,-204 4,-208 C92,-208 126,-146 106,-56 C70,-82 -66,-82 -104,-56 Z" c={LINEN} pat="weave" po={0.35} dp={10} sh={0.08} line={2.4}>
         <path d="M-30,-204 C-46,-160 -52,-130 -50,-100 M34,-206 C52,-166 56,-130 54,-100" stroke="#a99a78" strokeWidth={4} fill="none" opacity={0.7} />
       </Vol>

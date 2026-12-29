@@ -6,7 +6,7 @@ import { C, Defs, FY, Floor, Pl, Pool, R, SH, SW, Shafts, Stage, Vol, cl, ell, i
 import { Man } from "./cast82";
 import { Book, Candle, Frame, Wall, Window } from "./sets82";
 import { Hand, live, type F } from "./puppet";
-import { Doc, DocBack, Hourglass, LINEN, MarquisHead, Quill, Shirt, Arms, WifeHead } from "./cast";
+import { Doc, DocBack, Hourglass, LINEN, MarquisHead, Plume, Quill, Shirt, Arms, WifeHead } from "./cast";
 import { Above, DAY, Feet, G, Her, Him, Master, NIGHT, Pillow, RED, Report, flat } from "./bed";
 import { Bouquet, Chair, CoinStack, Decree, Fan, Finery, Kid, Lady, Magnifier, Point } from "./extra";
 
@@ -114,7 +114,7 @@ const Open: React.FC<S> = ({ t }) => {
     <g>
       <BedCard t={t} k={out * R(t, T.zanet + 0.02, T.zanet + 0.4, outC)} />
       <Card id="zan" x={800} y={1030} w={390} h={540} k={out}><G x={0} y={-10} s={1.05}><g transform="scale(0.9 1)"><Shirt shawl /></g><WifeHead f={{ ...live(t, 1), look: [-0.9, 0], frown: 0.7, brow: 0.2, smile: -0.35, open: talk(t, T.nemituni, T.nemituni + 0.7) }} /></G></Card>
-      <Card id="shohar" x={280} y={1030} w={390} h={540} k={out}><G x={0} y={962 * 1.06 - 8 - 10 * hit} s={1.06}><Man kind="clerk" v={2} simple f={{ ...live(t, 2), look: [0.85 * hit, 0], wide: 0.8 * hit, brow: hit, smile: lerp(0.45, -0.4, hit) }} /></G></Card>
+      <Card id="shohar" x={280} y={1030} w={390} h={540} k={out}><G x={-14} y={962 * 0.92 + 44 - 8 * hit} s={0.92}><g transform="translate(46 -1082)"><Plume k={1 - R(t, T.nemituni - 0.02, T.nemituni + 0.62, io)} L={178} /></g><Man kind="clerk" v={2} simple f={{ ...live(t, 2), look: [0.85 * hit, 0], wide: 0.8 * hit, brow: hit, smile: lerp(0.45, -0.4, hit) }} /></G></Card>
     </g>
   );
 };
@@ -194,7 +194,7 @@ const YearMap: React.FC<S> = ({ t }) => {
       <Pin p={p} t={t} big k={R(t, T.l4 + 0.5, T.l4 + 0.9)} />
       <text x={p[0]} y={p[1] - 44} textAnchor="middle" fontFamily="Vazirmatn" fontWeight={900} fontSize={58} fill="#FFF4D6" stroke="#140903" strokeWidth={12} paintOrder="stroke" opacity={R(t, T.l4 + 0.6, T.l4 + 0.9)}>پاریس</text>
       <Year y={330} k={R(t, T.sal4 - 0.05, T.sal4 + 0.3, outC)}>۱۶۵۹</Year>
-      <Card id="marki" x={540} y={1010} w={430} h={560} k={k} plate="مارکی دو لانژه"><G x={0} y={0} s={0.98}><Finery f={{ ...live(t, 3), smile: 0.6, brow: 0.35, look: [0.15, 0] }} /></G></Card>
+      <Card id="marki" x={540} y={1010} w={430} h={560} k={k} plate="مارکی دو لانژه"><G x={-6} y={44} s={0.84}><Finery f={{ ...live(t, 3), smile: 0.6, brow: 0.35, look: [0.15, 0] }} /></G></Card>
     </g>
   );
 };
@@ -252,7 +252,7 @@ const Boast: React.FC<S> = ({ t }) => {
     <Stage cam={cam(t, [[T.l6, 540, 900, 1.0], [T.l7, 540, 850, 1.16]], sm)} light={{ ...DAY, x: 0.94, pool: [0.52, 0.38, 0.55], amb: 0.72 }}>
       <Wall off={0.5} c="#4A2A20" blur={3} /><Pool />
       <Pl off={0.22} blur={3} lit>{[90, 540, 990].map((x, i) => <G key={x} x={x} y={730} s={0.86}><Doc robe={RR} v={i === 1 ? 2 : 1} f={{ look: [0, 0.1], brow: 0.5 }} /></G>)}<Bench y={1080} /></Pl>
-      <Pl lit><G x={540} y={740} s={1.3}><Finery f={{ ...live(t, 7), look: [0.1, -0.05], smile: 0.85, brow: 0.3 + 0.5 * k, open: talk(t, T.emtehan6, T.l7 - 0.3) * 0.8, tilt: -4 + 2 * k }} hL={[-250, 470]} hR={[lerp(150, 262, q), lerp(500, 330, q)]} kL="fist" kR={q > 0.3 ? "flat" : "rest"} bR={-1} rR={-40 * q} legs /></G></Pl>
+      <Pl lit><G x={540} y={740} s={1.3}><Finery plume={lerp(0.6, 1, R(t, T.emtehan6 - 0.1, T.emtehan6 + 0.4))} f={{ ...live(t, 7), look: [0.1, -0.05], smile: 0.85, brow: 0.3 + 0.5 * k, open: talk(t, T.emtehan6, T.l7 - 0.3) * 0.8, tilt: -4 + 2 * k }} hL={[-250, 470]} hR={[lerp(150, 262, q), lerp(500, 330, q)]} kL="fist" kR={q > 0.3 ? "flat" : "rest"} bR={-1} rR={-40 * q} legs /></G></Pl>
       <Shafts t={t} o={0.26} />
     </Stage>
   );
@@ -316,7 +316,7 @@ const Reads: React.FC<S> = ({ t }) => {
   return (
     <Stage cam={cam(t, [[T.l14, 540, 900, 1.0], [T.va14, 540, 880, 1.07]], lin)} light={{ ...DAY, x: 0.08, pool: [0.5, 0.38, 0.56], amb: 0.72 }}>
       <Wall off={0.5} c="#4A2A20" blur={3} /><Floor /><Pool />
-      <Pl lit><G x={540} y={740} s={1.22}><Finery legs f={{ ...live(t, 5), blink: t > T.khund + 0.72 && t < T.khund + 0.84 ? 1 : 0, look: [lerp(lerp(0.75, -0.75, sc), 0, up), lerp(0.85, 0.02, up)], brow: 0.25, smile: 0, tilt: 0 }} hL={[-134, 500]} hR={[134, 500]} kL="fist" kR="fist" front={<G x={0} y={lerp(700, 452, take)} s={0.76}><Vol d="M-190,-250 L-40,-254 L110,-248 L190,-251 L193,-40 L188,130 L191,250 L30,253 L-120,248 L-190,251 L-193,60 L-188,-110 Z" c={C.paper} dp={10} sh={0.06}><path d="M-190,-84 L190,-80 M-190,88 L190,84" stroke="#8d6f3c" strokeWidth={5} opacity={0.3} /></Vol></G>} /></G></Pl>
+      <Pl lit><G x={540} y={740} s={1.22}><Finery legs plume={0.12} f={{ ...live(t, 5), blink: t > T.khund + 0.72 && t < T.khund + 0.84 ? 1 : 0, look: [lerp(lerp(0.75, -0.75, sc), 0, up), lerp(0.85, 0.02, up)], brow: 0.25, smile: 0, tilt: 0 }} hL={[-134, 500]} hR={[134, 500]} kL="fist" kR="fist" front={<G x={0} y={lerp(700, 452, take)} s={0.76}><Vol d="M-190,-250 L-40,-254 L110,-248 L190,-251 L193,-40 L188,130 L191,250 L30,253 L-120,248 L-190,251 L-193,60 L-188,-110 Z" c={C.paper} dp={10} sh={0.06}><path d="M-190,-84 L190,-80 M-190,88 L190,84" stroke="#8d6f3c" strokeWidth={5} opacity={0.3} /></Vol></G>} /></G></Pl>
     </Stage>
   );
 };
@@ -324,7 +324,7 @@ const Wedding: React.FC<S> = ({ t }) => (
   <Stage cam={cam(t, [[T.va14, 540, 880, 1.07], [T.l15, 540, 880, 1.12]], lin)} light={{ ...DAY, x: 0.9, y: 0.12, key: "#FFDC96", pool: [0.5, 0.4, 0.66], amb: 0.45 }}>
     <Wall off={0.5} c="#8A744A" wains={0}><path d="M120,1640 V-60 C120,-520 960,-520 960,-60 V1640 Z" fill="#5d4a2a" /><path d="M170,1640 V-50 C170,-450 910,-450 910,-50 V1640 Z" fill="url(#skyD)" /><path d="M170,1640 V-50 C170,-450 910,-450 910,-50 V1640 Z" fill="url(#lead)" opacity={0.7} /><path d="M540,-350 V1640" stroke="#7d6740" strokeWidth={30} /></Wall><Floor a="#8A5E38" b="#3A2214" /><Pool />
     <Pl lit><G x={738} y={790 + 930 * 1.12} s={1.12}><Lady wreath gown="#E3D6B4" hair="#A9742F" under="#F1E3C0" iris="#5F7E8C" f={{ ...live(t, 8), look: [-0.5, 0], smile: 0.8, brow: 0.5 }} hL={[-40, -560]} hR={[44, -560]} kL="fist" kR="fist" pR={<g transform="translate(-40 -40)"><Bouquet /></g>} /></G></Pl>
-    <Pl lit><G x={352} y={740} s={1.16}><Finery legs f={{ blink: 0, look: [0, 0.02], brow: 0.25, smile: 0.35 * R(t, T.va14 + 0.45, T.va14 + 0.7), tilt: 0 }} hL={[-150, 500]} hR={[180, 470]} kL="rest" kR="rest" /></G></Pl>
+    <Pl lit><G x={352} y={740} s={1.16}><Finery legs plume={lerp(0.12, 1, R(t, T.va14 + 0.1, T.va14 + 0.7))} f={{ blink: 0, look: [0, 0.02], brow: 0.25, smile: 0.35 * R(t, T.va14 + 0.45, T.va14 + 0.7), tilt: 0 }} hL={[-150, 500]} hR={[180, 470]} kL="rest" kR="rest" /></G></Pl>
     <Shafts t={t} o={0.4} />
   </Stage>
 );
@@ -339,7 +339,7 @@ const Family: React.FC<S> = ({ t }) => {
       <Floor o1={0.02} /><Wall off={0} c="#4B3A22" /><Pool />
       <Pl><Frame x={540} y={712} w={780} h={940} id="fam" bg="#4A3326" plate={<g transform="translate(0 536)"><rect x={-86} y={-46} width={172} height={92} rx={12} fill="url(#goldG)" stroke="#3d2408" strokeWidth={5} /><text y={27} textAnchor="middle" fontFamily="Vazirmatn" fontWeight={900} fontSize={76} fill="#2b1608">{"۰۱۲۳۴۵۶۷"[n]}</text></g>}>
         <G x={160} y={-236 + 930 * 0.68} s={0.68}><Lady gown="#8A6430" hair="#A9742F" iris="#5F7E8C" f={{ ...live(t, 2), look: [0, 0.05], smile: 0.7, brow: 0.3 }} /></G>
-        <G x={-150} y={-240 + 120 * sink} s={0.78}><Finery top="hair" sweat={scared} f={{ ...live(t, 5), look: [0, lerp(0, 0.35, scared)], smile: lerp(kf(t, [[T.l16, 0.4], [T.mitunest + 0.2, 0.95]]), -0.55, scared), brow: lerp(0.25, 1, scared), wide: 0.8 * scared, tilt: 0 }} /></G>
+        <G x={-158} y={-176 + 70 * sink} s={0.76}><Finery plume={kf(t, [[T.l16, 0.7], [T.mitunest + 0.35, 1], [T.nemitunest - 0.02, 1], [T.nemitunest + 0.5, 0]])} sweat={scared} f={{ ...live(t, 5), look: [0, lerp(0, 0.35, scared)], smile: lerp(kf(t, [[T.l16, 0.4], [T.mitunest + 0.2, 0.95]]), -0.55, scared), brow: lerp(0.25, 1, scared), wide: 0.8 * scared, tilt: 0 }} /></G>
         {KIDS.map(([x, y, s], i) => { const k = R(t, kt(i), kt(i) + 0.16, outC); return k <= 0 ? null : <g key={i} opacity={cl(k * 2)}><G x={x} y={y + (1 - k) * 90} s={s}><Kid i={i} f={{ ...live(t, i * 1.3 + 2), look: [0, 0.05], smile: 0.35, brow: 0.2 }} /></G></g>; })}
       </Frame></Pl>
       {inn > 0 && ([[150, 2, 0], [530, 1, 0.12], [910, 0, 0.24]] as const).map(([x, v, d]) => <Pl key={x} lit off={-0.05}><G x={x} y={lerp(2100, 1590, R(t, T.l17 - 0.05 + d, T.l17 + 0.55 + d, outC))} s={0.95}><DocBack v={v} tilt={2 * Math.sin(t * 1.5 + x)} /></G></Pl>)}
@@ -368,7 +368,7 @@ const Cta: React.FC<S> = ({ t }) => {
   const k = R(t, T.l19 + 0.05, T.l19 + 0.45, outC), b = R(t, T.pejamo - 0.25, T.pejamo + 0.1, outC), tap = t > T.donbal && t < T.donbal + 0.3 ? Math.sin(((t - T.donbal) / 0.3) * Math.PI) : 0, done = t > T.donbal + 0.16, h = R(t, T.pejamo, T.donbal - 0.02);
   return (
     <g>
-      <Card id="cta" x={540} y={760} w={470} h={620} k={k}><G x={0} y={10} s={1.08}><Finery f={{ ...live(t, 3), look: [0, done ? 0.25 : 0], smile: done ? 0.95 : 0.55, brow: done ? 0.8 : 0.3 }} hL={[-200, 480]} hR={[200, 480]} /></G></Card>
+      <Card id="cta" x={540} y={760} w={470} h={620} k={k}><G x={-6} y={44} s={0.92}><Finery plume={lerp(0.55, 1, R(t, T.donbal + 0.1, T.donbal + 0.5))} f={{ ...live(t, 3), look: [0, done ? 0.25 : 0], smile: done ? 0.95 : 0.55, brow: done ? 0.8 : 0.3 }} hL={[-200, 480]} hR={[200, 480]} /></G></Card>
       {b > 0 && <g opacity={b} transform={`translate(540 1222) scale(${lerp(0.84, 1.1, b) * (1 - 0.07 * tap)})`}><Vol d={rr(-215, -58, 430, 116, 58)} c={done ? "#F4EBD4" : "#C9862E"} dp={6} sh={0.06} /><text x={0} y={20} textAnchor="middle" direction="rtl" fontFamily="Vazirmatn" fontWeight={900} fontSize={56} fill="#231008">{done ? "دنبال شد ✓" : "دنبال کن"}</text></g>}
       {b > 0 && t < T.donbal + 0.95 && <g transform={`translate(${lerp(900, 706, h)} ${lerp(1340, 1262, h) - 10 * tap}) rotate(-64)`} opacity={b * (1 - R(t, T.donbal + 0.55, T.donbal + 0.9))}><Vol d={limb(190, 25, 26, 34)} c={C.skin} dp={5} sh={0.07} /><path d="M-13,-14 Q0,-28 13,-14 L12,8 Q0,16 -12,8 Z" fill="#F3D3BC" stroke={shade(C.skin, -0.4)} strokeWidth={2} /></g>}
     </g>
