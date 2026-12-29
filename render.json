@@ -1,7 +1,1 @@
-{
- "comp": "V96-Silent",
- "audio": "public/v96/mix-norm.wav",
- "name": "v96-final",
- "at": "2026-12-29T23:35:59.659Z",
- "chunks": 10
-}
+{"comp":"V96-Silent","audio":"public/v96/mix-norm.wav","name":"v96-final","at":"2026-12-29T23:42:36.5584758Z","chunks":10,"commit_video":true}
