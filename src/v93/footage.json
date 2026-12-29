@@ -1,0 +1,30 @@
+{
+ "clips": {
+  "entry": {
+   "file": "v93/footage/entry.jpg",
+   "kind": "image",
+   "w": 3157,
+   "h": 2286,
+   "focus": [
+    0.649,
+    0.403
+   ],
+   "source": "commons",
+   "id": "File:Éloi Firmin Féron - Entrée de Charles VIII - 1495.jpg",
+   "title": "Éloi Firmin Féron - Entrée de Charles VIII - 1495",
+   "page": "https://commons.wikimedia.org/wiki/File:%C3%89loi_Firmin_F%C3%A9ron_-_Entr%C3%A9e_de_Charles_VIII_-_1495.jpg",
+   "author": "Giogo",
+   "year": 2017,
+   "licence": {
+    "code": "pd",
+    "name": "Public domain",
+    "url": "",
+    "verdict": "free",
+    "attr": false,
+    "sa": false
+   },
+   "credit": "Éloi Firmin Féron - Entrée de Charles VIII - 1495 · Giogo · Wikimedia Commons · Public domain",
+   "shot": "s03"
+  }
+ }
+}
