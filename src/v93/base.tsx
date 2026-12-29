@@ -66,11 +66,8 @@ export const MapLayer: React.FC<{ cam: MCam; h: number; top: number; blur: numbe
     sep > 0.01 ? `sepia(${sep.toFixed(2)}) contrast(${(1 + 0.08 * sep).toFixed(2)})` : "",
     night > 0.01 ? `brightness(${(1 - 0.45 * night).toFixed(2)}) saturate(${(1 - 0.35 * night).toFixed(2)})` : "",
   ].filter(Boolean).join(" ");
-  // the map melts into the soft backdrop instead of ending in a hard line behind the captions
-  const y0 = h / 2 - cam.y * cam.s, y1 = Math.min(h, y0 + MAP_H * cam.s), a = Math.max(0, y0), up = top + a > 1, dn = top + y1 < SH - 1;
-  const edge = up || dn ? `linear-gradient(180deg, ${up ? `transparent ${a}px, #000 ${a + 110}px` : "#000 0px"}, ${dn ? `#000 ${y1 - 230}px, transparent ${y1}px` : `#000 ${h}px`})` : undefined;
   return (
-    <div style={{ position: "absolute", left: 0, top, width: SW, height: h, overflow: "hidden", WebkitMaskImage: edge, maskImage: edge }}>
+    <div style={{ position: "absolute", left: 0, top, width: SW, height: h, overflow: "hidden", background: BG }}>
       <div style={{
         position: "absolute", left: 0, top: 0, width: MAP_W, height: MAP_H, transformOrigin: "0 0",
         transform: `translate(${SW / 2 - cam.x * cam.s}px, ${h / 2 - cam.y * cam.s}px) scale(${cam.s})`,
