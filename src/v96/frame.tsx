@@ -31,7 +31,7 @@ const T = {
   q2: S(10), malake: Wd(10, "ملکه"), padesh: Wd(10, "پادشاهم"), lebas: S(11), mard: Wd(11, "مردونه"), port: Wd(11, "پرتغالیا"), jang: Wd(11, "می‌جنگید"),
   migan: S(12), zanune: Wd(12, "لباس"), tan: Wd(12, "تنشون"), naghsh: Wd(12, "نقش"), bazi: Wd(12, "بازی"), akhar: S(13), solh: Wd(13, "صلح"), hasht: Wd(14, "هشتاد"), mund: Wd(14, "موند"),
   q3: S(15), jangju: Wd(15, "جنگجوی"), shahr: Wd(16, "هر"), yemard: Wd(16, "مرد"), sobh: Wd(17, "صبح"), sar: Wd(17, "سرشو"),
-  q4: S(18), khanum: S(19), emp: Wd(19, "امپراتور"), keshid: Wd(19, "کشید"), neshast: Wd(19, "نشست"), badesh: S(20), davaz: Wd(20, "دوازده"), vali2: S(21), kenar: Wd(21, "کنار"), pul: Wd(21, "پول"), zamin: Wd(21, "زمین"), raiat: Wd(21, "رعیت"),
+  q4: S(18) + 0.3, khanum: S(19), emp: Wd(19, "امپراتور"), keshid: Wd(19, "کشید"), neshast: Wd(19, "نشست"), badesh: S(20), davaz: Wd(20, "دوازده"), vali2: S(21), kenar: Wd(21, "کنار"), pul: Wd(21, "پول"), zamin: Wd(21, "زمین"), raiat: Wd(21, "رعیت"),
   sichar: S(22), sekte: Wd(22, "سکته"), pas: S(23), zan: Wd(23, "زنونه"), mar: Wd(23, "مردونه"), nadasht: Wd(23, "نداشت"), harki: S(24), taj: Wd(24, "تاج"), ghanun: Wd(24, "قانونشو"), minev: Wd(24, "می‌نوشت"),
   tarikh: S(25), ghesse: Wd(25, "قصه‌ی"), agar: S(26), donbal: Wd(26, "دنبال"),
 };
@@ -44,7 +44,7 @@ const C: Record<string, LL> = {
 };
 const mp = (c: string) => pl(C[c]);
 const CITIES: [string, string, An][] = [["katsina", "کاتسینا", "u"], ["kano", "کانو", "r"], ["bauchi", "باوچی", "r"], ["wukari", "ووکاری", "r"], ["bida", "بیدا", "l"]];
-const cityAt = (i: number) => T.shahr + 0.12 + i * 0.36, headAt = (i: number) => T.sar + 0.02 + i * 0.085;
+const cityAt = (i: number) => T.shahr + 0.12 + i * 0.36, headAt = (i: number) => T.sar - 0.06 + i * 0.05;
 
 /* ---------- camera ---------- */
 type MCam = { x: number; y: number; s: number };
@@ -520,7 +520,7 @@ export const V96Frame: React.FC<{ t: number }> = ({ t }) => {
         {road > 0.01 && CITIES.map(([c], i) => { const p = at(c), k = ramp(t, cityAt(i), cityAt(i) + 0.3, SOFT); if (k <= 0) return null;
           const ha = headAt(i), u = Math.max(0, t - ha), hy = fallTo(t, ha + 0.1, 92, 1700) - 46 * Math.sin(Math.PI * cl(u / 0.2)) * (u < 0.2 ? 1 : 0), roll = cl(u / 0.9), dir = i % 2 ? 1 : -1;
           return <g key={c}><ellipse cx={p.x} cy={p.y} rx={52 * k} ry={17 * k} fill="none" stroke="#FFE2A6" strokeWidth={3} opacity={0.8} /><Piece x={p.x} y={p.y - (1 - k) * 60} s={1.08} op={cl(k * 2)} mus={1} glint={win(t, cityAt(i) + 0.2, T.sobh, 0.2, 0.2)} head={u > 0 ? { x: dir * 62 * OUT(roll), y: hy, r: dir * 330 * OUT(roll) } : null} /></g>; })}
-        {(() => { const u = ramp(t, T.sar - 0.04, T.sar + 0.42, LIN); if (u <= 0 || u >= 1) return null; const x = lerp(-300, 1300, u); return <g opacity={Math.sin(Math.PI * u)}><path d={`M${x - 420},${1010 - (x - 540) * 0.12 + 50} L${x},${1010 - (x - 540) * 0.12}`} stroke="rgba(255,255,255,.35)" strokeWidth={26} strokeLinecap="round" /><path d={`M${x - 300},${1010 - (x - 540) * 0.12 + 36} L${x},${1010 - (x - 540) * 0.12}`} stroke="#fff" strokeWidth={7} strokeLinecap="round" /></g>; })()}
+        {(() => { const u = ramp(t, T.sar - 0.2, T.sar + 0.24, LIN); if (u <= 0 || u >= 1) return null; const x = lerp(-300, 1300, u); return <g opacity={Math.sin(Math.PI * u)}><path d={`M${x - 420},${1010 - (x - 540) * 0.12 + 50} L${x},${1010 - (x - 540) * 0.12}`} stroke="rgba(255,255,255,.35)" strokeWidth={26} strokeLinecap="round" /><path d={`M${x - 300},${1010 - (x - 540) * 0.12 + 36} L${x},${1010 - (x - 540) * 0.12}`} stroke="#fff" strokeWidth={7} strokeLinecap="round" /></g>; })()}
         {wideEnd > 0.01 && t < T.agar + 0.3 && Array.from({ length: 34 }, (_, i) => { const p = atL([-8 + rnd(i * 3 + 2) * 132, -20 + rnd(i * 5 + 1) * 78]), at0 = T.tarikh + 0.05 + i * 0.035, k = win(t, at0, T.agar + 0.1, 0.3, 0.3); return <g key={i} opacity={k} transform={`translate(${p.x} ${p.y - 6 * Math.sin(t * 2 + i)}) scale(${0.6 + 0.4 * k})`}><circle r={25} fill="rgba(16,9,4,.88)" stroke="#F2B860" strokeWidth={2.5} /><text y={13} textAnchor="middle" fontFamily={FA_T} fontWeight={900} fontSize={38} fill={GOLD}>؟</text></g>; })}
         {pins > 0.01 && PINS.map((q, i) => { const p = at(q.c), k = ramp(t, T_MAP0 + 0.1 + i * 0.1, T_MAP0 + 0.5 + i * 0.1) * pins; return <g key={q.c} opacity={k}><path d={`M${p.x},${p.y} L${q.x},${q.y}`} stroke="#FFE2A6" strokeWidth={3} strokeDasharray="4 7" /><circle cx={p.x} cy={p.y} r={9} fill="#FFF4D6" stroke="#8a5520" strokeWidth={2} /></g>; })}
       </svg>
